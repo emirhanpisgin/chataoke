@@ -2,10 +2,10 @@
 
 **Last updated:** [LAST UPDATED]
 **App version:** 1.2.0
-**Data controller:** [CONTROLLER NAME]
-**Address:** [ADDRESS]
-**Email:** [EMAIL]
-**Website:** [WEBSITE]
+**Data controller:** Emirhan Pisgin
+**Address:** Turkey
+**Email:** emirhanpgt@gmail.com
+**Website:** https://chataoke.com
 
 This notice explains how Chataoke handles personal data. The **Turkish version
 (`PRIVACY.tr.md`) is the operative text for KVKK**; this English version is a
@@ -114,7 +114,7 @@ You may:
 - object to a result against you produced by automated analysis,
 - claim compensation for damage caused by unlawful processing.
 
-Requests can be sent in writing to **[EMAIL]**. Responses are provided within
+Requests can be sent in writing to **emirhanpgt@gmail.com**. Responses are provided within
 30 days. Complaints can be filed with the Turkish KVKK (www.kvkk.gov.tr).
 
 Local data can also be deleted by removing the app profile:
@@ -139,7 +139,7 @@ are announced in release notes. The current version is published here.
 
 ## 11. Contact
 
-[CONTROLLER NAME]
-[ADDRESS]
-[EMAIL]
-[WEBSITE]
+Emirhan Pisgin
+Turkey
+emirhanpgt@gmail.com
+https://chataoke.com

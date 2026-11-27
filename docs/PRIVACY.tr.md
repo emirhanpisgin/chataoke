@@ -2,10 +2,10 @@
 
 **Son güncelleme:** [LAST UPDATED]
 **Uygulama sürümü:** 1.2.0
-**Veri sorumlusu:** [CONTROLLER NAME]
-**Adres:** [ADDRESS]
-**E-posta:** [EMAIL]
-**Web sitesi:** [WEBSITE]
+**Veri sorumlusu:** Emirhan Pisgin
+**Adres:** Türkiye
+**E-posta:** emirhanpgt@gmail.com
+**Web sitesi:** https://chataoke.com
 
 Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") kapsamında,
 Chataoke Windows masaüstü uygulamasını kullanan kişileri bilgilendirmek için
@@ -128,7 +128,7 @@ Kullanıcılar:
 
 haklarına sahiptir.
 
-Başvurular **[EMAIL]** adresine yazılı olarak iletilebilir. Talepler en geç
+Başvurular **emirhanpgt@gmail.com** adresine yazılı olarak iletilebilir. Talepler en geç
 30 gün içinde yanıtlanır. Kullanıcı, yanıtı yetersiz bulursa KVKK'ya
 (www.kvkk.gov.tr) şikâyet edebilir.
 
@@ -157,7 +157,7 @@ yayımlanır.
 
 ## 11. İletişim
 
-[CONTROLLER NAME]
-[ADDRESS]
-[EMAIL]
-[WEBSITE]
+Emirhan Pisgin
+Türkiye
+emirhanpgt@gmail.com
+https://chataoke.com
