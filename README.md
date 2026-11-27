@@ -4,15 +4,15 @@ Chataoke is a Windows desktop app for streamers. It connects Spotify with Kick a
 
 **Current release:** Chataoke 1.2.0 — [download](https://github.com/emirhanpisgin/chataoke/releases/tag/v1.2.0)
 
-**Previous name:** Quelody 1.1.1. Chataoke installs as a separate Windows application and copies the existing `%APPDATA%\quelody` profile once on first launch. Quelody's own updater cannot replace itself with the renamed app, so it installs Chataoke alongside; remove Quelody in Windows Settings after confirming the migrated data. The old `%APPDATA%\quelody` folder is left untouched.
+**Previous name:** Quelody 1.1.1. Chataoke installs as a separate Windows application. It does **not** read or copy the existing `%APPDATA%\quelody` profile; set up Chataoke fresh, then remove Quelody in Windows Settings when ready. The old `%APPDATA%\quelody` folder is left untouched.
 
-**Legacy:** Melodify 1.0.7. Melodify installs do not upgrade directly to 1.2.0; install Quelody 1.1.1 first if you need its profile migrated, then install Chataoke.
+**Legacy:** Melodify 1.0.7. No automatic profile migration. Install Chataoke and enter the provider credentials again; the old profile is left untouched.
 
 **Status:** free, local-only, unsigned Windows build. Live provider QA is still outstanding.
 
 **Website:** `chataoke.com` (owned; site planned).
 
-**Branding:** Chataoke is the public display and installer name. `package.json` uses the internal name `chataoke`, the app id is `com.emirhanpisgin.chataoke`, and the local profile is `%APPDATA%\chataoke`. Existing `%APPDATA%\quelody` config, queue history, current-song file and song-request history are copied once on first launch and left untouched.
+**Branding:** Chataoke is the public display and installer name. `package.json` uses the internal name `chataoke`, the app id is `com.emirhanpisgin.chataoke`, and the local profile is `%APPDATA%\chataoke`. The old `%APPDATA%\quelody` profile is not copied and is left untouched.
 
 ## Features
 

@@ -134,8 +134,8 @@ Başvurular **emirhanpgt@gmail.com** adresine yazılı olarak iletilebilir. Tale
 
 Yerel veriler için silme talebi, uygulama profilinin kaldırılmasıyla da
 gerçekleştirilebilir: `%APPDATA%\chataoke`. Önceki `%APPDATA%\quelody` profili
-taşıma sonrasında yerinde bırakılır ve 1.2.0 tarafından kullanılmaz; artık
-gerekmiyorsa ayrıca silinmelidir.
+kopyalanmaz, 1.2.0 tarafından kullanılmaz ve artık gerekmiyorsa ayrıca
+silinebilir.
 
 ## 8. Çerezler ve web sitesi
 

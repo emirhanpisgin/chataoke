@@ -61,9 +61,9 @@ DPAPI. See [DATA-LIFECYCLE.md](DATA-LIFECYCLE.md) for retention and deletion.
 
 ## I upgraded from Quelody. Why are there two apps?
 
-Chataoke installs beside Quelody because the app identity changed. Confirm the
-migrated profile under `%APPDATA%\chataoke`, then uninstall Quelody in Windows
-Settings. `%APPDATA%\quelody` is left untouched.
+Chataoke installs beside Quelody because the app identity changed. Chataoke does
+not copy the old profile; set up the providers again, then uninstall Quelody in
+Windows Settings. `%APPDATA%\quelody` is left untouched.
 
 ## How do I delete everything?
 

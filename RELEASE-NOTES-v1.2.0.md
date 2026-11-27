@@ -12,20 +12,18 @@ local profile, and adds a first-run setup guide and a Spotify search fix.
   remains until you uninstall it. Shortcuts, the Start menu entry and
   "Apps & features" now show Chataoke.
 - Quelody's in-app updater cannot replace itself with the renamed app. Running
-  its update installs Chataoke alongside Quelody. After Chataoke opens and the
-  migrated data is confirmed, uninstall Quelody from Windows Settings. The old
-  `%APPDATA%\quelody` folder is left in place.
+  its update installs Chataoke alongside Quelody. Set Chataoke up fresh, then
+  uninstall Quelody from Windows Settings. The old `%APPDATA%\quelody` folder
+  is left in place.
 - The public repository is now `emirhanpisgin/chataoke`.
 
 ## Existing data
 
-- On first launch, Chataoke copies the existing `%APPDATA%\quelody` profile
-  once: settings and encrypted credentials, queue history, the current-song
-  file and song-request history. The old profile is left in place and is not
-  modified.
+- Chataoke does **not** copy the old `%APPDATA%\quelody` profile. Set up the
+  providers again in Chataoke; the old profile is left untouched.
 - Chataoke never overwrites an existing `%APPDATA%\chataoke` config.
-- Coming directly from Melodify 1.0.7? Install Quelody 1.1.1 first so its
-  profile migration runs, then install Chataoke 1.2.0.
+- Coming from Melodify 1.0.7 or Quelody 1.1.x: install Chataoke, enter the
+  provider credentials, then uninstall the old app.
 - Uninstalling Chataoke does not delete `%APPDATA%\chataoke` or
   `%APPDATA%\quelody`.
 

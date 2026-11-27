@@ -118,9 +118,8 @@ Requests can be sent in writing to **emirhanpgt@gmail.com**. Responses are provi
 30 days. Complaints can be filed with the Turkish KVKK (www.kvkk.gov.tr).
 
 Local data can also be deleted by removing the app profile:
-`%APPDATA%\chataoke`. The previous `%APPDATA%\quelody` profile is left in place
-after migration and is not used by 1.2.0; delete it separately if it is no
-longer needed.
+`%APPDATA%\chataoke`. The previous `%APPDATA%\quelody` profile is not copied,
+is not used by 1.2.0, and can be deleted separately if it is no longer needed.
 
 ## 8. Cookies and website
 

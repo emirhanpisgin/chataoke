@@ -24,11 +24,9 @@ Queue history deliberately does **not** store artwork URLs, chat message
 bodies, provider user IDs, IP addresses or tokens. Requester names are stored
 only because the history is meant to be readable by the streamer.
 
-On first 1.2.0 launch, the existing `%APPDATA%\quelody` `config.json`,
-`queue-history.json`, `current-song.txt` and `song-requests/` are copied to
-`%APPDATA%\chataoke` if the target `config.json` does not exist. The Quelody
-profile is left untouched and is not read again. Uninstalling Chataoke does not
-remove either profile.
+Chataoke does **not** copy the existing `%APPDATA%\quelody` profile. The old
+profile is left untouched and is not read. Uninstalling Chataoke does not remove
+either profile.
 
 ## Retention
 
@@ -54,7 +52,7 @@ remove either profile.
   wanted.
 - **Full deletion:** quit Chataoke and delete `%APPDATA%\chataoke`. Uninstalling
   the app does **not** currently remove this folder. Delete the leftover
-  `%APPDATA%\quelody` folder separately after migration.
+  `%APPDATA%\quelody` folder separately after setup.
 - **Credentials:** reset or replace them in Settings → API Keys.
 
 ## Encryption scope

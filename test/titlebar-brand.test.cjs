@@ -87,8 +87,8 @@ test("installer identity comes from the brand config", () => {
     assert.match(forge, /executableName: brand\.executableName/);
     assert.match(forge, /setupExe: brand\.installerName/);
     assert.match(forge, /appBundleId: brand\.appId/);
-    assert.match(config, /LEGACY_PROFILE_NAME/);
-    assert.match(config, /migrateLegacyProfile/);
+    assert.match(config, /PROFILE_NAME/);
+    assert.doesNotMatch(config, /migrateLegacyProfile|LEGACY_PROFILE_NAME/);
     assert.match(config, /config\.json/);
 });
 

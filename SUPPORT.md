@@ -34,7 +34,7 @@ Supported platform: Windows 10/11, x64.
 ## Data deletion
 
 Quit Chataoke, then delete `%APPDATA%\chataoke`. Uninstalling does not remove
-the profile. Delete `%APPDATA%\quelody` separately after migration if you no
+the profile. Delete `%APPDATA%\quelody` separately after setup if you no
 longer need the old profile. See [docs/DATA-LIFECYCLE.md](docs/DATA-LIFECYCLE.md).
 
 ## Response expectations
