@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    @apply m-0 flex flex-col;
+    font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
+}
+
+html,
+body {
+    @apply h-full w-full;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    background: #18181b;
+}
+::-webkit-scrollbar-thumb {
+    background: #5F8BBF;
+    border-radius: 8px;
+    border: 2px solid #23232a;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #8B5FBF;
+}
+::-webkit-scrollbar-corner {
+    background: #18181b;
+}
+
+.settings-section {
+    padding: 1rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgb(63 72 77 / 0.75);
+    border-radius: 0;
+}
+
+.settings-section:first-of-type { padding-top: 0; }
+
+/* Hide number input spinners for all browsers */
+.hide-number-spin::-webkit-outer-spin-button,
+.hide-number-spin::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.hide-number-spin[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* In-app error feedback: one short entrance, no loop/flash/shake. */
+@keyframes inline-error-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.inline-error {
+    animation: inline-error-enter 240ms ease-out 1;
+}
+
+/* Motion-only variant for inline helper text that keeps its own layout. */
+.error-motion {
+    animation: inline-error-enter 240ms ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .inline-error {
+        animation: none;
+    }
+
+    .error-motion {
+        animation: none;
+    }
+}
