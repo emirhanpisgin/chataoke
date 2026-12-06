@@ -40,7 +40,7 @@ outside Chataoke's data lifecycle. Uninstalling Chataoke does not remove
   crash or a recent relaunch while the stream is still live. No extra fields
   are stored for this.
 - Credentials: until the user resets or clears them. No plaintext credential
-  backup is kept; 1.0.7 recovery is unsupported, so lost credentials are
+  backup is kept; earlier-build recovery is unsupported, so lost credentials are
   re-entered in Settings → API Keys.
 
 ## User controls
