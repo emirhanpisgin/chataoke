@@ -9,6 +9,8 @@ import {
     type SongRequestFailureReason,
     type SongRequestOutcome,
 } from "../../shared/songRequestOutcome";
+import { chatReply } from "../../shared/chatReplies";
+import { currentChatReplyLanguage } from "../i18n/replyLanguage";
 import {
     type CommandContext,
     type CommandManager,
@@ -42,6 +44,9 @@ export async function executeSongRequest(
     const { sendReply, skipPermissionCheck = false, onOutcome } = options;
     const query = songQuery.trim();
     const source = skipPermissionCheck ? "reward" : "command";
+    const isReward = source === "reward";
+    const shouldReplyError = Config.get("replyOnSongRequestError") || isReward;
+    const replyLanguage = currentChatReplyLanguage();
     const finish = (outcome: SongRequestOutcome): boolean => {
         recordSongRequestOutcome(outcome);
         onOutcome?.(outcome);
@@ -94,9 +99,12 @@ export async function executeSongRequest(
             !badges.some((badge) => allowedRoles.includes(badge))
         ) {
             const result = reject("permission");
-            if (Config.get("replyOnSongRequestError") && sendReply) {
+            if (shouldReplyError && sendReply) {
                 await sendReply(
-                    `@${ctx.username} You don't have permission to request songs.`
+                    `@${ctx.username} ${chatReply(
+                        "permissionDenied",
+                        replyLanguage
+                    )}`
                 );
             }
             return result;
@@ -104,13 +112,17 @@ export async function executeSongRequest(
     }
 
     if (
+        !isReward &&
         Config.get("requireLiveForRequests") === true &&
         !hasActiveStreamSession()
     ) {
         const result = reject("offline");
-        if (Config.get("replyOnSongRequestError") && sendReply) {
+        if (shouldReplyError && sendReply) {
             await sendReply(
-                `@${ctx.username} ${songRequestErrorMessage("offline")}`
+                `@${ctx.username} ${songRequestErrorMessage(
+                    "offline",
+                    replyLanguage
+                )}`
             );
         }
         return result;
@@ -124,10 +136,13 @@ export async function executeSongRequest(
         if (action === "commit") admission.commit();
         else admission.release();
     };
-    if (commandManager) {
+    if (commandManager && !isReward) {
         admission = commandManager.reserveSongRequestAdmission(ctx.username);
         if (!admission.admitted) {
-            let cooldownMessage = songRequestErrorMessage("cooldown");
+            let cooldownMessage = songRequestErrorMessage(
+                "cooldown",
+                replyLanguage
+            );
             if (Config.get("replyOnCooldown") && sendReply) {
                 cooldownMessage = formatTemplate(
                     Config.get("cooldownMessageTemplate") ||
@@ -148,9 +163,12 @@ export async function executeSongRequest(
     if (!query) {
         settleAdmission("release");
         const result = reject("empty-query");
-        if (Config.get("replyOnSongRequestError") && sendReply) {
+        if (shouldReplyError && sendReply) {
             await sendReply(
-                `@${ctx.username} Please provide a song name or Spotify URL.`
+                `@${ctx.username} ${chatReply(
+                    "emptyQuery",
+                    replyLanguage
+                )}`
             );
         }
         return result;
@@ -165,7 +183,7 @@ export async function executeSongRequest(
         playbackOutcome = {
             status: "failure" as const,
             reason: "unknown" as const,
-            error: songRequestErrorMessage("unknown"),
+            error: songRequestErrorMessage("unknown", replyLanguage),
         };
     }
 
@@ -175,7 +193,7 @@ export async function executeSongRequest(
             playbackOutcome.reason,
             playbackOutcome.error
         );
-        if (Config.get("replyOnSongRequestError") && sendReply) {
+        if (shouldReplyError && sendReply) {
             const errorReply = formatTemplate(
                 Config.get("songRequestErrorTemplate") ||
                     "Song not found or unavailable",

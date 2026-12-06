@@ -332,7 +332,7 @@ test("Settings uses one visible page title and Studio group/nav typography", () 
     assert.match(settings, /setActiveSection\(requestedSection\)/);
     assert.match(nav, /studio-nav-title/);
     assert.match(css, /\.studio-nav-label[^}]*text-transform: uppercase/);
-    assert.match(css, /\.studio-nav-item[^}]*font: 500 13\.5px/);
+    assert.match(css, /\.studio-nav-item[^}]*font:\s*500 13\.5px/);
 });
 
 test("Studio shell geometry and overlays use the 38px titlebar inset", () => {
@@ -340,7 +340,16 @@ test("Studio shell geometry and overlays use the 38px titlebar inset", () => {
         "src/features/settings/components/settingsStudio.css"
     );
     const home = readSource("src/ui/components/homeStudio.css");
-    assert.match(settings, /inset: 38px 0 0/);
+    assert.match(settings, /inset: 38px 0 36px/);
     assert.match(home, /inset: 38px 0 0/);
     assert.match(settings, /width: min\(960px, 100%\)/);
+    assert.match(settings, /\.studio-settings-footer/);
+    assert.match(
+        readSource("src/ui/components/HomePage.tsx"),
+        /AppStatusFooter/
+    );
+    assert.match(
+        readSource("src/features/settings/components/Settings.tsx"),
+        /AppStatusFooter/
+    );
 });

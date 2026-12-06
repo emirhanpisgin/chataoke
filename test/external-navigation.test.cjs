@@ -300,6 +300,7 @@ test("every external link shipped in the app satisfies the tightened policy", ()
         "https://dev.twitch.tv/console",
         "https://developer.spotify.com/dashboard",
         "https://kick.com/settings/developer",
+        "https://open.spotify.com/queue",
     ]);
     for (const url of literals) {
         assert.equal(isSafeExternalUrl(url), true, url);

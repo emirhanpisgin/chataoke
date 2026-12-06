@@ -52,7 +52,7 @@ jobs:
               shell: pwsh
               env:
                   UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-                  UPDATE_SIGNING_KEY_ID: quelody-release-2026-11
+                  UPDATE_SIGNING_KEY_ID: chataoke-release-2026-12-r2
               run: node scripts/sign-update-manifest.cjs --dir release-assets --tag "$env:GITHUB_REF_NAME"
 
             - name: Upload release assets

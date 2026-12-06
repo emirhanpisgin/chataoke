@@ -37,7 +37,7 @@ test("real controls keep the Studio focus treatment", () => {
 
     assert.match(
         studio,
-        /\.studio :is\(button, \.studio-toggle, \[tabindex\]:not\(\.studio-settings-title\)\):focus-visible\s*\{[^}]*outline:\s*2px solid var\(--studio-focus\)/s
+        /\.studio\s*:is\(\s*button,\s*\.studio-toggle,\s*\[tabindex\]:not\(\.studio-settings-title\)\s*\):focus-visible\s*\{[^}]*outline:\s*2px solid var\(--studio-focus\)/s
     );
     assert.match(
         studio,

@@ -24,6 +24,7 @@ import SpotifyWebApi from "spotify-web-api-node";
 import Config from "@/core/config";
 import { logError, logInfo, logWarn, logDebug } from "@/core/logging";
 import { redactSecrets } from "@/core/logging/utils";
+import { currentChatReplyLanguage } from "../../../core/i18n/replyLanguage";
 import fs from "fs";
 import path from "path";
 import {
@@ -496,7 +497,7 @@ function failedPlayback(
     return {
         status: "failure",
         reason,
-        error: songRequestErrorMessage(reason),
+        error: songRequestErrorMessage(reason, currentChatReplyLanguage()),
     };
 }
 

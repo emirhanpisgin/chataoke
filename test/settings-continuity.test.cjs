@@ -241,7 +241,7 @@ test("Requests raw inputs also disable spellcheck and autocorrect", () => {
 test("Studio inputs have one focus border while buttons and toggles keep their outline", () => {
     const css = readSource("src/ui/components/studio/studio.css");
     const generic = css.match(
-        /\.studio :is\(([^\n]+)\):focus-visible\s*\{([^}]*)\}/
+        /\.studio\s*:is\(([\s\S]*?)\)\s*:focus-visible\s*\{([^}]*)\}/
     );
     assert.ok(generic, "generic Studio focus-visible rule must exist");
     assert.doesNotMatch(generic[1], /\binput\b|\bselect\b|\btextarea\b/);
@@ -287,7 +287,11 @@ test("Settings visibility keeps the panel mounted when Home is shown", () => {
 test("App mounts Settings once, hides it at Home, and initializes the shared status store", () => {
     const app = readSource("src/renderer/App.tsx");
     assert.match(app, /settingsVisibility\.mounted/);
-    assert.match(app, /hidden=\{!settingsVisibility\.open\}/);
+    assert.match(
+        app,
+        /hidden=\{\s*!settingsVisibility\.open\s*\|\|\s*onboardingOpen\s*\}/s
+    );
+    assert.match(app, /hidden=\{settingsVisibility\.open \|\| onboardingOpen\}/);
     assert.match(app, /active=\{settingsVisibility\.open\}/);
     assert.match(app, /initializeCredentialStatusStore/);
     assert.doesNotMatch(app, /\{showSettings \?/);

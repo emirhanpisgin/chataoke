@@ -1,21 +1,12 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { RefreshCw, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button, IconButton } from "@/ui/components/studio";
-import SpotifyIcon from "@/features/spotify/components/SpotifyIcon";
-import KickIcon from "@/features/kick/components/KickIcon";
-import TwitchIcon from "@/features/twitch/components/TwitchIcon";
 import {
     homeConnectionMessageKey,
     type HomeConnectionId,
     type HomeConnectionView,
 } from "./homeConnections";
-
-const icons: Record<HomeConnectionId, ReactNode> = {
-    spotify: <SpotifyIcon />,
-    kick: <KickIcon />,
-    twitch: <TwitchIcon />,
-};
 
 const names: Record<HomeConnectionId, string> = {
     spotify: "Spotify",
@@ -29,15 +20,18 @@ const roles: Record<HomeConnectionId, string> = {
     twitch: "home.connections.twitchRole",
 };
 
-function actionFor(
-    view: HomeConnectionView
-): { key: string; disabled?: boolean } {
+function actionFor(view: HomeConnectionView): {
+    key: string;
+    disabled?: boolean;
+} {
     switch (view.state) {
         case "loading":
             return { key: "home.connections.checking", disabled: true };
         case "setup":
             return { key: "home.connections.actionSetUp" };
         case "connect":
+            return { key: "home.connections.actionConnect" };
+        case "guest":
             return { key: "home.connections.actionConnect" };
         case "pending":
             return {
@@ -145,7 +139,7 @@ export default function HomeConnectionsDialog({
             onSpotifyAuth?.();
             return;
         }
-        if (view.state === "connect") {
+        if (view.state === "connect" || view.state === "guest") {
             if (view.id === "spotify") {
                 onSpotifyAuth?.();
                 return;
@@ -208,26 +202,15 @@ export default function HomeConnectionsDialog({
                                         className="studio-home-dialog-service"
                                         key={serviceId}
                                     >
-                                        <span
-                                            className="studio-service-tile"
-                                            data-service={serviceId}
-                                            aria-hidden="true"
-                                        >
-                                            {icons[serviceId]}
-                                        </span>
                                         <span className="studio-home-dialog-service-name">
-                                            <strong>
-                                                {names[serviceId]}
-                                            </strong>
+                                            <strong>{names[serviceId]}</strong>
                                             <span>{t(roles[serviceId])}</span>
                                         </span>
                                         <span
                                             className="studio-home-chip"
                                             data-tone={view.tone}
                                         >
-                                            {t(
-                                                homeConnectionMessageKey(view)
-                                            )}
+                                            {t(homeConnectionMessageKey(view))}
                                         </span>
                                         <Button
                                             size="small"
@@ -239,8 +222,7 @@ export default function HomeConnectionsDialog({
                                             aria-label={t(
                                                 "home.connections.actionForService",
                                                 {
-                                                    service:
-                                                        names[serviceId],
+                                                    service: names[serviceId],
                                                     action: t(action.key),
                                                 }
                                             )}

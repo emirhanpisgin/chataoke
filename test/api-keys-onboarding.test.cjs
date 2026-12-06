@@ -17,11 +17,51 @@ test("credential cards map store states without flashing Unverified", () => {
     } = require("../src/features/settings/credentialCardState");
 
     const cases = [
-        [undefined, false, true, "not-set-up", "needed", "common.notSetUp", "set-up"],
-        [undefined, true, false, "checking", "verifying", "common.checking", null],
-        ["unverified", true, true, "checking", "verifying", "common.checking", null],
-        ["verifying", true, true, "checking", "verifying", "common.checking", null],
-        ["verified", true, true, "connected", "verified", "common.credentialsSaved", "replace"],
+        [
+            undefined,
+            false,
+            true,
+            "not-set-up",
+            "needed",
+            "common.notSetUp",
+            "set-up",
+        ],
+        [
+            undefined,
+            true,
+            false,
+            "checking",
+            "verifying",
+            "common.checking",
+            null,
+        ],
+        [
+            "unverified",
+            true,
+            true,
+            "checking",
+            "verifying",
+            "common.checking",
+            null,
+        ],
+        [
+            "verifying",
+            true,
+            true,
+            "checking",
+            "verifying",
+            "common.checking",
+            null,
+        ],
+        [
+            "verified",
+            true,
+            true,
+            "connected",
+            "verified",
+            "common.credentialsSaved",
+            "replace",
+        ],
         [
             "verification-failed",
             true,
@@ -40,9 +80,25 @@ test("credential cards map store states without flashing Unverified", () => {
             "common.couldntReachProvider",
             "try-again",
         ],
-        ["verification-unavailable", false, true, "not-set-up", "needed", "common.notSetUp", "set-up"],
+        [
+            "verification-unavailable",
+            false,
+            true,
+            "not-set-up",
+            "needed",
+            "common.notSetUp",
+            "set-up",
+        ],
     ];
-    for (const [status, stored, ready, state, chipStatus, labelKey, action] of cases) {
+    for (const [
+        status,
+        stored,
+        ready,
+        state,
+        chipStatus,
+        labelKey,
+        action,
+    ] of cases) {
         assert.deepEqual(
             credentialCardView(status, stored, ready),
             { state, chipStatus, labelKey, action },
@@ -55,8 +111,14 @@ test("Connect failures map to accurate dialog messages", () => {
     const {
         connectErrorMessageKey,
     } = require("../src/features/settings/connectErrorMessage");
-    assert.equal(connectErrorMessageKey("required"), "common.pleaseCompleteFields");
-    assert.equal(connectErrorMessageKey("invalid"), "common.invalidCredentials");
+    assert.equal(
+        connectErrorMessageKey("required"),
+        "common.pleaseCompleteFields"
+    );
+    assert.equal(
+        connectErrorMessageKey("invalid"),
+        "common.invalidCredentials"
+    );
     assert.equal(
         connectErrorMessageKey("unavailable"),
         "common.verificationUnavailable"
@@ -81,13 +143,25 @@ test("API Keys cards are state-only with one action and purpose copy", () => {
     assert.match(secrets, /description=\{t\(purposeKey\)\}/);
     assert.doesNotMatch(secrets, /\bInput\b/);
     assert.doesNotMatch(secrets, /verifyService|saveService\(|cancelService/);
-    assert.doesNotMatch(secrets, /common\.(verifyCredentials|save|cancel|setupGuide)/);
-    assert.doesNotMatch(secrets, /showNote|studio-service-note|remember|secretDrafts/);
+    assert.doesNotMatch(
+        secrets,
+        /common\.(verifyCredentials|save|cancel|setupGuide)/
+    );
+    assert.doesNotMatch(
+        secrets,
+        /showNote|studio-service-note|remember|secretDrafts/
+    );
     assert.doesNotMatch(secrets, /useSecretsSection/);
-    assert.match(secrets, /home\.connections\.(spotifyRole|kickRole|twitchRole)/);
+    assert.match(
+        secrets,
+        /home\.connections\.(spotifyRole|kickRole|twitchRole)/
+    );
 
     assert.match(card, /description\?:/);
-    assert.match(card, /\{children && <div className="studio-service-fields">/);
+    assert.match(
+        card,
+        /\{children && \(\s*<div className="studio-service-fields">/s
+    );
     assert.match(card, /studio-service-purpose/);
     assert.match(css, /\.studio-service-head \+ \.studio-service-actions/);
 });
@@ -155,9 +229,12 @@ test("global disabled button styling remains in place", () => {
         css.match(
             /\.studio-button:disabled:not\(\[data-loading="true"\]\)\s*\{([^}]*)\}/s
         )?.[1] ?? "";
-    assert.match(block, /opacity:\s*\.55/);
+    assert.match(block, /opacity:\s*0?\.55/);
     assert.match(block, /font-weight:\s*500/);
-    assert.match(css, /\.studio-button:disabled\s*\{[^}]*cursor:\s*not-allowed/s);
+    assert.match(
+        css,
+        /\.studio-button:disabled\s*\{[^}]*cursor:\s*not-allowed/s
+    );
 });
 
 test("onboarding copy and card state labels exist in both locales", () => {
@@ -216,7 +293,10 @@ test("the old card form, helper hook and guide dialog are gone", () => {
         "src/features/settings/components/sections/Secrets.tsx"
     );
     assert.doesNotMatch(secrets, /SetupGuideDialog|setupGuide|ClientSecret/);
-    assert.doesNotMatch(secrets, /validateField|canSaveCredentials|canVerifyCredentials/);
+    assert.doesNotMatch(
+        secrets,
+        /validateField|canSaveCredentials|canVerifyCredentials/
+    );
     const state = read("src/features/settings/credentialState.ts");
     assert.doesNotMatch(state, /canSaveCredentials|canVerifyCredentials/);
 });

@@ -195,7 +195,7 @@ function getTranslatedDefaults(language = "en") {
 }
 
 const defaultConfig: AppConfig = {
-    canAnyonePlaySong: false,
+    canAnyonePlaySong: true,
     requireLiveForRequests: false,
     prefix: "!",
     language: "en",

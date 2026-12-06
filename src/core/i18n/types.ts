@@ -98,6 +98,7 @@ export interface TranslationKeys {
         playbackUnavailable: string;
         playbackUnavailableCopy: string;
         queueTitle: string;
+        openSpotifyQueue: string;
         queueEmpty: string;
         queueEmptyCopy: string;
         queueLoading: string;
@@ -132,6 +133,7 @@ export interface TranslationKeys {
             authTimeout: string;
             ready: string;
             listening: string;
+            guestListening: string;
             openSpotify: string;
             connectChat: string;
             connect: string;
@@ -318,6 +320,12 @@ export interface TranslationKeys {
         back: string;
         setupStepCreate: string;
         setupStepRedirect: string;
+        setupGuideCreate: string;
+        setupGuideCategory: string;
+        setupGuideRedirect: string;
+        setupGuideKickBot: string;
+        setupGuideKickPermissions: string;
+        setupGuideCopy: string;
         setupRequired: string;
         readyToConnect: string;
         listeningToChat: string;

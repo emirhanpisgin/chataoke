@@ -23,10 +23,7 @@ import CredentialSetupDialog, {
 
 interface SecretsProps {
     config: Record<string, unknown>;
-    onCredentialsSaved?: (
-        serviceId: SecretServiceId,
-        clientId: string
-    ) => void;
+    onCredentialsSaved?: (serviceId: SecretServiceId, clientId: string) => void;
     active?: boolean;
 }
 
@@ -58,10 +55,7 @@ export default function Secrets({
         return typeof config[key] === "string" ? config[key] : "";
     };
 
-    const handleConnected = (
-        serviceId: SecretServiceId,
-        clientId: string
-    ) => {
+    const handleConnected = (serviceId: SecretServiceId, clientId: string) => {
         markCredentialSaved(serviceId, clientId);
         onCredentialsSaved?.(serviceId, clientId);
         setDialog(null);
@@ -89,9 +83,7 @@ export default function Secrets({
                 return (
                     <Button
                         variant="primary"
-                        onClick={() =>
-                            setDialog({ serviceId, mode: "setup" })
-                        }
+                        onClick={() => setDialog({ serviceId, mode: "setup" })}
                         aria-label={`${t("common.setUp")} ${service.label}`}
                     >
                         {t("common.setUp")}
@@ -152,6 +144,8 @@ export default function Secrets({
             <ServiceCard
                 key={serviceId}
                 service={serviceId}
+                showIcon={false}
+                className="studio-service-card--belt"
                 headingLevel={2}
                 status={view.chipStatus}
                 statusLabel={t(view.labelKey)}

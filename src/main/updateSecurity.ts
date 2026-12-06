@@ -11,6 +11,6 @@ export const UPDATE_SIGNING_KEYS: TrustedPublicKey[] = [
     {
         keyId: UPDATE_KEY_ID,
         publicKey:
-            "MCowBQYDK2VwAyEAwgi/+kpY4E2EFCfRjFKYQHRZNnUUI4hT/GLGYPRT/BY=",
+            "MCowBQYDK2VwAyEAyX+FywgfLzWaDsfs4Od930GWDx2nukKCBpxIQk0uaik=",
     },
 ];

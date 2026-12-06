@@ -74,25 +74,39 @@ export interface CredentialSaveFollowUp {
     /** Primary dialog button label for this service. */
     readonly actionKey: string;
     /** OAuth channel to start after a successful save, when required. */
-    readonly authChannel: "spotify:auth" | null;
+    readonly authChannel:
+        | "spotify:auth"
+        | "kick:auth"
+        | "twitch:auth"
+        | null;
 }
 
 /**
  * App credentials alone never authorize a Spotify account, so saving them in
  * Settings continues straight into OAuth and "Save and connect" really does
- * both. Kick can read chat as a guest without OAuth and Twitch keeps its
- * explicit connection step, so they only save the credentials here.
+ * both. Kick and Twitch now follow the same save-and-connect path so a saved
+ * credential never leaves chat silently disconnected.
  */
 export function credentialSaveFollowUp(
     id: SecretServiceId
 ): CredentialSaveFollowUp {
-    if (id === "spotify") {
-        return {
-            actionKey: "common.saveAndConnect",
-            authChannel: "spotify:auth",
-        };
+    switch (id) {
+        case "spotify":
+            return {
+                actionKey: "common.saveAndConnect",
+                authChannel: "spotify:auth",
+            };
+        case "kick":
+            return {
+                actionKey: "common.saveAndConnect",
+                authChannel: "kick:auth",
+            };
+        case "twitch":
+            return {
+                actionKey: "common.saveAndConnect",
+                authChannel: "twitch:auth",
+            };
     }
-    return { actionKey: "common.save", authChannel: null };
 }
 
 const SETUP_DASHBOARD_URLS: Record<SecretServiceId, string> = {

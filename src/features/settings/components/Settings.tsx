@@ -16,6 +16,7 @@ import QueueHistory from "./sections/QueueHistory";
 import { Button, SectionNav, StudioTheme } from "@/ui/components/studio";
 import type { SectionNavGroup, StudioThemeName } from "@/ui/components/studio";
 import InlineError from "@/ui/components/InlineError";
+import AppStatusFooter from "@/ui/components/AppStatusFooter";
 import {
     buildConfigSavePatch,
     acknowledgeSongFilePath,
@@ -410,7 +411,8 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
     }
 
     return (
-        <StudioTheme theme={theme} className="studio-settings-shell">
+        <>
+            <StudioTheme theme={theme} className="studio-settings-shell">
             <aside className="studio-settings-rail" aria-label={t("settings.title")}>
                 <SectionNav
                     groups={groups}
@@ -489,5 +491,7 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
                 </main>
             </div>
         </StudioTheme>
+            <AppStatusFooter className="studio-settings-footer" />
+        </>
     );
 }

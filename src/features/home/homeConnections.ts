@@ -9,6 +9,7 @@ export type HomeConnectionState =
     | "loading"
     | "setup"
     | "connect"
+    | "guest"
     | "connected"
     | "attention"
     | "pending"
@@ -255,6 +256,9 @@ export function deriveHomeConnections(
         ) {
             return view(id, "loading");
         }
+        if (state.listening && !state.authenticated) {
+            return view(id, "guest");
+        }
         if (state.listening) return view(id, "connected");
         if (!state.hasSecrets) return view(id, "setup");
         if (!state.authenticated) return view(id, "connect");
@@ -325,6 +329,8 @@ export function homeConnectionMessageKey(
             return "home.connections.needsSetup";
         case "connect":
             return "home.connections.connect";
+        case "guest":
+            return "home.connections.guestListening";
         case "pending":
             return "home.connections.connecting";
         case "connected":

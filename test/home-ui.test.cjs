@@ -226,7 +226,7 @@ test("Home connection states derive only from real provider flags", () => {
             error: false,
         },
     });
-    assert.equal(guestReader.kick.state, "connected");
+    assert.equal(guestReader.kick.state, "guest");
     assert.equal(guestReader.spotify.state, "setup");
     assert.equal(guestReader.twitch.state, "setup");
 
@@ -411,7 +411,7 @@ test("Home reads Kick guest presence even without an authenticated session", asy
     assert.equal(flags.kick.listening, true);
     assert.equal(flags.twitch.listening, false);
     const views = homeConnections.deriveHomeConnections(flags);
-    assert.equal(views.kick.state, "connected");
+    assert.equal(views.kick.state, "guest");
     const html = renderComponent(
         "src/features/home/HomeConnectionsDialog.tsx",
         {
@@ -422,8 +422,8 @@ test("Home reads Kick guest presence even without an authenticated session", asy
             onSpotifyAuth() {},
         }
     );
-    assert.match(html, /home\.connections\.listening/);
-    assert.match(html, /home\.connections\.actionDisconnect/);
+    assert.match(html, /home\.connections\.guestListening/);
+    assert.match(html, /home\.connections\.actionConnect/);
 });
 
 test("Home periodic presence reads Kick independently of OAuth", async () => {
@@ -891,7 +891,9 @@ test("Home keeps the main-owned session source and omits demo queue rows", () =>
     const store = readSource("src/features/home/useHomeConnections.ts");
     assert.match(source, /useHomeSession/);
     assert.match(source, /HomeSessionView/);
-    assert.match(source, /useUpdateStatus/);
+    assert.match(source, /AppStatusFooter/);
+    const footer = readSource("src/ui/components/AppStatusFooter.tsx");
+    assert.match(footer, /useUpdateStatus/);
     assert.match(source, /StudioTheme/);
     assert.match(source, /HomeConnectionsDialog/);
     assert.match(source, /onSpotifyAuth/);

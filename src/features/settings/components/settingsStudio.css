@@ -1,11 +1,18 @@
 /* Studio Settings shell. Scoped to the Settings overlay; product Home/titlebar untouched. */
 .studio-settings-shell {
     position: fixed;
-    inset: 38px 0 0;
+    inset: 38px 0 36px;
     z-index: 40;
     display: flex;
     min-height: 0;
     overflow: hidden;
+}
+.studio-settings-footer {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 41;
 }
 .studio-settings-rail {
     flex: 0 0 300px;
@@ -338,7 +345,7 @@
     letter-spacing: -.25px;
 }
 .studio-service-stack { display: grid; gap: 14px; min-width: 0; }
-.studio-service-stack .studio-service-card { border: 1px solid var(--studio-line); }
+.studio-service-stack .studio-service-card { border: 1px solid var(--studio-line); min-height: 165px; }
 
 .studio-requests { gap: 4px; }
 .studio-requests-prefix { width: min(140px, 100%); }
@@ -443,7 +450,7 @@
 .studio-logs-filters { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: end; gap: 10px; }
 .studio-logs-active-filters { display: inline-flex; align-items: center; gap: 6px; color: var(--studio-muted); font-size: 12px; }
 .studio-logs-active-filters svg { width: 13px; height: 13px; }
-.studio-logs-list { min-height: 180px; max-height: 340px; overflow: auto; padding: 10px 12px; border: 1px solid var(--studio-line); border-radius: var(--studio-radius-control); background-color: color-mix(in srgb, var(--studio-ink) 2%, transparent); font: 12px/1.5 Consolas, monospace; scrollbar-width: thin; scrollbar-color: var(--studio-control-line) transparent; }
+.studio-logs-list { min-height: 180px; padding: 10px 12px; border: 1px solid var(--studio-line); border-radius: var(--studio-radius-control); background-color: color-mix(in srgb, var(--studio-ink) 2%, transparent); font: 12px/1.5 Consolas, monospace; }
 .studio-logs-list:focus-visible { outline: 2px solid var(--studio-focus); outline-offset: 2px; }
 .studio-log-row { display: flex; align-items: flex-start; gap: 8px; padding: 3px 0; color: var(--studio-muted); overflow-wrap: anywhere; }
 .studio-log-row svg { width: 13px; height: 13px; flex: none; margin-top: 2px; }
@@ -581,6 +588,18 @@
 }
 .studio-credential-lead { margin: 0 0 12px; color: var(--studio-muted); font-size: 13px; line-height: 1.55; }
 .studio-credential-dashboard { display: inline-block; margin-bottom: 16px; font-size: 13px; }
+.studio-credential-guide {
+    display: block;
+    margin: 0 0 16px;
+    padding-left: 20px;
+    list-style: decimal;
+    color: var(--studio-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+.studio-credential-guide li { margin-bottom: 6px; padding-left: 2px; }
+.studio-credential-guide li:last-child { margin-bottom: 0; }
+.studio-credential-guide li::marker { color: var(--studio-accent); font-weight: 650; }
 .studio-credential-redirect {
     display: grid;
     gap: 8px;
@@ -610,6 +629,12 @@
     .studio-reward-fields { grid-template-columns: minmax(0, 1fr); }
     .studio-setup-overlay { padding: 12px; }
     .studio-setup-dialog { padding: 16px; max-height: calc(100dvh - 62px); }
+}
+@media (max-width: 960px) {
+    .studio-settings-rail {
+        flex-basis: 240px;
+        padding: 18px 16px 16px;
+    }
 }
 @media (max-width: 700px) {
     .studio-settings-shell { flex-direction: column; }

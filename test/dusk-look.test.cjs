@@ -207,9 +207,9 @@ test("Dusk keeps mobile art sizes and gives desktop art the approved edge and sh
 
     assert.match(
         dusk,
-        /@media \(min-width: 641px\)\s*\{[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*128px[^}]*height:\s*128px[^}]*border-color:\s*color-mix\(in srgb, var\(--studio-accent\) 34%, transparent\)[^}]*box-shadow:\s*0 8px 22px color-mix\(in srgb, var\(--studio-secondary\) 6%, transparent\)/s
+        /@media \(min-width: 701px\)\s*\{[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*128px[^}]*height:\s*128px[^}]*border-color:\s*color-mix\(in srgb, var\(--studio-accent\) 34%, transparent\)[^}]*box-shadow:\s*0 8px 22px color-mix\(in srgb, var\(--studio-secondary\) 6%, transparent\)/s
     );
-    assert.match(home, /@media \(max-width: 640px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*84px/s);
+    assert.match(home, /@media \(max-width: 700px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*84px/s);
     assert.match(home, /@media \(max-width: 420px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*72px/s);
 });
 

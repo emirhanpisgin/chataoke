@@ -1,3 +1,9 @@
+import {
+    chatReply,
+    type ChatReplyLanguage,
+    type ChatReplyKey,
+} from "./chatReplies";
+
 export type PlaySongFailureReason =
     | "not-found"
     | "unplayable"
@@ -47,23 +53,24 @@ export type SongRequestOutcome =
           requestedBy: string;
       };
 
-const FAILURE_MESSAGES: Record<SongRequestFailureReason, string> = {
-    "not-found": "No matching track found.",
-    unplayable: "Track is unavailable.",
-    "queue-rejected": "Spotify rejected the queue request.",
-    "auth-error": "Spotify authentication is unavailable.",
-    "provider-error": "Spotify is temporarily unavailable.",
-    cancelled: "Spotify request was cancelled.",
-    permission: "Permission to request songs is unavailable.",
-    cooldown: "Please wait before requesting another song.",
-    "empty-query": "Please provide a song name or Spotify URL.",
-    offline: "Song requests are only accepted while the stream is live.",
-    unknown: "Request failed for an unknown reason.",
+const FAILURE_KEYS: Record<SongRequestFailureReason, ChatReplyKey> = {
+    "not-found": "requestNotFound",
+    unplayable: "requestUnplayable",
+    "queue-rejected": "requestQueueRejected",
+    "auth-error": "requestAuthError",
+    "provider-error": "requestProviderError",
+    cancelled: "requestCancelled",
+    permission: "requestPermission",
+    cooldown: "requestCooldown",
+    "empty-query": "emptyQuery",
+    offline: "requestOffline",
+    unknown: "requestUnknown",
 };
 
 /** Stable user-facing text; never include provider response bodies. */
 export function songRequestErrorMessage(
-    reason: SongRequestFailureReason
+    reason: SongRequestFailureReason,
+    language: ChatReplyLanguage = "en"
 ): string {
-    return FAILURE_MESSAGES[reason];
+    return chatReply(FAILURE_KEYS[reason], language);
 }

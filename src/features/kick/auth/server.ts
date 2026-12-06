@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Response } from "express";
 import { BrowserWindow, shell, ipcMain } from "electron";
 import {
     generateCodeChallenge,
@@ -13,14 +13,42 @@ import { kickClient } from "@/features/kick/api/client";
 import { sendToWindowIfAlive } from "@/shared/utils/windowSend";
 import { loopbackHostForRedirect } from "@/shared/utils/loopbackHost";
 import { oauthFlows } from "@/shared/utils/oauthFlowStore";
+import { sendAuthPage } from "@/shared/authResultPage";
 
 const redirectUri =
     Config.get("kickRedirectUri") || "http://localhost:8889/callback";
 const port = 8889;
+const KICK_PLATFORM_GLOW = "rgba(83, 252, 24, 0.10)";
 
 let serverInstance: Server | null = null;
 let serverStarting = false;
 let authGeneration = 0;
+
+function sendKickPage(
+    res: Response,
+    status: number,
+    tone: "success" | "error" | "cancelled",
+    title: string,
+    message: string,
+    hint: string
+): void {
+    sendAuthPage(res, status, {
+        tone,
+        title,
+        message,
+        hint,
+        platformGlow: KICK_PLATFORM_GLOW,
+    });
+}
+
+function finishKickAuth(generation: number): void {
+    if (generation !== authGeneration) return;
+    if (serverInstance) {
+        serverInstance.close();
+        serverInstance = null;
+    }
+    serverStarting = false;
+}
 
 export async function startKickAuthServer(
     window: BrowserWindow
@@ -41,38 +69,80 @@ export async function startKickAuthServer(
 
     return new Promise((resolve, reject) => {
         app.get("/callback", async (req, res) => {
+            const generation = authGeneration;
+            const oauthError =
+                typeof req.query.error === "string" ? req.query.error : "";
             const flow = oauthFlows.take("kick", req.query.state);
-            if (flow === "missing" || flow === "mismatch" || flow === "expired") {
+
+            if (oauthError) {
+                const cancelled = oauthError === "access_denied";
+                logError(
+                    `Kick auth callback returned ${oauthError}`,
+                    "kickAuthServer:callback"
+                );
+                sendKickPage(
+                    res,
+                    400,
+                    cancelled ? "cancelled" : "error",
+                    cancelled
+                        ? "Kick connection cancelled"
+                        : "Kick not connected",
+                    cancelled
+                        ? "No changes were made."
+                        : "Kick returned an error.",
+                    cancelled
+                        ? "You can close this tab."
+                        : "Close this tab and try again from Chataoke."
+                );
+                sendToWindowIfAlive(window, "kick:authenticationFailed");
+                ipcMain.emit("kick:authComplete");
+                finishKickAuth(generation);
+                return;
+            }
+
+            if (
+                flow === "missing" ||
+                flow === "mismatch" ||
+                flow === "expired"
+            ) {
                 logError(
                     `Kick auth callback rejected: OAuth flow ${flow}`,
                     "kickAuthServer:callback"
                 );
-                res.status(400).send(
-                    "❌ Authentication failed: invalid or expired OAuth state"
+                sendKickPage(
+                    res,
+                    400,
+                    "error",
+                    "Kick not connected",
+                    "The sign-in request was not valid.",
+                    "Close this tab and try again from Chataoke."
                 );
+                sendToWindowIfAlive(window, "kick:authenticationFailed");
+                ipcMain.emit("kick:authComplete");
+                finishKickAuth(generation);
                 return;
             }
 
-            const code = req.query.code as string | undefined;
-            const generation = authGeneration;
+            const code =
+                typeof req.query.code === "string" ? req.query.code : undefined;
             logDebug("Kick auth callback hit", { hasCode: !!code });
 
             if (!code) {
-                const errorMsg = "Missing code parameter in callback";
-                logError(errorMsg, "kickAuthServer:callback");
-                res.status(400).send(
-                    "❌ Authentication failed: Missing authorization code"
+                logError(
+                    "Missing code parameter in callback",
+                    "kickAuthServer:callback"
+                );
+                sendKickPage(
+                    res,
+                    400,
+                    "error",
+                    "Kick not connected",
+                    "Kick didn't return an authorization code.",
+                    "Close this tab and try again from Chataoke."
                 );
                 sendToWindowIfAlive(window, "kick:authenticationFailed");
-                // Emit auth completion to main process even on failure
                 ipcMain.emit("kick:authComplete");
-
-                // Clean up server state
-                if (serverInstance) {
-                    serverInstance.close();
-                    serverInstance = null;
-                }
-                serverStarting = false;
+                finishKickAuth(generation);
                 return;
             }
 
@@ -92,7 +162,14 @@ export async function startKickAuthServer(
                 logInfo("Kick tokens obtained successfully");
 
                 if (generation !== authGeneration) {
-                    res.status(409).send("Authentication cancelled");
+                    sendKickPage(
+                        res,
+                        409,
+                        "cancelled",
+                        "Kick connection cancelled",
+                        "A newer sign-in replaced this attempt.",
+                        "You can close this tab."
+                    );
                     return;
                 }
 
@@ -144,7 +221,14 @@ export async function startKickAuthServer(
                 }
 
                 if (generation !== authGeneration) {
-                    res.status(409).send("Authentication cancelled");
+                    sendKickPage(
+                        res,
+                        409,
+                        "cancelled",
+                        "Kick connection cancelled",
+                        "A newer sign-in replaced this attempt.",
+                        "You can close this tab."
+                    );
                     return;
                 }
 
@@ -163,8 +247,13 @@ export async function startKickAuthServer(
                     })
                 );
 
-                res.send(
-                    "✅ Kick authentication successful! You can close this window."
+                sendKickPage(
+                    res,
+                    200,
+                    "success",
+                    "Kick connected",
+                    `Signed in as ${username}.`,
+                    "You can close this tab and return to Chataoke."
                 );
                 sendToWindowIfAlive(window, "kick:authenticated", {
                     username,
@@ -176,41 +265,50 @@ export async function startKickAuthServer(
             } catch (error) {
                 logError(error, "kickAuthServer:startKickAuthServer");
 
-                // Send more specific error messages to the user
-                let errorMessage = "❌ Kick authentication failed.";
+                let message = "Chataoke couldn't finish connecting Kick.";
                 if (error instanceof Error) {
                     if (error.message.includes("chatroom")) {
-                        errorMessage =
-                            "❌ Authentication failed: Could not access channel chatroom. Please ensure your channel exists and is set up properly.";
+                        message =
+                            "Kick didn't return a chat room for this channel.";
                     } else if (error.message.includes("channels")) {
-                        errorMessage =
-                            "❌ Authentication failed: No channels found for your account.";
+                        message = "No Kick channel was found for this account.";
                     } else if (error.message.includes("tokens")) {
-                        errorMessage =
-                            "❌ Authentication failed: Could not obtain access tokens.";
+                        message =
+                            "Chataoke couldn't get an access token from Kick.";
+                    } else if (error.message.includes("verifier")) {
+                        message = "Chataoke couldn't finish the Kick sign-in.";
                     }
                 }
 
-                res.status(500).send(errorMessage);
+                sendKickPage(
+                    res,
+                    500,
+                    "error",
+                    "Kick not connected",
+                    message,
+                    "Close this tab and try again from Chataoke."
+                );
                 sendToWindowIfAlive(window, "kick:authenticationFailed");
                 // Emit auth completion to main process even on failure
                 ipcMain.emit("kick:authComplete");
                 // Don't resolve here - server startup Promise already resolved
             } finally {
-                if (serverInstance) {
-                    serverInstance.close();
-                    serverInstance = null;
-                }
-                serverStarting = false;
+                finishKickAuth(generation);
             }
         });
 
         try {
-            serverInstance = app.listen(port, loopbackHostForRedirect(redirectUri), () => {
-                logInfo(`Kick Auth server running at http://localhost:${port}`);
-                serverStarting = false; // Server is now running
-                resolve(); // Resolve immediately when server starts, not when auth completes
-            });
+            serverInstance = app.listen(
+                port,
+                loopbackHostForRedirect(redirectUri),
+                () => {
+                    logInfo(
+                        `Kick Auth server running at http://localhost:${port}`
+                    );
+                    serverStarting = false; // Server is now running
+                    resolve(); // Resolve immediately when server starts, not when auth completes
+                }
+            );
 
             serverInstance.on("error", (error: any) => {
                 logError(error, "kickAuthServer:serverError");

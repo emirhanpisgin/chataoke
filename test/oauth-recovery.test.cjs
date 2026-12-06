@@ -39,8 +39,18 @@ function response() {
     return {
         statusCode: 200,
         body: "",
+        headers: {},
+        contentType: undefined,
         status(code) {
             this.statusCode = code;
+            return this;
+        },
+        set(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+        type(value) {
+            this.contentType = value;
             return this;
         },
         send(body) {

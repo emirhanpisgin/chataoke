@@ -123,7 +123,7 @@ test("Settings remounts the active section through a keyed 210ms enter", () => {
     );
     assert.match(
         studio,
-        /@keyframes studio-nav-marker-in\s*\{[^}]*from\s*\{[^}]*opacity:\s*0[^}]*scaleY\(\.4\)/s
+        /@keyframes studio-nav-marker-in\s*\{[^}]*from\s*\{[^}]*opacity:\s*0[^}]*scaleY\(0?\.4\)/s
     );
 });
 

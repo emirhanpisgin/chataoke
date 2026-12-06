@@ -115,7 +115,10 @@ try {
             };
         }
         if (request === "@/features/home/streamSessionRuntime") {
-            return { hasActiveStreamSession: () => true };
+            return {
+                hasActiveStreamSession: () =>
+                    values.activeStreamSession !== false,
+            };
         }
         if (request === "@/features/spotify/playback/player") return player;
         return originalLoad.call(this, request, parent, isMain);
@@ -191,6 +194,7 @@ function reset() {
     values.canAnyonePlaySong = true;
     values.allowedBadges = ["og", "vip", "subscriber"];
     values.customModerators = [];
+    values.activeStreamSession = true;
     player?.resetSpotifyApi?.();
 }
 
@@ -240,7 +244,7 @@ test("Spotify search ranks title matches instead of taking the first result", as
     assert.doesNotMatch(effects.replies[0], /Starboy/);
 });
 
-test("reward request also fails without success side effects when Spotify rejects it", async () => {
+test("reward request fails with a forced reply when Spotify rejects it", async () => {
     reset();
     rejectQueue = true;
     values.replyOnSongRequestError = false;
@@ -250,7 +254,7 @@ test("reward request also fails without success side effects when Spotify reject
     assert.equal(effects.history, 0);
     assert.equal(effects.globalCooldown, 0);
     assert.equal(effects.userCooldown, 0);
-    assert.deepEqual(effects.replies, []);
+    assert.deepEqual(effects.replies, ["@sample-viewer Could not add track"]);
 });
 
 test("only Spotify-confirmed requests enter the local session queue", async () => {
@@ -314,7 +318,7 @@ test("success side effects wait for Spotify queue confirmation and occur once", 
 });
 
 for (const platform of ["kick", "twitch"]) {
-    for (const reward of [false, true]) {
+    for (const reward of [false]) {
         for (const cooldown of ["global", "user", "both"]) {
             for (const replyMode of ["enabled", "disabled", "no-sender"]) {
                 test(`${platform} ${reward ? "reward" : "command"}: ${cooldown} cooldown blocks with reply ${replyMode}`, async () => {
@@ -346,6 +350,69 @@ for (const platform of ["kick", "twitch"]) {
         }
     }
 }
+
+test("reward requests bypass cooldowns and live gates", async () => {
+    for (const platform of ["kick", "twitch"]) {
+        reset();
+        values.activeStreamSession = false;
+        const coolingManager = {
+            ...manager,
+            checkGlobalCooldown: () => true,
+            checkUserCooldown: () => true,
+            getGlobalCooldownEnd: () => 30,
+            getUserCooldownEnd: () => 60,
+            getRemainingCooldownTime: (end) => end,
+        };
+        const success = await executeSongRequest(
+            { ...context, platform },
+            "Sample track",
+            coolingManager,
+            { skipPermissionCheck: true, sendReply }
+        );
+        assert.equal(success, true);
+        assert.deepEqual(effects.queue, [track.uri]);
+        assert.equal(effects.globalCooldown, 0);
+        assert.equal(effects.userCooldown, 0);
+        assert.equal(effects.history, 1);
+        assert.deepEqual(effects.replies, [
+            "@sample-viewer Added: Sample track - Sample artist",
+        ]);
+    }
+});
+
+test("reward failures always reply even when error replies are disabled", async () => {
+    for (const platform of ["kick", "twitch"]) {
+        reset();
+        values.replyOnSongRequestError = false;
+        const success = await executeSongRequest(
+            { ...context, platform },
+            "",
+            manager,
+            { skipPermissionCheck: true, sendReply }
+        );
+        assert.equal(success, false);
+        assert.deepEqual(effects.queue, []);
+        assert.deepEqual(effects.replies, [
+            "@sample-viewer Please provide a song name or Spotify URL.",
+        ]);
+    }
+});
+
+test("chat replies follow the selected reply language", async () => {
+    reset();
+    values.language = "tr";
+    const success = await executeSongRequest(
+        { ...context, platform: "kick" },
+        "",
+        manager,
+        { sendReply }
+    );
+    assert.equal(success, false);
+    assert.deepEqual(effects.replies, [
+        "@sample-viewer Lütfen bir şarkı adı veya Spotify bağlantısı girin.",
+    ]);
+    values.language = "en";
+});
 
 test("malformed permission config fails closed without throwing", async () => {
     for (const invalidRoles of [{ vip: true }, null, "vip"]) {
@@ -519,7 +586,7 @@ test("unplayable and queue-rejected outcomes are distinct and sanitized", async 
     assert.doesNotMatch(effects.replies[0], /raw queue body|credential/);
 });
 
-test("reward outcomes use the existing history status for success, cooldown and queue failure", async () => {
+test("reward outcomes use the existing history status for success, cooldown bypass and queue failure", async () => {
     reset();
     effects.replies = [];
     history.resetSongRequestOutcomeHistory();
@@ -558,15 +625,12 @@ test("reward outcomes use the existing history status for success, cooldown and 
             sendReply,
             skipPermissionCheck: true,
         }),
-        false
-    );
-    assert.equal(history.getLastSongRequestOutcome().reason, "cooldown");
-    assert.equal(history.getLastSongRequestOutcome().source, "reward");
-    assert.equal(
-        history.getLastSongRequestOutcome().manualReconciliationRequired,
         true
     );
-    assert.deepEqual(effects.queue, []);
+    assert.equal(history.getLastSongRequestOutcome().status, "success");
+    assert.equal(history.getLastSongRequestOutcome().source, "reward");
+    assert.equal(effects.globalCooldown, 0);
+    assert.deepEqual(effects.queue, [track.uri]);
 
     reset();
     history.resetSongRequestOutcomeHistory();

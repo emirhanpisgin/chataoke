@@ -316,7 +316,7 @@ test("saving Spotify credentials tells the mounted Home view to refresh", async 
     });
 });
 
-test("only Spotify continues into OAuth after a credential save", () => {
+test("every provider continues into OAuth after a credential save", () => {
     const {
         credentialSaveFollowUp,
     } = require("../src/features/settings/secretsSave");
@@ -325,12 +325,12 @@ test("only Spotify continues into OAuth after a credential save", () => {
         authChannel: "spotify:auth",
     });
     assert.deepEqual(credentialSaveFollowUp("kick"), {
-        actionKey: "common.save",
-        authChannel: null,
+        actionKey: "common.saveAndConnect",
+        authChannel: "kick:auth",
     });
     assert.deepEqual(credentialSaveFollowUp("twitch"), {
-        actionKey: "common.save",
-        authChannel: null,
+        actionKey: "common.saveAndConnect",
+        authChannel: "twitch:auth",
     });
 });
 

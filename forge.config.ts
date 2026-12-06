@@ -38,6 +38,14 @@ const config: ForgeConfig = {
         new AutoUnpackNativesPlugin({}),
         new WebpackPlugin({
             mainConfig,
+            // The dev-server client is injected into the sandboxed preload
+            // bundle when HMR/live reload is on, which breaks on Node's
+            // "events" module. Keep the dev server but reload manually.
+            devServer: {
+                hot: false,
+                liveReload: false,
+                client: false,
+            },
             renderer: {
                 config: rendererConfig,
                 entryPoints: [

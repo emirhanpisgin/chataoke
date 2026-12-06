@@ -6,6 +6,8 @@ import { logDebug, logError, logWarn } from "@/core/logging";
 import { Command, CommandContext } from "./manager";
 import { executeSongRequest } from "./songRequest";
 import { resolveReplyPlatform } from "./replyRouting";
+import { currentChatReplyLanguage } from "../i18n/replyLanguage";
+import { chatReply } from "@/shared/chatReplies";
 
 function formatTemplate(
     template: string,
@@ -66,6 +68,7 @@ const VolumeCommand: Command = {
     modOnly: true,
     handler: async (ctx, args, commandManager) => {
         logDebug("VolumeCommand invoked", { username: ctx.username, args });
+        const replyLanguage = currentChatReplyLanguage();
         const spotifyApi = getSpotifyApi();
         if (!spotifyApi) {
             logDebug("Spotify API not connected for volume command", {
@@ -74,7 +77,10 @@ const VolumeCommand: Command = {
             if (Config.get("replyOnVolumeError")) {
                 await sendChatReply(
                     ctx,
-                    `@${ctx.username} Spotify is not connected. Please connect to Spotify first.`
+                    `@${ctx.username} ${chatReply(
+                        "spotifyDisconnected",
+                        replyLanguage
+                    )}`
                 );
             }
             return;
@@ -107,7 +113,10 @@ const VolumeCommand: Command = {
                 if (Config.get("replyOnVolumeError")) {
                     await sendChatReply(
                         ctx,
-                        `@${ctx.username} Something went wrong, please try again.`
+                        `@${ctx.username} ${chatReply(
+                        "volumeFailed",
+                        replyLanguage
+                    )}`
                     );
                 }
             }
@@ -115,17 +124,25 @@ const VolumeCommand: Command = {
         }
 
         // Validate volume argument
-        if (isNaN(Number(args[0]))) {
+        const requestedVolume = Number(args[0]);
+        if (
+            !Number.isFinite(requestedVolume) ||
+            requestedVolume < 0 ||
+            requestedVolume > 100
+        ) {
             if (Config.get("replyOnVolumeError")) {
                 await sendChatReply(
                     ctx,
-                    `@${ctx.username} Please enter a volume between 0 and 100.`
+                    `@${ctx.username} ${chatReply(
+                        "volumeRange",
+                        replyLanguage
+                    )}`
                 );
             }
             return;
         }
 
-        const vol = Math.max(0, Math.min(100, Number(args[0])));
+        const vol = Math.round(requestedVolume);
 
         try {
             logDebug("Setting Spotify volume", { username: ctx.username, vol });
@@ -147,7 +164,10 @@ const VolumeCommand: Command = {
             if (Config.get("replyOnVolumeError")) {
                 await sendChatReply(
                     ctx,
-                    `@${ctx.username} Something went wrong, please try again.`
+                    `@${ctx.username} ${chatReply(
+                        "volumeFailed",
+                        replyLanguage
+                    )}`
                 );
             }
         }

@@ -26,8 +26,18 @@ function response() {
     return {
         statusCode: 200,
         body: "",
+        headers: {},
+        contentType: undefined,
         status(code) {
             this.statusCode = code;
+            return this;
+        },
+        set(name, value) {
+            this.headers[name] = value;
+            return this;
+        },
+        type(value) {
+            this.contentType = value;
             return this;
         },
         send(body) {
@@ -127,6 +137,7 @@ function kickAuthHarness() {
         },
         "@/shared/utils/oauthFlowStore": { oauthFlows: flowStore },
         "@/shared/utils/loopbackHost": require("../src/shared/utils/loopbackHost"),
+        "@/shared/authResultPage": require("../src/shared/authResultPage"),
         "@/features/kick/chat/listener": { listenToChat() {} },
         "@/features/kick/api/client": { kickClient: client },
         "@/shared/utils/windowSend": {
@@ -193,6 +204,7 @@ function twitchAuthHarness(options = {}) {
         "@/shared/utils/oauthFlowStore": { oauthFlows: flowStore },
         "@/shared/constants": { TWITCH_REDIRECT_URI: "http://localhost:8890/callback" },
         "@/shared/utils/loopbackHost": require("../src/shared/utils/loopbackHost"),
+        "@/shared/authResultPage": require("../src/shared/authResultPage"),
         "@/features/twitch/chat/listener": { listenToChat() {} },
         "@/features/twitch/api/client": {
             twitchClient: {
@@ -246,6 +258,7 @@ function spotifyAuthHarness(options = {}) {
         "@/shared/utils/credentialVerification": require("../src/shared/utils/credentialVerification"),
         "@/shared/constants": { SPOTIFY_REDIRECT_URI: "http://127.0.0.1:8888/callback" },
         "@/shared/utils/loopbackHost": require("../src/shared/utils/loopbackHost"),
+        "@/shared/authResultPage": require("../src/shared/authResultPage"),
         "@/features/spotify/playback/player": {
             getSpotifyApi: () => api,
             saveTokens() {

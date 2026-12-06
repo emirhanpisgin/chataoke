@@ -56,6 +56,14 @@
     outline-offset: -2px;
 }
 
+.studio-titlebar-brand:disabled {
+    cursor: default;
+}
+
+.studio-titlebar-brand:disabled:hover .studio-titlebar-name {
+    color: inherit;
+}
+
 .studio-titlebar-mark {
     width: 24px;
     height: 24px;

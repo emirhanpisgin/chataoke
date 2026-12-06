@@ -1,6 +1,7 @@
 import { Clock, Headphones } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/ui/components/studio";
+import SpotifyBrandIcon from "@/features/spotify/components/SpotifyBrandIcon";
 import { timeAgoParts } from "./homeTime";
 import type {
     HomeNowPlaying,
@@ -133,12 +134,25 @@ function NowPlayingCard({
                 )}
             </div>
             <div className="studio-home-now-playing-body">
-                <h2
-                    id="home-now-playing-title"
-                    className="studio-home-label"
-                >
-                    {t("home.nowPlaying")}
-                </h2>
+                <div className="studio-home-now-playing-head">
+                    <h2
+                        id="home-now-playing-title"
+                        className="studio-home-label"
+                    >
+                        {t("home.nowPlaying")}
+                    </h2>
+                    <span
+                        className="studio-home-spotify-mark"
+                        role="img"
+                        aria-label="Spotify"
+                    >
+                        <SpotifyBrandIcon
+                            width={22}
+                            height={22}
+                            aria-hidden="true"
+                        />
+                    </span>
+                </div>
                 {playing ? (
                     <>
                         <p className="studio-home-request-title">
@@ -193,13 +207,7 @@ function NowPlayingCard({
     );
 }
 
-function QueueItem({
-    entry,
-    now,
-}: {
-    entry: HomeQueueEntry;
-    now: number;
-}) {
+function QueueItem({ entry, now }: { entry: HomeQueueEntry; now: number }) {
     const { t } = useTranslation();
     const requesterLabel = t("home.queueRequester", {
         requester: entry.requester,
@@ -223,9 +231,7 @@ function QueueItem({
                 <span title={entry.artist}>{entry.artist}</span>
             </span>
             <span className="studio-home-queue-meta">
-                <span title={requesterLabel}>
-                    {requesterLabel}
-                </span>
+                <span title={requesterLabel}>{requesterLabel}</span>
                 <time dateTime={new Date(entry.acceptedAt).toISOString()}>
                     <Clock aria-hidden="true" />
                     {timeAgoLabel(entry.acceptedAt, now, t)}
@@ -278,15 +284,28 @@ export default function HomeSessionView({
                         <h2 id="home-queue-title">{t("home.queueTitle")}</h2>
                         <span>{t("home.queueStreamScope")}</span>
                     </div>
-                    {onOpenHistory && (
+                    <div className="studio-home-queue-actions">
                         <Button
-                            variant="ghost"
+                            variant="secondary"
                             size="small"
-                            onClick={onOpenHistory}
+                            onClick={() =>
+                                window.electronAPI?.openExternal(
+                                    "https://open.spotify.com/queue"
+                                )
+                            }
                         >
-                            {t("history.open")}
+                            {t("home.openSpotifyQueue")}
                         </Button>
-                    )}
+                        {onOpenHistory && (
+                            <Button
+                                variant="secondary"
+                                size="small"
+                                onClick={onOpenHistory}
+                            >
+                                {t("history.open")}
+                            </Button>
+                        )}
+                    </div>
                 </div>
                 {queueError ? (
                     <div className="studio-home-queue-state">
@@ -304,7 +323,7 @@ export default function HomeSessionView({
                         </p>
                     </div>
                 ) : queue.length === 0 ? (
-                    <div className="studio-home-queue-state">
+                    <div className="studio-home-queue-state studio-home-queue-state-empty">
                         <p className="studio-home-queue-empty">
                             {t("home.queueEmpty")}
                         </p>
@@ -320,11 +339,7 @@ export default function HomeSessionView({
                         aria-labelledby="home-queue-title"
                     >
                         {queue.map((entry) => (
-                            <QueueItem
-                                key={entry.id}
-                                entry={entry}
-                                now={now}
-                            />
+                            <QueueItem key={entry.id} entry={entry} now={now} />
                         ))}
                     </ol>
                 )}

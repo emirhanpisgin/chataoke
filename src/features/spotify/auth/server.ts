@@ -12,6 +12,7 @@ import { redactSecrets } from "@/core/logging/utils";
 import { sendToWindowIfAlive } from "@/shared/utils/windowSend";
 import { loopbackHostForRedirect } from "@/shared/utils/loopbackHost";
 import { SPOTIFY_REDIRECT_URI } from "@/shared/constants";
+import { sendAuthPage } from "@/shared/authResultPage";
 
 const port = 8888;
 export const SPOTIFY_AUTH_TIMEOUT_MS = 5 * 60 * 1000;
@@ -128,7 +129,12 @@ export async function startSpotifyAuthServer(
                 "Spotify auth callback rejected: OAuth state mismatch",
                 "spotifyAuthServer"
             );
-            res.status(400).send("Invalid OAuth state");
+            sendAuthPage(res, 400, {
+                tone: "error",
+                title: "Spotify not connected",
+                message: "The sign-in request was not valid.",
+                hint: "Close this tab and try again from Chataoke.",
+            });
             return;
         }
         expectedOAuthState = null;
@@ -136,7 +142,12 @@ export async function startSpotifyAuthServer(
         const generation = authGeneration;
         if (req.query.error === "access_denied") {
             logInfo("Spotify authentication cancelled by user");
-            res.status(400).send("Authentication cancelled");
+            sendAuthPage(res, 400, {
+                tone: "cancelled",
+                title: "Spotify connection cancelled",
+                message: "No changes were made.",
+                hint: "You can close this tab.",
+            });
             closeSpotifyAuthServer("cancelled", "access-denied");
             return;
         }
@@ -145,7 +156,12 @@ export async function startSpotifyAuthServer(
                 "Spotify authentication returned an OAuth error",
                 "spotifyAuthServer"
             );
-            res.status(400).send("Authentication failed");
+            sendAuthPage(res, 400, {
+                tone: "error",
+                title: "Spotify not connected",
+                message: "Spotify returned an error.",
+                hint: "Close this tab and try again from Chataoke.",
+            });
             closeSpotifyAuthServer("failed", "oauth-error");
             return;
         }
@@ -153,7 +169,12 @@ export async function startSpotifyAuthServer(
         const code = req.query.code as string | undefined;
         logDebug("Spotify auth callback hit", { hasCode: !!code });
         if (!code) {
-            res.status(400).send("Missing code");
+            sendAuthPage(res, 400, {
+                tone: "error",
+                title: "Spotify not connected",
+                message: "Spotify didn't return an authorization code.",
+                hint: "Close this tab and try again from Chataoke.",
+            });
             closeSpotifyAuthServer("failed", "missing-code");
             return;
         }
@@ -166,7 +187,12 @@ export async function startSpotifyAuthServer(
                     type: "error",
                     message: "Spotify API not initialized. Please try again.",
                 });
-                res.status(500).send("Spotify API not initialized.");
+                sendAuthPage(res, 500, {
+                    tone: "error",
+                    title: "Spotify not connected",
+                    message: "Chataoke couldn't start the Spotify connection.",
+                    hint: "Close this tab, then try again.",
+                });
                 closeSpotifyAuthServer("failed", "api-unavailable");
                 return;
             }
@@ -195,7 +221,13 @@ export async function startSpotifyAuthServer(
                 // in-memory token and never persist the stale session.
                 spotifyApi.setAccessToken("");
                 spotifyApi.setRefreshToken("");
-                res.status(409).send("Authentication cancelled");
+                sendAuthPage(res, 409, {
+                    tone: "cancelled",
+                    title: "Spotify connection cancelled",
+                    message:
+                        "This sign-in request was replaced by a newer one.",
+                    hint: "You can close this tab.",
+                });
                 closeSpotifyAuthServer("cancelled", "superseded");
                 return;
             }
@@ -207,9 +239,12 @@ export async function startSpotifyAuthServer(
             });
             startSongFileSaving();
 
-            res.send(
-                "Spotify authentication successful! You can close this window."
-            );
+            sendAuthPage(res, 200, {
+                tone: "success",
+                title: "Spotify connected",
+                message: `Signed in as ${user.body.display_name}.`,
+                hint: "You can close this tab and return to Chataoke.",
+            });
             logInfo(
                 "Spotify authenticated",
                 redactSecrets({ username: user.body.display_name })
@@ -230,7 +265,12 @@ export async function startSpotifyAuthServer(
             closeSpotifyAuthServer("success");
         } catch (err) {
             logError(err, "spotifyAuthServer:startSpotifyAuthServer");
-            res.status(500).send("Spotify authentication failed.");
+            sendAuthPage(res, 500, {
+                tone: "error",
+                title: "Spotify not connected",
+                message: "Chataoke couldn't finish connecting Spotify.",
+                hint: "Close this tab and try again from Chataoke.",
+            });
             closeSpotifyAuthServer("failed", "exchange-failed");
         }
     });

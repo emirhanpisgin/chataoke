@@ -43,6 +43,8 @@ interface CredentialSetupDialogProps {
     config: Record<string, unknown>;
     dashboardUrl: string;
     redirectUri: string;
+    /** When false, skip the create-app guide and start on the paste fields. */
+    showGuide?: boolean;
     onClose: () => void;
     onConnected: (clientId: string) => void;
 }
@@ -70,6 +72,7 @@ export default function CredentialSetupDialog({
     config,
     dashboardUrl,
     redirectUri,
+    showGuide = true,
     onClose,
     onConnected,
 }: CredentialSetupDialogProps) {
@@ -78,7 +81,10 @@ export default function CredentialSetupDialog({
     const followUp = credentialSaveFollowUp(serviceId);
     const serviceName = SERVICE_NAMES[serviceId];
     const placeholderName = PLACEHOLDER_NAMES[serviceId];
-    const [step, setStep] = useState<1 | 2>(mode === "replace" ? 2 : 1);
+    const [step, setStep] = useState<1 | 2>(
+        mode === "replace" || !showGuide ? 2 : 1
+    );
+    const startsOnCredentials = useRef(mode === "replace" || !showGuide).current;
     const [clientId, setClientId] = useState(
         mode === "replace" ? initialClientId : ""
     );
@@ -128,7 +134,15 @@ export default function CredentialSetupDialog({
             document.activeElement instanceof HTMLElement
                 ? document.activeElement
                 : null;
-        closeRef.current?.focus();
+        if (startsOnCredentials) {
+            dialogRef.current
+                ?.querySelector<HTMLInputElement>(
+                    ".studio-credential-fields input"
+                )
+                ?.focus();
+        } else {
+            headingRef.current?.focus();
+        }
         return () => {
             mounted.current = false;
             const previous = previousFocus.current;
@@ -253,24 +267,28 @@ export default function CredentialSetupDialog({
                     </IconButton>
                 </div>
 
-                <ol
-                    className="studio-credential-stepper"
-                    aria-label={t("common.setupSteps")}
-                >
-                    <li aria-current={step === 1 ? "step" : undefined}>
-                        <span className="studio-credential-step-number" aria-hidden="true">1</span>
-                        {t("common.createAppStep")}
-                    </li>
-                    <li aria-current={step === 2 ? "step" : undefined}>
-                        <span className="studio-credential-step-number" aria-hidden="true">2</span>
-                        {t("common.pasteCredentialsStep")}
-                    </li>
-                </ol>
+                {showGuide && (
+                    <ol
+                        className="studio-credential-stepper"
+                        aria-label={t("common.setupSteps")}
+                    >
+                        <li aria-current={step === 1 ? "step" : undefined}>
+                            <span className="studio-credential-step-number" aria-hidden="true">1</span>
+                            {t("common.createAppStep")}
+                        </li>
+                        <li aria-current={step === 2 ? "step" : undefined}>
+                            <span className="studio-credential-step-number" aria-hidden="true">2</span>
+                            {t("common.pasteCredentialsStep")}
+                        </li>
+                    </ol>
+                )}
 
                 {step === 1 ? (
                     <>
                         <p className="studio-credential-lead">
-                            {t("common.setupStepCreate")}
+                            {t("common.setupStepCreate", {
+                                service: serviceName,
+                            })}
                         </p>
                         <ExternalLink
                             href={dashboardUrl}
@@ -278,6 +296,26 @@ export default function CredentialSetupDialog({
                         >
                             {dashboardUrl}
                         </ExternalLink>
+                        <ol className="studio-credential-guide">
+                            <li>{t("common.setupGuideCreate")}</li>
+                            {serviceId === "twitch" && (
+                                <li>{t("common.setupGuideCategory")}</li>
+                            )}
+                            <li>{t("common.setupGuideRedirect")}</li>
+                            {serviceId === "kick" && (
+                                <>
+                                    <li>
+                                        {t("common.setupGuideKickBot")}
+                                    </li>
+                                    <li>
+                                        {t(
+                                            "common.setupGuideKickPermissions"
+                                        )}
+                                    </li>
+                                </>
+                            )}
+                            <li>{t("common.setupGuideCopy")}</li>
+                        </ol>
                         <div className="studio-credential-redirect">
                             <span>{t("common.setupStepRedirect")}</span>
                             <div className="studio-credential-redirect-row">
@@ -346,17 +384,25 @@ export default function CredentialSetupDialog({
                             className="studio-credential-error"
                             message={errorKey ? t(errorKey) : null}
                         />
-                        <div className="studio-credential-dialog-footer">
-                            <Button
-                                variant="ghost"
-                                onClick={() => {
-                                    setErrorKey(null);
-                                    setStep(1);
-                                }}
-                                disabled={busy}
-                            >
-                                {t("common.back")}
-                            </Button>
+                        <div
+                            className={
+                                showGuide
+                                    ? "studio-credential-dialog-footer"
+                                    : "studio-credential-dialog-footer studio-credential-dialog-footer--end"
+                            }
+                        >
+                            {showGuide && (
+                                <Button
+                                    variant="ghost"
+                                    onClick={() => {
+                                        setErrorKey(null);
+                                        setStep(1);
+                                    }}
+                                    disabled={busy}
+                                >
+                                    {t("common.back")}
+                                </Button>
+                            )}
                             <Button
                                 variant="primary"
                                 onClick={() => void handleConnect()}

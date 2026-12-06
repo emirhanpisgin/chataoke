@@ -87,8 +87,11 @@ export default function Titlebar({
                 className="studio-titlebar-brand"
                 data-titlebar-brand
                 onClick={onHome}
-                aria-label={t("navigation.homePage")}
-                title={t("navigation.homePage")}
+                disabled={!onHome}
+                aria-label={
+                    onHome ? t("navigation.homePage") : t("app.name")
+                }
+                title={onHome ? t("navigation.homePage") : undefined}
             >
                 <span className="studio-titlebar-mark" aria-hidden="true">
                     <BrandMark />

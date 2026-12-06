@@ -188,8 +188,26 @@ function RewardPicker({
                             : undefined
                     }
                 />
+                {state.status === "unavailable" &&
+                    state.reason === "missing-scope" && (
+                        <Button
+                            variant="secondary"
+                            size="small"
+                            onClick={() =>
+                                window.electronAPI.send(`${platform}:auth`)
+                            }
+                        >
+                            {t("home.connections.actionForService", {
+                                action: t(
+                                    "home.connections.actionReconnect"
+                                ),
+                                service:
+                                    platform === "kick" ? "Kick" : "Twitch",
+                            })}
+                        </Button>
+                    )}
                 <Button
-                    variant="ghost"
+                    variant="secondary"
                     size="small"
                     onClick={() => void state.reload()}
                     loading={state.status === "loading"}

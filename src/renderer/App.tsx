@@ -6,7 +6,7 @@ import { ErrorBoundary } from "@/ui/components/ErrorBoundary";
 import { useCallback, useState, useEffect, useRef } from "react";
 import HomePage from "@/ui/components/HomePage";
 import Settings from "@/features/settings/components/Settings";
-import OnboardingDialog from "@/features/onboarding/OnboardingDialog";
+import OnboardingPage from "@/features/onboarding/OnboardingPage";
 import {
     hasExistingProviderSetup,
     shouldShowOnboarding,
@@ -180,14 +180,19 @@ export default function App() {
                     onMaximize={handleMaximize}
                     onClose={handleClose}
                     onSettings={handleSettings}
-                    onHome={handleHome}
+                    onHome={onboardingOpen ? undefined : handleHome}
                     onThemeChange={handleThemeChange}
                     theme={theme}
                     maximized={maximized}
                     canMaximize={false}
+                    showSettings={!onboardingOpen}
                 />
                 {settingsVisibility.mounted && (
-                    <div hidden={!settingsVisibility.open}>
+                    <div
+                        hidden={
+                            !settingsVisibility.open || onboardingOpen
+                        }
+                    >
                         <Settings
                             onClose={handleCloseSettings}
                             active={settingsVisibility.open}
@@ -204,10 +209,10 @@ export default function App() {
                     theme={theme}
                     onOpenSettings={handleOpenApiKeys}
                     onOpenHistory={handleOpenHistory}
-                    hidden={settingsVisibility.open}
+                    hidden={settingsVisibility.open || onboardingOpen}
                 />
                 {onboardingOpen && (
-                    <OnboardingDialog onClose={handleOnboardingClose} />
+                    <OnboardingPage onClose={handleOnboardingClose} />
                 )}
                 {showUpdateDialog && <UpdateDialog />}
             </StudioTheme>

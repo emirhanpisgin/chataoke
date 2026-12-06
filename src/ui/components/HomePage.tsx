@@ -1,27 +1,12 @@
 // Home is the quiet session overview: main-owned now playing, the local
 // session queue and the real connection actions behind one modal.
 
-import {
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
-    type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-    AlertTriangle,
-    LoaderCircleIcon,
-    RotateCcwIcon,
-} from "lucide-react";
 import { Button, StudioTheme } from "@/ui/components/studio";
 import type { StudioThemeName } from "@/ui/components/studio";
 import { SettingsIcon } from "@/ui/components/studio/icons";
-import { useUpdateStatus } from "@/ui/hooks/useUpdateStatus";
-import { homeUpdatePresentation } from "@/ui/homeUpdateStatus";
-import SpotifyIcon from "@/features/spotify/components/SpotifyIcon";
-import KickIcon from "@/features/kick/components/KickIcon";
-import TwitchIcon from "@/features/twitch/components/TwitchIcon";
+import AppStatusFooter from "@/ui/components/AppStatusFooter";
 import HomeConnectionsDialog from "@/features/home/HomeConnectionsDialog";
 import HomeSessionView from "@/features/home/HomeSessionView";
 import { useHomeConnections } from "@/features/home/useHomeConnections";
@@ -40,23 +25,14 @@ function ConnectionRow({
     connection,
     name,
     role,
-    icon,
 }: {
     connection: HomeConnectionView;
     name: string;
     role: string;
-    icon: ReactNode;
 }) {
     const { t } = useTranslation();
     return (
         <li className="studio-home-connection">
-            <span
-                className="studio-service-tile"
-                data-service={connection.id}
-                aria-hidden="true"
-            >
-                {icon}
-            </span>
             <span className="studio-home-connection-name">
                 <strong>{name}</strong>
                 <span>{role}</span>
@@ -81,22 +57,20 @@ export default function HomePage({
 }) {
     const { t } = useTranslation();
     const [now, setNow] = useState(() => Date.now());
-    const { status, progress, manifest } = useUpdateStatus();
-    const [version, setVersion] = useState("");
     const [connectionsOpen, setConnectionsOpen] = useState(false);
 
     const bridge =
         typeof window !== "undefined" ? window.electronAPI : undefined;
-    const { views, refreshAll, beginSpotifyAuth } =
-        useHomeConnections(bridge);
+    const { views, refreshAll, beginSpotifyAuth } = useHomeConnections(bridge);
     const {
         session,
         loading: sessionLoading,
         error: sessionError,
     } = useHomeSession(bridge);
     const [connectionAnnouncement, setConnectionAnnouncement] = useState("");
-    const previousConnectionStates =
-        useRef<HomeConnectionStateMap | null>(null);
+    const previousConnectionStates = useRef<HomeConnectionStateMap | null>(
+        null
+    );
     const connectionSignature = `${views.spotify.state}:${views.kick.state}:${views.twitch.state}`;
     const wasHidden = useRef(hidden);
 
@@ -118,6 +92,24 @@ export default function HomePage({
         setConnectionAnnouncement(
             buildHomeConnectionAnnouncement(changed, views, t)
         );
+        const degraded = changed.filter((id) =>
+            ["guest", "attention", "auth-error", "unavailable"].includes(
+                views[id].state
+            )
+        );
+        if (
+            degraded.length > 0 &&
+            typeof Notification !== "undefined" &&
+            Notification.permission === "granted"
+        ) {
+            try {
+                new Notification(t("home.connections.alertTitle"), {
+                    body: buildHomeConnectionAnnouncement(degraded, views, t),
+                });
+            } catch {
+                // Notifications are best-effort.
+            }
+        }
     }, [connectionSignature, t, views]);
 
     const closeConnections = useCallback(() => {
@@ -135,46 +127,14 @@ export default function HomePage({
         return () => clearInterval(interval);
     }, []);
 
-    useEffect(() => {
-        if (!bridge) return;
-        bridge
-            .getAppVersion?.()
-            .then(setVersion)
-            .catch(() => setVersion(""));
-    }, [bridge]);
-
     const needsSetup = Object.values(views).some(
         (view) => view.state === "setup"
     );
 
-    const presentation = homeUpdatePresentation(status, progress, manifest);
-    const updateStatus = presentation.version
-        ? `${t(presentation.key)} · v${presentation.version}`
-        : t(presentation.key, {
-              percent: presentation.percent,
-          });
-    let updateIcon = null;
-    if (presentation.icon === "spin") {
-        updateIcon = (
-            <LoaderCircleIcon
-                className="studio-home-spin"
-                aria-hidden="true"
-            />
-        );
-    } else if (presentation.icon === "available") {
-        updateIcon = <RotateCcwIcon aria-hidden="true" />;
-    } else if (presentation.icon === "error") {
-        updateIcon = <AlertTriangle aria-hidden="true" />;
-    }
-    const updateTone = presentation.tone;
-
     return (
         <StudioTheme className="studio-home" theme={theme} hidden={hidden}>
             <div className="studio-home-body">
-                <main
-                    className="studio-home-main"
-                    aria-labelledby="home-title"
-                >
+                <main className="studio-home-main" aria-labelledby="home-title">
                     <h1 id="home-title" className="studio-home-visually-hidden">
                         {t("navigation.homePage")}
                     </h1>
@@ -240,7 +200,6 @@ export default function HomePage({
                                 connection={views.spotify}
                                 name="Spotify"
                                 role={t("home.connections.spotifyRole")}
-                                icon={<SpotifyIcon />}
                             />
                         </ul>
                     </div>
@@ -264,13 +223,11 @@ export default function HomePage({
                                 connection={views.kick}
                                 name="Kick"
                                 role={t("home.connections.kickRole")}
-                                icon={<KickIcon />}
                             />
                             <ConnectionRow
                                 connection={views.twitch}
                                 name="Twitch"
                                 role={t("home.connections.twitchRole")}
-                                icon={<TwitchIcon />}
                             />
                         </ul>
                     </div>
@@ -288,18 +245,7 @@ export default function HomePage({
                 </aside>
             </div>
 
-            <footer className="studio-home-footer">
-                <span>v{version || "—"}</span>
-                <span
-                    className="studio-home-footer-status"
-                    data-tone={updateTone}
-                    role="status"
-                    aria-live="polite"
-                >
-                    {updateIcon}
-                    {updateStatus}
-                </span>
-            </footer>
+            <AppStatusFooter />
 
             {connectionsOpen && (
                 <HomeConnectionsDialog
