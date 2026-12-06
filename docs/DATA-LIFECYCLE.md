@@ -9,24 +9,24 @@ Owner-approval actions are tracked in the internal release documentation.
 
 ## What is stored
 
-| Location (under `%APPDATA%\chataoke`) | Contents | Retention | Sensitivity |
-| --- | --- | --- | --- |
-| `config.json` | Settings and credentials (`enc:v1:` via DPAPI) | Until reset | High: encrypted credentials |
-| `config.corrupt-*.json` | Quarantined unreadable config copies | Kept until the user deletes them | High: may contain credentials |
-| `queue-history.json.corrupt-*`, `*.tmp-*` | Corrupt history copies and transient atomic-write files | Corrupt copies kept until deleted; temp files removed on failure | Medium/Low |
-| `queue-history.json` | Queue sessions: start/end, providers, track title/artist, requester display name, platform, timestamps, outcome | 90 days or 50 sessions; active session kept | Medium: viewer display names and music choices |
-| `song-requests/*.json` | Per-session and daily request records | 30 days, cleaned on startup | Medium: requester and request data |
-| `logs/*.log` | Session logs; secrets redacted | 30 days, cleaned on startup | Medium: may contain requester/command text |
-| `current-song.txt` | Current track title | Overwritten | Low |
-| Chromium profile (`Cache`, `Local Storage`, cookies) | Renderer/session state and OAuth-related browser state | Managed by Electron; removed with the profile | Medium |
+| Location (under `%APPDATA%\chataoke`)                | Contents                                                                                                        | Retention                                                        | Sensitivity                                    |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
+| `config.json`                                        | Settings and credentials (`enc:v1:` via DPAPI)                                                                  | Until reset                                                      | High: encrypted credentials                    |
+| `config.corrupt-*.json`                              | Quarantined unreadable config copies                                                                            | Kept until the user deletes them                                 | High: may contain credentials                  |
+| `queue-history.json.corrupt-*`, `*.tmp-*`            | Corrupt history copies and transient atomic-write files                                                         | Corrupt copies kept until deleted; temp files removed on failure | Medium/Low                                     |
+| `queue-history.json`                                 | Queue sessions: start/end, providers, track title/artist, requester display name, platform, timestamps, outcome | 90 days or 50 sessions; active session kept                      | Medium: viewer display names and music choices |
+| `song-requests/*.json`                               | Per-session and daily request records                                                                           | 30 days, cleaned on startup                                      | Medium: requester and request data             |
+| `logs/*.log`                                         | Session logs; secrets redacted                                                                                  | 30 days, cleaned on startup                                      | Medium: may contain requester/command text     |
+| `current-song.txt`                                   | Current track title                                                                                             | Overwritten                                                      | Low                                            |
+| Chromium profile (`Cache`, `Local Storage`, cookies) | Renderer/session state and OAuth-related browser state                                                          | Managed by Electron; removed with the profile                    | Medium                                         |
 
 Queue history deliberately does **not** store artwork URLs, chat message
 bodies, provider user IDs, IP addresses or tokens. Requester names are stored
 only because the history is meant to be readable by the streamer.
 
-Chataoke does **not** copy the existing `%APPDATA%\quelody` profile. The old
-profile is left untouched and is not read. Uninstalling Chataoke does not remove
-either profile.
+Chataoke does **not** read or copy older Melodify or Quelody profiles. They are
+outside Chataoke's data lifecycle. Uninstalling Chataoke does not remove
+`%APPDATA%\chataoke`.
 
 ## Retention
 
@@ -51,8 +51,8 @@ either profile.
   live session. The user is asked to confirm; export first if the data is
   wanted.
 - **Full deletion:** quit Chataoke and delete `%APPDATA%\chataoke`. Uninstalling
-  the app does **not** currently remove this folder. Delete the leftover
-  `%APPDATA%\quelody` folder separately after setup.
+  the app does **not** currently remove this folder. Older Melodify and Quelody
+  profiles are separate and are not used by Chataoke.
 - **Credentials:** reset or replace them in Settings → API Keys.
 
 ## Encryption scope

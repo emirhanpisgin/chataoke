@@ -1,6 +1,6 @@
 # Chataoke — Privacy Notice
 
-**Last updated:** [LAST UPDATED]
+**Last updated:** 2026-11-27
 **App version:** 1.2.0
 **Data controller:** Emirhan Pisgin
 **Address:** Turkey
@@ -22,15 +22,15 @@ access it unless explicitly stated otherwise.
 
 ## 2. Data processed
 
-| Category | Examples | Source | Purpose |
-|---|---|---|---|
-| Configuration | language, theme, window layout, templates, commands, cooldowns | User | App operation |
-| Platform credentials | Spotify/Kick/Twitch Client ID and Secret, OAuth access/refresh tokens | User | Platform connection and API calls |
-| Platform identity | username, user ID, chatroom ID | Platform | Chat and request handling |
-| Chat and requests | commands, song title/artist, requesting username, timestamps | Platform chat | Song request and reply handling |
-| Logs | session entries, errors, event metadata | App | Debugging and security |
-| Support | email address and correspondence | User | Support request |
-| Update checks | IP address and client information | GitHub | Update check |
+| Category             | Examples                                                              | Source        | Purpose                           |
+| -------------------- | --------------------------------------------------------------------- | ------------- | --------------------------------- |
+| Configuration        | language, theme, window layout, templates, commands, cooldowns        | User          | App operation                     |
+| Platform credentials | Spotify/Kick/Twitch Client ID and Secret, OAuth access/refresh tokens | User          | Platform connection and API calls |
+| Platform identity    | username, user ID, chatroom ID                                        | Platform      | Chat and request handling         |
+| Chat and requests    | commands, song title/artist, requesting username, timestamps          | Platform chat | Song request and reply handling   |
+| Logs                 | session entries, errors, event metadata                               | App           | Debugging and security            |
+| Support              | email address and correspondence                                      | User          | Support request                   |
+| Update checks        | IP address and client information                                     | GitHub        | Update check                      |
 
 Chat messages are processed in memory to execute commands. The app does not keep
 a full chat archive; only selected events (for example a song request or an
@@ -67,13 +67,13 @@ Support correspondence is used only to answer the request.
 
 ## 5. Retention
 
-| Data | Retention |
-|---|---|
-| Configuration and preferences | Until deleted or uninstalled |
-| Client Secret and OAuth tokens | Until replaced or uninstalled |
-| Logs | 30 days; old files are deleted at startup |
-| Song request history | 30 days; old files are deleted at startup |
-| Support correspondence | Reasonable period after resolution plus legal retention |
+| Data                           | Retention                                               |
+| ------------------------------ | ------------------------------------------------------- |
+| Configuration and preferences  | Until deleted or uninstalled                            |
+| Client Secret and OAuth tokens | Until replaced or uninstalled                           |
+| Logs                           | 30 days; old files are deleted at startup               |
+| Song request history           | 30 days; old files are deleted at startup               |
+| Support correspondence         | Reasonable period after resolution plus legal retention |
 
 Data is deleted, destroyed or anonymised when the period ends.
 
@@ -97,9 +97,9 @@ Data is deleted, destroyed or anonymised when the period ends.
 If Windows DPAPI cannot unlock the existing ciphertext (for example after
 moving the profile to a different Windows user or machine), the app keeps the
 ciphertext on disk, treats the affected credentials as missing, and asks the
-user to re-enter them. Downgrading from 1.2.0 to Quelody 1.1.x or Melodify
-1.0.7 is not supported. Users remain responsible for protecting their Windows
-account, platform passwords and device.
+user to re-enter them. Downgrading from 1.2.0 to an earlier build is not
+supported. Users remain responsible for protecting their Windows account,
+platform passwords and device.
 
 ## 7. Your rights (KVKK Art. 11)
 
@@ -118,8 +118,8 @@ Requests can be sent in writing to **emirhanpgt@gmail.com**. Responses are provi
 30 days. Complaints can be filed with the Turkish KVKK (www.kvkk.gov.tr).
 
 Local data can also be deleted by removing the app profile:
-`%APPDATA%\chataoke`. The previous `%APPDATA%\quelody` profile is not copied,
-is not used by 1.2.0, and can be deleted separately if it is no longer needed.
+`%APPDATA%\chataoke`. Chataoke does not read or copy older Melodify or Quelody
+profiles.
 
 ## 8. Cookies and website
 

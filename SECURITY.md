@@ -2,9 +2,9 @@
 
 ## Supported versions
 
-- **1.2.x:** supported.
-- **1.1.x and earlier:** unsupported. Upgrade to 1.2.x, then remove the old
-  `%APPDATA%\quelody` profile manually if you do not need it.
+- **1.2.x:** current release line; not published yet.
+- **Melodify and Quelody:** not supported. Chataoke does not migrate their
+  profiles or settings.
 - Pre-release, WIP and locally built versions are not supported.
 
 ## Reporting a vulnerability

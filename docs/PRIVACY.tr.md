@@ -1,6 +1,6 @@
 # Chataoke — Kişisel Verilerin Korunması Aydınlatma Metni
 
-**Son güncelleme:** [LAST UPDATED]
+**Son güncelleme:** 2026-11-27
 **Uygulama sürümü:** 1.2.0
 **Veri sorumlusu:** Emirhan Pisgin
 **Adres:** Türkiye
@@ -26,15 +26,15 @@ aksi açıkça belirtilmedikçe bu verilere erişemez.
 
 ## 2. İşlenen kişisel veriler
 
-| Veri grubu | Örnekler | Kaynak | Amaç |
-|---|---|---|---|
-| Yapılandırma | dil, tema, pencere düzeni, şablonlar, komutlar, cooldown ayarları | Kullanıcı | Uygulamanın çalışması |
-| Platform kimlik bilgileri | Spotify/Kick/Twitch Client ID ve Client Secret, OAuth erişim/yenileme tokenları | Kullanıcı | Platform bağlantısı ve API çağrıları |
-| Platform hesap bilgileri | kullanıcı adı, kullanıcı kimliği, sohbet odası kimliği | Platform | Sohbet ve istek işlemleri |
-| Sohbet ve istek verileri | komutlar, şarkı adı/sanatçısı, isteyen kullanıcı adı, zaman | Platform sohbeti | Şarkı isteği ve yanıt işlemleri |
-| Günlükler | oturum kayıtları, hata mesajları, olay meta verileri | Uygulama | Hata ayıklama ve güvenlik |
-| Destek iletişimi | e-posta adresi ve yazışma içeriği | Kullanıcı | Destek talebi |
-| Güncelleme kontrolleri | IP adresi ve istemci bilgisi | GitHub | Güncelleme kontrolü |
+| Veri grubu                | Örnekler                                                                        | Kaynak           | Amaç                                 |
+| ------------------------- | ------------------------------------------------------------------------------- | ---------------- | ------------------------------------ |
+| Yapılandırma              | dil, tema, pencere düzeni, şablonlar, komutlar, cooldown ayarları               | Kullanıcı        | Uygulamanın çalışması                |
+| Platform kimlik bilgileri | Spotify/Kick/Twitch Client ID ve Client Secret, OAuth erişim/yenileme tokenları | Kullanıcı        | Platform bağlantısı ve API çağrıları |
+| Platform hesap bilgileri  | kullanıcı adı, kullanıcı kimliği, sohbet odası kimliği                          | Platform         | Sohbet ve istek işlemleri            |
+| Sohbet ve istek verileri  | komutlar, şarkı adı/sanatçısı, isteyen kullanıcı adı, zaman                     | Platform sohbeti | Şarkı isteği ve yanıt işlemleri      |
+| Günlükler                 | oturum kayıtları, hata mesajları, olay meta verileri                            | Uygulama         | Hata ayıklama ve güvenlik            |
+| Destek iletişimi          | e-posta adresi ve yazışma içeriği                                               | Kullanıcı        | Destek talebi                        |
+| Güncelleme kontrolleri    | IP adresi ve istemci bilgisi                                                    | GitHub           | Güncelleme kontrolü                  |
 
 Uygulama, sohbet mesajlarını komutları yürütmek için geçici olarak işler.
 Mesajların tamamı kalıcı bir sohbet arşivi olarak saklanmaz; yalnızca seçili
@@ -77,13 +77,13 @@ kullanılır.
 
 ## 5. Saklama süreleri
 
-| Veri | Saklama |
-|---|---|
-| Yapılandırma ve tercihler | Kullanıcı silene veya uygulamayı kaldırana kadar |
-| Client Secret ve OAuth tokenları | Değiştirilene veya uygulama kaldırılana kadar |
-| Günlükler | 30 gün; uygulama açılışında eski dosyalar silinir |
-| Şarkı isteği geçmişi | 30 gün; uygulama açılışında eski dosyalar silinir |
-| Destek yazışmaları | Talep çözüldükten sonra makul süre ve yasal saklama süresi |
+| Veri                             | Saklama                                                    |
+| -------------------------------- | ---------------------------------------------------------- |
+| Yapılandırma ve tercihler        | Kullanıcı silene veya uygulamayı kaldırana kadar           |
+| Client Secret ve OAuth tokenları | Değiştirilene veya uygulama kaldırılana kadar              |
+| Günlükler                        | 30 gün; uygulama açılışında eski dosyalar silinir          |
+| Şarkı isteği geçmişi             | 30 gün; uygulama açılışında eski dosyalar silinir          |
+| Destek yazışmaları               | Talep çözüldükten sonra makul süre ve yasal saklama süresi |
 
 Süre sonunda veriler silinir, yok edilir veya anonim hale getirilir.
 
@@ -106,9 +106,8 @@ Süre sonunda veriler silinir, yok edilir veya anonim hale getirilir.
 Windows DPAPI mevcut şifreli veriyi açamazsa (örneğin profil başka bir Windows
 kullanıcısına veya makineye taşındığında), uygulama şifreli metni diskte korur,
 ilgili kimlik bilgilerini eksik kabul eder ve kullanıcıdan yeniden girmesini
-ister. 1.2.0 sürümünden Quelody 1.1.x veya Melodify 1.0.7'ye geri dönüş
-desteklenmez. Kullanıcı, Windows hesabını, platform parolalarını ve cihazını
-korumakla yükümlüdür.
+ister. 1.2.0 sürümünden önceki bir yapıya geri dönüş desteklenmez. Kullanıcı,
+Windows hesabını, platform parolalarını ve cihazını korumakla yükümlüdür.
 
 ## 7. KVKK m.11 kapsamındaki haklar
 
@@ -133,9 +132,8 @@ Başvurular **emirhanpgt@gmail.com** adresine yazılı olarak iletilebilir. Tale
 (www.kvkk.gov.tr) şikâyet edebilir.
 
 Yerel veriler için silme talebi, uygulama profilinin kaldırılmasıyla da
-gerçekleştirilebilir: `%APPDATA%\chataoke`. Önceki `%APPDATA%\quelody` profili
-kopyalanmaz, 1.2.0 tarafından kullanılmaz ve artık gerekmiyorsa ayrıca
-silinebilir.
+gerçekleştirilebilir: `%APPDATA%\chataoke`. Chataoke, eski Melodify veya Quelody
+profillerini okumaz ve kopyalamaz.
 
 ## 8. Çerezler ve web sitesi
 

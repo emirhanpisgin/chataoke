@@ -2,17 +2,15 @@
 
 Chataoke is a Windows desktop app for streamers. It connects Spotify with Kick and Twitch so viewers can request songs through chat commands or channel-point rewards. Requests are added to the active Spotify playback queue; Chataoke runs locally and does not require a Chataoke account or cloud service.
 
-**Current release:** Chataoke 1.2.0 — [download](https://github.com/emirhanpisgin/chataoke/releases/tag/v1.2.0)
+**Release status:** Chataoke 1.2.0 is not published yet. It is the first Chataoke release.
 
-**Previous name:** Quelody 1.1.1. Chataoke installs as a separate Windows application. It does **not** read or copy the existing `%APPDATA%\quelody` profile; set up Chataoke fresh, then remove Quelody in Windows Settings when ready. The old `%APPDATA%\quelody` folder is left untouched.
-
-**Legacy:** Melodify 1.0.7. No automatic profile migration. Install Chataoke and enter the provider credentials again; the old profile is left untouched.
+**History:** the app was previously developed as Melodify and Quelody. Chataoke does not read, copy or migrate their profiles; it starts with a clean `%APPDATA%\chataoke` profile. Remove any older build from Windows Settings if it is still installed.
 
 **Status:** free, local-only, unsigned Windows build. Live provider QA is still outstanding.
 
 **Website:** `chataoke.com` (owned; site planned).
 
-**Branding:** Chataoke is the public display and installer name. `package.json` uses the internal name `chataoke`, the app id is `com.emirhanpisgin.chataoke`, and the local profile is `%APPDATA%\chataoke`. The old `%APPDATA%\quelody` profile is not copied and is left untouched.
+**Branding:** Chataoke is the public display and installer name. `package.json` uses the internal name `chataoke`, the app id is `com.emirhanpisgin.chataoke`, and the local profile is `%APPDATA%\chataoke`.
 
 ## Features
 
@@ -34,7 +32,7 @@ Chataoke is a Windows desktop app for streamers. It connects Spotify with Kick a
 - Spotify Premium and an active Spotify playback device for queue additions
 - Your own Spotify, Kick and (optional) Twitch developer-app credentials
 
-Chataoke does not ship shared API credentials. Create your own Spotify/Kick/Twitch applications and enter the Client ID/Secret values in **Settings → API Keys**. Secrets are stored locally in the Electron user-data `config.json`; treat that file as sensitive.
+Chataoke does not ship shared API credentials. Create your own Spotify/Kick/Twitch applications and enter the Client ID/Secret values in **Settings → API Keys**. Client Secrets and OAuth tokens are encrypted at rest with Windows DPAPI in the Electron user-data `config.json`; treat the profile as sensitive.
 
 ### Unsigned builds and Smart App Control
 
@@ -104,7 +102,8 @@ telemetry. Everything stays on the user's PC.
 Each user supplies their own Spotify, Kick and Twitch developer credentials and
 is responsible for following those platforms' terms. Chataoke is **not
 affiliated with or endorsed by Spotify, Kick or Twitch**; platform names are
-used descriptively as plain text, and no platform logos are shipped.
+used descriptively, and official platform marks appear only on that platform's
+own setup screen for attribution.
 
 ## Privacy
 

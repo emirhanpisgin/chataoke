@@ -43,9 +43,11 @@ tokens require a reconnect.
 
 ## A reward redemption is rejected
 
-Rewards still pass the live gate and cooldowns. A rejected paid redemption is
-logged with the requester and platform for manual reconciliation. Refunds are
-handled in the provider dashboard, not by Chataoke.
+Rewards bypass the live gate and cooldowns because the viewer already spent
+channel points. A redemption can still fail when the input is empty, the track
+cannot be found, or Spotify rejects the queue request. Failed paid redemptions
+are logged with the requester and platform for manual reconciliation. Refunds
+are handled in the provider dashboard, not by Chataoke.
 
 ## Updates fail
 
@@ -59,13 +61,8 @@ release page if needed.
 Everything is under `%APPDATA%\chataoke`. Credentials are encrypted with Windows
 DPAPI. See [DATA-LIFECYCLE.md](DATA-LIFECYCLE.md) for retention and deletion.
 
-## I upgraded from Quelody. Why are there two apps?
-
-Chataoke installs beside Quelody because the app identity changed. Chataoke does
-not copy the old profile; set up the providers again, then uninstall Quelody in
-Windows Settings. `%APPDATA%\quelody` is left untouched.
-
 ## How do I delete everything?
 
-Quit Chataoke, delete `%APPDATA%\chataoke`, and uninstall the app. Delete
-`%APPDATA%\quelody` separately if it is no longer needed.
+Quit Chataoke and delete `%APPDATA%\chataoke`. Uninstalling the app does not
+remove this folder. Older Melodify or Quelody profiles are separate and are not
+used by Chataoke.

@@ -7,33 +7,30 @@ local profile, and adds a first-run setup guide and a Spotify search fix.
 
 - **Chataoke** is the new display name, executable, installer
   (`Chataoke.Setup.exe`) and app id (`com.emirhanpisgin.chataoke`).
-- The local profile moves to `%APPDATA%\chataoke`.
-- Windows treats Chataoke as a separate application: the old Quelody install
-  remains until you uninstall it. Shortcuts, the Start menu entry and
-  "Apps & features" now show Chataoke.
-- Quelody's in-app updater cannot replace itself with the renamed app. Running
-  its update installs Chataoke alongside Quelody. Set Chataoke up fresh, then
-  uninstall Quelody from Windows Settings. The old `%APPDATA%\quelody` folder
-  is left in place.
+- The local profile is now `%APPDATA%\chataoke`.
+- Windows treats Chataoke as a separate application. Remove any older Melodify
+  or Quelody build in Windows Settings; Chataoke does not upgrade it in place.
 - The public repository is now `emirhanpisgin/chataoke`.
 
 ## Existing data
 
-- Chataoke does **not** copy the old `%APPDATA%\quelody` profile. Set up the
-  providers again in Chataoke; the old profile is left untouched.
+- Chataoke starts with a clean `%APPDATA%\chataoke` profile. It does not read or
+  copy the older `%APPDATA%\melodify` or `%APPDATA%\quelody` profiles.
 - Chataoke never overwrites an existing `%APPDATA%\chataoke` config.
-- Coming from Melodify 1.0.7 or Quelody 1.1.x: install Chataoke, enter the
-  provider credentials, then uninstall the old app.
-- Uninstalling Chataoke does not delete `%APPDATA%\chataoke` or
-  `%APPDATA%\quelody`.
+- Uninstalling Chataoke does not delete `%APPDATA%\chataoke`.
 
-## New first-run guide
+## First-run setup
 
-- A short onboarding flow explains the local-only model and links each step to
-  Spotify, Kick and optional Twitch setup.
-- Credential dialogs can be opened from the guide, and the provider list
-  updates as each service is configured or connected.
-- The guide can be dismissed and reopened from Settings > About.
+- A three-step onboarding flow: welcome, Spotify setup, then Kick or optional
+  Twitch.
+- Each platform step pairs numbered setup instructions with the matching
+  credential form: create the developer app, add the redirect URI, copy the
+  credentials.
+- Credentials are verified automatically once both fields are filled. A
+  persistent status card shows saved, checking, error and verified states.
+- Kick and Twitch setup use the same layout; Twitch remains optional.
+- The guide can be dismissed and reopened from **Settings → General → Show
+  welcome guide**.
 
 ## Fixes
 

@@ -5,9 +5,9 @@ There is no support SLA, account system or remote access.
 
 ## Supported versions
 
-- **1.2.x:** supported.
-- **1.1.x and earlier:** unsupported. Upgrade, then remove the old
-  `%APPDATA%\quelody` profile manually if it is no longer needed.
+- **1.2.x:** current release line; not published yet.
+- **Melodify and Quelody:** not supported. Chataoke does not migrate their
+  profiles or settings.
 - Pre-release and locally built versions are not supported.
 
 Supported platform: Windows 10/11, x64.
@@ -19,7 +19,7 @@ Supported platform: Windows 10/11, x64.
   the smallest reproduction.
 - **Feature requests:** use the feature request template.
 - **Security vulnerabilities:** do not open a public issue. Use the private
-  reporting link in [SECURITY.md](../SECURITY.md).
+  reporting link in [SECURITY.md](SECURITY.md).
 - **Privacy and data questions:** see [docs/PRIVACY.md](docs/PRIVACY.md) and
   [docs/DATA-LIFECYCLE.md](docs/DATA-LIFECYCLE.md).
 
@@ -34,8 +34,8 @@ Supported platform: Windows 10/11, x64.
 ## Data deletion
 
 Quit Chataoke, then delete `%APPDATA%\chataoke`. Uninstalling does not remove
-the profile. Delete `%APPDATA%\quelody` separately after setup if you no
-longer need the old profile. See [docs/DATA-LIFECYCLE.md](docs/DATA-LIFECYCLE.md).
+the profile. Older Melodify and Quelody profiles are separate and are not used
+by Chataoke. See [docs/DATA-LIFECYCLE.md](docs/DATA-LIFECYCLE.md).
 
 ## Response expectations
 
