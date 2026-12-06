@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing!
 
-Until **1.2.x** has completed live provider QA, external contributions are limited to bug and security reports. Do not open feature pull requests yet.
+External contributions are limited to bug and security reports until the first stable release. Do not open feature pull requests yet.
 
 ## How to contribute
 
@@ -37,7 +37,7 @@ Until **1.2.x** has completed live provider QA, external contributions are limit
 - Use GitHub Issues for reproducible bugs and setup questions.
 - Search existing issues before opening a new one.
 - Do **not** report security vulnerabilities in a public issue. Follow [SECURITY.md](SECURITY.md) and use GitHub private vulnerability reporting.
-- Feature requests are deferred until 1.2.x has completed live provider QA.
+- Feature requests are deferred until the first stable release.
 
 ## Security
 

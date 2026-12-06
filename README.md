@@ -2,10 +2,6 @@
 
 Chataoke is a Windows desktop app for streamers. It connects Spotify with Kick and Twitch so viewers can request songs through chat commands or channel-point rewards. Requests are added to the active Spotify playback queue; Chataoke runs locally and does not require a Chataoke account or cloud service.
 
-**Website:** `chataoke.com` (owned; site planned).
-
-**Branding:** Chataoke is the public display and installer name. `package.json` uses the internal name `chataoke`, the app id is `com.emirhanpisgin.chataoke`, and the local profile is `%APPDATA%\chataoke`.
-
 ## Features
 
 - **Kick and Twitch chat requests** — viewers type `!sr <song name or Spotify URL>`.
@@ -60,10 +56,6 @@ npm run test:config        # plus the other focused test:* scripts
 ```
 
 The focused suites are defined under `scripts` in `package.json`: `test:kick`, `test:spotify`, `test:home`, `test:config`, `test:ui-states`, `test:twitch`, `test:permissions`, `test:logging`, `test:i18n`, `test:security`, `test:routing`, `test:release`. `npm test` runs the full suite serially; there is no `npm run build` script.
-
-Release preparation and the local Windows Sandbox smoke-test boundary are
-maintained in the internal release checklist. The public workflow is
-`.github/workflows/build-and-publish.yml`.
 
 ## How it works
 

@@ -5,8 +5,6 @@ account or Chataoke server**. Data leaves the machine only through provider
 APIs, the GitHub update check, artwork CDNs, or an export the user explicitly
 chooses.
 
-Owner-approval actions are tracked in the internal release documentation.
-
 ## What is stored
 
 | Location (under `%APPDATA%\chataoke`)                | Contents                                                                                                        | Retention                                                        | Sensitivity                                    |

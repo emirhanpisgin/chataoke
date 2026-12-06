@@ -5,7 +5,7 @@
 - **1.2.x:** supported.
 - **Melodify and Quelody:** not supported. Chataoke does not migrate their
   profiles or settings.
-- Pre-release, WIP and locally built versions are not supported.
+- Pre-release and locally built versions are not supported.
 
 ## Reporting a vulnerability
 
