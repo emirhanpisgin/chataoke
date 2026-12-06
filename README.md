@@ -2,12 +2,6 @@
 
 Chataoke is a Windows desktop app for streamers. It connects Spotify with Kick and Twitch so viewers can request songs through chat commands or channel-point rewards. Requests are added to the active Spotify playback queue; Chataoke runs locally and does not require a Chataoke account or cloud service.
 
-**Release status:** Chataoke 1.2.0 is not published yet. It is the first Chataoke release.
-
-**History:** the app was previously developed as Melodify and Quelody. Chataoke does not read, copy or migrate their profiles; it starts with a clean `%APPDATA%\chataoke` profile. Remove any older build from Windows Settings if it is still installed.
-
-**Status:** free, local-only, unsigned Windows build. Live provider QA is still outstanding.
-
 **Website:** `chataoke.com` (owned; site planned).
 
 **Branding:** Chataoke is the public display and installer name. `package.json` uses the internal name `chataoke`, the app id is `com.emirhanpisgin.chataoke`, and the local profile is `%APPDATA%\chataoke`.

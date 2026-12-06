@@ -5,7 +5,7 @@ There is no support SLA, account system or remote access.
 
 ## Supported versions
 
-- **1.2.x:** current release line; not published yet.
+- **1.2.x:** supported.
 - **Melodify and Quelody:** not supported. Chataoke does not migrate their
   profiles or settings.
 - Pre-release and locally built versions are not supported.
