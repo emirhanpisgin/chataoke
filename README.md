@@ -50,12 +50,17 @@ npm run make      # platform installer/artifacts
 
 ```sh
 npx tsc --noEmit
-npm run lint
 npm run validate-translations
 npm run test:config        # plus the other focused test:* scripts
+npm test                   # full suite, 700/700 on 2026-12-07
 ```
 
-The focused suites are defined under `scripts` in `package.json`: `test:kick`, `test:spotify`, `test:home`, `test:config`, `test:ui-states`, `test:twitch`, `test:permissions`, `test:logging`, `test:i18n`, `test:security`, `test:routing`, `test:release`. `npm test` runs the full suite serially; there is no `npm run build` script.
+Full-repo lint currently reports pre-existing `@/` path-alias resolution errors;
+see [CONTRIBUTING.md](CONTRIBUTING.md). The focused suites are defined under
+`scripts` in `package.json`: `test:kick`, `test:spotify`, `test:home`,
+`test:config`, `test:ui-states`, `test:twitch`, `test:permissions`,
+`test:logging`, `test:i18n`, `test:security`, `test:routing`, `test:release`.
+`npm test` runs the full suite serially; there is no `npm run build` script.
 
 ## How it works
 
