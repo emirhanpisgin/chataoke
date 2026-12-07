@@ -48,23 +48,25 @@ test("public UI, HTML, package and docs use the brand value", () => {
 
     assert.equal(pkg.name, brand.packageName);
     assert.equal(pkg.productName, brand.productName);
-    assert.match(pkg.description, new RegExp(`^${brand.displayName} is a desktop app`));
+    assert.match(
+        pkg.description,
+        new RegExp(`^${brand.displayName} is a desktop app`)
+    );
     assert.match(readme, new RegExp(`^# ${brand.displayName}\\b`, "m"));
-    assert.match(readme, new RegExp(`${brand.displayName} is a Windows desktop app`));
-    assert.match(security, new RegExp(`${brand.displayName} desktop application`));
+    assert.match(
+        readme,
+        new RegExp(`${brand.displayName} is a Windows desktop app`)
+    );
+    assert.match(
+        security,
+        new RegExp(`${brand.displayName} desktop application`)
+    );
 
     for (const [file, heading] of [
         ["docs/PRIVACY.md", `# ${brand.displayName} — Privacy Notice`],
-        [
-            "RELEASE-NOTES-v1.2.0.md",
-            `# ${brand.displayName} 1.2.0`,
-        ],
+        ["RELEASE-NOTES-v1.2.0.md", `# ${brand.displayName} 1.2.0`],
     ]) {
-        assert.match(
-            readSource(file),
-            new RegExp(`^${heading}`, "m"),
-            file
-        );
+        assert.match(readSource(file), new RegExp(`^${heading}`, "m"), file);
     }
     assert.match(
         readSource("docs/PRIVACY.tr.md"),

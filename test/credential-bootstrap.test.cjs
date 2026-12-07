@@ -113,7 +113,11 @@ const PROVIDERS = [
 for (const provider of PROVIDERS) {
     test(`${provider.name} tokens are visible after the secret store unlocks`, () => {
         const harness = configHarness();
-        const client = loadClient(provider.path, provider.exportName, harness.config);
+        const client = loadClient(
+            provider.path,
+            provider.exportName,
+            harness.config
+        );
 
         assert.equal(client.hasTokens(), false, "locked config has no tokens");
         harness.unlock();
@@ -126,12 +130,13 @@ for (const provider of PROVIDERS) {
 
     test(`${provider.name} valid access token is available after unlock`, async () => {
         const harness = configHarness();
-        const client = loadClient(provider.path, provider.exportName, harness.config);
+        const client = loadClient(
+            provider.path,
+            provider.exportName,
+            harness.config
+        );
 
         harness.unlock();
-        assert.equal(
-            await client.getValidAccessToken(),
-            provider.accessToken
-        );
+        assert.equal(await client.getValidAccessToken(), provider.accessToken);
     });
 }

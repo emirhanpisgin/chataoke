@@ -139,10 +139,7 @@ async function validateToken(): Promise<boolean> {
     }
 }
 
-function isCurrentConnection(
-    client: WebSocket,
-    sessionId?: string
-): boolean {
+function isCurrentConnection(client: WebSocket, sessionId?: string): boolean {
     return (
         connectionActive &&
         websocketClient === client &&
@@ -173,10 +170,7 @@ function handleSocketClosed(client: WebSocket): void {
         retryRequiresExplicitStart = true;
         readinessState = "error";
         reconnectAttempts = 0;
-        logError(
-            "Twitch reconnect attempts exhausted",
-            "twitch:reconnect"
-        );
+        logError("Twitch reconnect attempts exhausted", "twitch:reconnect");
         if (!wasReady) sendConnectionStatus("twitch:chatDisconnected");
         return;
     }
@@ -429,7 +423,10 @@ function handleWebSocketMessage(client: WebSocket, data: any): void {
 
         if (messageType === "session_welcome") {
             if (!connectionActive) return;
-            if (readinessState === "subscribing" || readinessState === "ready") {
+            if (
+                readinessState === "subscribing" ||
+                readinessState === "ready"
+            ) {
                 return;
             }
             const sessionId = data.payload?.session?.id;
@@ -544,7 +541,10 @@ export async function listenToChat(
     forceRetry = false
 ) {
     if (connectionActive) {
-        logDebug("Twitch chat connection is already active", "twitch:listenToChat");
+        logDebug(
+            "Twitch chat connection is already active",
+            "twitch:listenToChat"
+        );
         return;
     }
     if (retryRequiresExplicitStart && !forceRetry) {
@@ -618,10 +618,7 @@ export function stopListeningToChat(window?: Electron.BrowserWindow) {
         }
     }
 
-    logInfo(
-        "Stopped listening to Twitch chat",
-        "twitch:stopListeningToChat"
-    );
+    logInfo("Stopped listening to Twitch chat", "twitch:stopListeningToChat");
     if (hadConnection) {
         sendConnectionStatus("twitch:chatDisconnected");
     }

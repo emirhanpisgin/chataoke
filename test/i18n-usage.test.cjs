@@ -10,10 +10,12 @@ const LOCALE_PATH = path.join(SRC_ROOT, "core", "i18n", "locales", "en.json");
 const KEY_PATTERN = /\bt\(\s*["']([^"']+)["']/g;
 
 function walk(directory) {
-    return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-        const entryPath = path.join(directory, entry.name);
-        return entry.isDirectory() ? walk(entryPath) : [entryPath];
-    });
+    return fs
+        .readdirSync(directory, { withFileTypes: true })
+        .flatMap((entry) => {
+            const entryPath = path.join(directory, entry.name);
+            return entry.isDirectory() ? walk(entryPath) : [entryPath];
+        });
 }
 
 function lookup(source, key) {
@@ -32,7 +34,8 @@ test("every static translation key used by feature UI exists in the English loca
     const missing = new Set();
     const files = walk(SRC_ROOT).filter(
         (filePath) =>
-            filePath.endsWith(".tsx") && !filePath.includes(`${path.sep}node_modules${path.sep}`)
+            filePath.endsWith(".tsx") &&
+            !filePath.includes(`${path.sep}node_modules${path.sep}`)
     );
 
     for (const filePath of files) {
@@ -55,13 +58,7 @@ test("English locale uses an English back-to-home label", () => {
 
 test("update label describes startup checks and helper keeps only manual download/install", () => {
     const en = JSON.parse(fs.readFileSync(LOCALE_PATH, "utf8"));
-    const trPath = path.join(
-        SRC_ROOT,
-        "core",
-        "i18n",
-        "locales",
-        "tr.json"
-    );
+    const trPath = path.join(SRC_ROOT, "core", "i18n", "locales", "tr.json");
     const tr = JSON.parse(fs.readFileSync(trPath, "utf8"));
 
     assert.match(en.general.autoUpdate, /check.*updates.*startup/i);
@@ -72,7 +69,10 @@ test("update label describes startup checks and helper keeps only manual downloa
         /download.*automatically|automatically.*download/i
     );
 
-    assert.match(tr.general.autoUpdate, /başlangıçta.*güncellemeleri.*kontrol/i);
+    assert.match(
+        tr.general.autoUpdate,
+        /başlangıçta.*güncellemeleri.*kontrol/i
+    );
     assert.doesNotMatch(tr.general.autoUpdateDesc, /başlangıçta|kontrol/i);
     assert.match(tr.general.autoUpdateDesc, /manuel/i);
     assert.doesNotMatch(

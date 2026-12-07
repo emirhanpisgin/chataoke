@@ -361,10 +361,10 @@ function readHistoryEntries(
     try {
         parsed = JSON.parse(raw);
     } catch (error) {
-        logWarn(
-            `Corrupt ${context} history could not be parsed`,
-            { file: path.basename(activePath), error: "invalid-json" }
-        );
+        logWarn(`Corrupt ${context} history could not be parsed`, {
+            file: path.basename(activePath),
+            error: "invalid-json",
+        });
         const writePath = quarantineHistoryFile(activePath, context);
         if (writePath !== activePath) {
             historyPathOverrides.set(filePath, writePath);
@@ -372,10 +372,10 @@ function readHistoryEntries(
         return [];
     }
     if (!Array.isArray(parsed) || !parsed.every(isSongRequestEntry)) {
-        logWarn(
-            `Corrupt ${context} history has an invalid shape`,
-            { file: path.basename(activePath), error: "invalid-shape" }
-        );
+        logWarn(`Corrupt ${context} history has an invalid shape`, {
+            file: path.basename(activePath),
+            error: "invalid-shape",
+        });
         const writePath = quarantineHistoryFile(activePath, context);
         if (writePath !== activePath) {
             historyPathOverrides.set(filePath, writePath);
@@ -489,8 +489,11 @@ export function logWarn(message: string, meta?: any) {
 
 export function logError(error: any, context?: string) {
     let msg =
-        error instanceof Error ? error.stack || error.message :
-            typeof error === "string" ? error : JSON.stringify(redactSecrets(error)) || "Unknown error";
+        error instanceof Error
+            ? error.stack || error.message
+            : typeof error === "string"
+              ? error
+              : JSON.stringify(redactSecrets(error)) || "Unknown error";
     if (context) msg = `[${context}] ${msg}`;
     log("error", msg);
 }

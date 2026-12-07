@@ -123,11 +123,13 @@ test("build job runs typecheck and the test suite before packaging", () => {
 
     const names = build.steps.map((step) => step.name);
     assert.ok(
-        names.indexOf("Type check") < names.indexOf("Make Windows distributables"),
+        names.indexOf("Type check") <
+            names.indexOf("Make Windows distributables"),
         "typecheck must run before packaging"
     );
     assert.ok(
-        names.indexOf("Run tests") < names.indexOf("Make Windows distributables"),
+        names.indexOf("Run tests") <
+            names.indexOf("Make Windows distributables"),
         "tests must run before packaging"
     );
 });
@@ -156,10 +158,7 @@ test("publish job is write-scoped, protected, and does not install or build", ()
     assert.equal(checkout.with?.ref, "${{ github.sha }}");
     assert.equal(checkout.with?.["persist-credentials"], false);
 
-    const download = stepNamed(
-        publish,
-        "Download Windows release artifacts"
-    );
+    const download = stepNamed(publish, "Download Windows release artifacts");
     assert.equal(
         download.uses,
         `actions/download-artifact@${PINNED_ACTIONS["actions/download-artifact"]}`
@@ -209,8 +208,6 @@ test("publish job is write-scoped, protected, and does not install or build", ()
     assert.equal(failure.if, "failure()");
     assert.match(failure.run, /draft[^\n]*unpublished/i);
 });
-
-
 
 function write(filePath, contents) {
     fs.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -284,9 +281,7 @@ test("prepare records hashes, metadata, and only expected files", (t) => {
     assert.match(checksums, /Chataoke\.Setup\.exe/);
     assert.match(checksums, /Chataoke-9\.9\.9-full\.nupkg/);
     assert.match(checksums, /update\.json/);
-    assert.ok(
-        fs.existsSync(path.join(fixture.outputDir, "release-notes.md"))
-    );
+    assert.ok(fs.existsSync(path.join(fixture.outputDir, "release-notes.md")));
 
     const verified = release.verifyReleaseAssets({
         dir: fixture.outputDir,

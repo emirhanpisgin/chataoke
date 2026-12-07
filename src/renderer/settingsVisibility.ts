@@ -13,12 +13,16 @@ export const INITIAL_SETTINGS_VISIBILITY: SettingsVisibility = Object.freeze({
     open: false,
 });
 
-export function openSettingsView(state: SettingsVisibility): SettingsVisibility {
+export function openSettingsView(
+    state: SettingsVisibility
+): SettingsVisibility {
     if (state.mounted && state.open) return state;
     return { mounted: true, open: true };
 }
 
-export function closeSettingsView(state: SettingsVisibility): SettingsVisibility {
+export function closeSettingsView(
+    state: SettingsVisibility
+): SettingsVisibility {
     if (!state.open) return state;
     return { mounted: state.mounted, open: false };
 }

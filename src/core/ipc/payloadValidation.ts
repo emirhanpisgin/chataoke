@@ -17,7 +17,9 @@ export const CHAT_MESSAGE_MAX_LENGTH = 2000;
 /** Upper bound for a single forwarded renderer log message. */
 export const LOG_MESSAGE_MAX_LENGTH = 2000;
 
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
+export function isPlainObject(
+    value: unknown
+): value is Record<string, unknown> {
     return !!value && typeof value === "object" && !Array.isArray(value);
 }
 

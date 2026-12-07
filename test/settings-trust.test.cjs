@@ -69,7 +69,9 @@ function loadWithCss(relativePath) {
 }
 
 test("config inspection reports rejected keys instead of silently dropping them", () => {
-    const { inspectConfigUpdate } = require("../src/core/config/rendererConfig");
+    const {
+        inspectConfigUpdate,
+    } = require("../src/core/config/rendererConfig");
     const result = inspectConfigUpdate({
         prefix: "!",
         globalCooldownSeconds: "0",
@@ -169,9 +171,7 @@ test("a disabled command survives a recreated command manager", async () => {
 });
 
 test("the Twitch setup guide resolves the fixed OAuth callback and ignores config overrides", () => {
-    const {
-        getSetupGuide,
-    } = require("../src/features/settings/secretsSave");
+    const { getSetupGuide } = require("../src/features/settings/secretsSave");
     const { TWITCH_REDIRECT_URI } = require("../src/shared/constants");
     const guide = getSetupGuide("twitch", {
         twitchRedirectUri: "https://wrong.example/callback",
@@ -263,7 +263,12 @@ function handlerHarness(options = {}) {
     const writes = [];
     const loginItems = [];
     const saving = { started: 0, stopped: 0 };
-    const manager = { reloadCount: 0, reloadFromConfig() { this.reloadCount += 1; } };
+    const manager = {
+        reloadCount: 0,
+        reloadFromConfig() {
+            this.reloadCount += 1;
+        },
+    };
     const config = {
         get: (key) => (key === undefined ? { ...state } : state[key]),
         getLoadState: () =>
@@ -354,9 +359,10 @@ test("config:save rejects invalid values without persisting or committing side e
     );
     assert.equal(result.ok, false);
     assert.equal(result.code, "rejected");
-    assert.deepEqual(result.rejected.map((entry) => entry.key), [
-        "globalCooldownSeconds",
-    ]);
+    assert.deepEqual(
+        result.rejected.map((entry) => entry.key),
+        ["globalCooldownSeconds"]
+    );
     assert.deepEqual(harness.writes, []);
     assert.equal(harness.manager.reloadCount, 0);
 });
@@ -398,8 +404,14 @@ test("config:save acknowledges a durable write and refreshes the command manager
 
 test("config:get refuses unknown state and config:reload returns the load result", async () => {
     const failed = handlerHarness({ loadError: true });
-    assert.throws(() => failed.handlers.get("config:get")(), /could not be loaded/i);
-    const blockedSave = await failed.handlers.get("config:save")({}, { prefix: "?" });
+    assert.throws(
+        () => failed.handlers.get("config:get")(),
+        /could not be loaded/i
+    );
+    const blockedSave = await failed.handlers.get("config:save")(
+        {},
+        { prefix: "?" }
+    );
     assert.equal(blockedSave.ok, false);
     assert.equal(blockedSave.code, "load-failed");
     const reloadFailed = handlerHarness({ reloadError: true });
@@ -466,9 +478,7 @@ test("Config load state fails visibly and retry reloads from disk", () => {
 });
 
 test("Settings commits only after config:save acknowledgment and exposes load retry", () => {
-    const source = readSource(
-        "src/features/settings/components/Settings.tsx"
-    );
+    const source = readSource("src/features/settings/components/Settings.tsx");
     assert.match(source, /invoke\(\s*"config:save"/);
     assert.match(source, /if \(result\?\.ok !== true\)/);
     assert.match(

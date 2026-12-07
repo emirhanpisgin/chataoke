@@ -14,10 +14,10 @@ try {
 
 test("UI state lab catalog covers application screens and platform states", () => {
     assert.ok(catalog, "the UI test catalog should exist");
-    assert.deepEqual(catalog.UI_TEST_ROUTES.map(({ id }) => id), [
-        "home",
-        "settings",
-    ]);
+    assert.deepEqual(
+        catalog.UI_TEST_ROUTES.map(({ id }) => id),
+        ["home", "settings"]
+    );
     assert.deepEqual(catalog.UI_TEST_SETTINGS_SECTIONS, [
         "general",
         "secrets",
@@ -83,13 +83,28 @@ test("UI state lab catalog covers application screens and platform states", () =
         "configured",
         "validation-error",
     ]);
-    assert.ok(catalog.UI_TEST_PRESETS.some((preset) => preset.id === "kick-partial"));
-    assert.ok(catalog.UI_TEST_PRESETS.some((preset) => preset.id === "twitch-unverified"));
+    assert.ok(
+        catalog.UI_TEST_PRESETS.some((preset) => preset.id === "kick-partial")
+    );
+    assert.ok(
+        catalog.UI_TEST_PRESETS.some(
+            (preset) => preset.id === "twitch-unverified"
+        )
+    );
 });
 
 test("mock download progress advances and stops at complete", () => {
     assert.equal(typeof advanceMockDownloadProgress, "function");
-    assert.deepEqual(advanceMockDownloadProgress(0), { percent: 20, complete: false });
-    assert.deepEqual(advanceMockDownloadProgress(85), { percent: 100, complete: true });
-    assert.deepEqual(advanceMockDownloadProgress(100), { percent: 100, complete: true });
+    assert.deepEqual(advanceMockDownloadProgress(0), {
+        percent: 20,
+        complete: false,
+    });
+    assert.deepEqual(advanceMockDownloadProgress(85), {
+        percent: 100,
+        complete: true,
+    });
+    assert.deepEqual(advanceMockDownloadProgress(100), {
+        percent: 100,
+        complete: true,
+    });
 });

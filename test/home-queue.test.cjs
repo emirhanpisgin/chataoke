@@ -3,9 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const {
-    createHomeQueueStore,
-} = require("../src/features/home/homeQueue");
+const { createHomeQueueStore } = require("../src/features/home/homeQueue");
 
 function makeStore() {
     let id = 0;
@@ -145,10 +143,7 @@ test("subscribers see additions, removals and reset; unsubscribe is clean", () =
         platform: "twitch",
     });
 
-    assert.deepEqual(seen, [
-        ["queue-1"],
-        [],
-    ]);
+    assert.deepEqual(seen, [["queue-1"], []]);
     queue.reset();
     assert.deepEqual(queue.snapshot(), []);
 });

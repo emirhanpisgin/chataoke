@@ -16,10 +16,7 @@ export interface UpdateStatusSnapshot {
 }
 
 export interface UpdateStatusBridge {
-    on?(
-        channel: string,
-        listener: (...args: unknown[]) => void
-    ): void;
+    on?(channel: string, listener: (...args: unknown[]) => void): void;
     removeListener?(
         channel: string,
         listener: (...args: unknown[]) => void

@@ -30,39 +30,38 @@ export interface SecretServiceDefinition {
     readonly clientSecretKey: string;
 }
 
-export const SECRET_SERVICES: readonly SecretServiceDefinition[] = Object.freeze([
-    Object.freeze({
-        id: "spotify" as const,
-        label: "Spotify API",
-        verifyChannel: "spotify:verifySecrets",
-        channel: "spotify:setSecrets",
-        transport: "invoke" as const,
-        clientIdKey: "spotifyClientId",
-        clientSecretKey: "spotifyClientSecret",
-    }),
-    Object.freeze({
-        id: "kick" as const,
-        label: "Kick API",
-        verifyChannel: "kick:verifySecrets",
-        channel: "kick:setSecrets",
-        transport: "invoke" as const,
-        clientIdKey: "kickClientId",
-        clientSecretKey: "kickClientSecret",
-    }),
-    Object.freeze({
-        id: "twitch" as const,
-        label: "Twitch API",
-        verifyChannel: "twitch:verifySecrets",
-        channel: "twitch:setSecrets",
-        transport: "invoke" as const,
-        clientIdKey: "twitchClientId",
-        clientSecretKey: "twitchClientSecret",
-    }),
-]);
+export const SECRET_SERVICES: readonly SecretServiceDefinition[] =
+    Object.freeze([
+        Object.freeze({
+            id: "spotify" as const,
+            label: "Spotify API",
+            verifyChannel: "spotify:verifySecrets",
+            channel: "spotify:setSecrets",
+            transport: "invoke" as const,
+            clientIdKey: "spotifyClientId",
+            clientSecretKey: "spotifyClientSecret",
+        }),
+        Object.freeze({
+            id: "kick" as const,
+            label: "Kick API",
+            verifyChannel: "kick:verifySecrets",
+            channel: "kick:setSecrets",
+            transport: "invoke" as const,
+            clientIdKey: "kickClientId",
+            clientSecretKey: "kickClientSecret",
+        }),
+        Object.freeze({
+            id: "twitch" as const,
+            label: "Twitch API",
+            verifyChannel: "twitch:verifySecrets",
+            channel: "twitch:setSecrets",
+            transport: "invoke" as const,
+            clientIdKey: "twitchClientId",
+            clientSecretKey: "twitchClientSecret",
+        }),
+    ]);
 
-export function getSecretService(
-    id: SecretServiceId
-): SecretServiceDefinition {
+export function getSecretService(id: SecretServiceId): SecretServiceDefinition {
     const service = SECRET_SERVICES.find((candidate) => candidate.id === id);
     if (!service) {
         throw new Error(`Unknown secret service: ${String(id)}`);
@@ -74,11 +73,7 @@ export interface CredentialSaveFollowUp {
     /** Primary dialog button label for this service. */
     readonly actionKey: string;
     /** OAuth channel to start after a successful save, when required. */
-    readonly authChannel:
-        | "spotify:auth"
-        | "kick:auth"
-        | "twitch:auth"
-        | null;
+    readonly authChannel: "spotify:auth" | "kick:auth" | "twitch:auth" | null;
 }
 
 /**
@@ -166,11 +161,7 @@ export interface SecretsBridge {
 }
 
 export type SecretSaveErrorCode =
-    | "required"
-    | "invalid"
-    | "unavailable"
-    | "persistence"
-    | "failed";
+    "required" | "invalid" | "unavailable" | "persistence" | "failed";
 
 export interface SecretSaveResult {
     readonly ok: boolean;

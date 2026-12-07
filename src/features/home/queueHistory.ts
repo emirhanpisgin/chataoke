@@ -26,9 +26,7 @@ function text(value: unknown): string | null {
 }
 
 function finite(value: unknown): number | null {
-    return typeof value === "number" && Number.isFinite(value)
-        ? value
-        : null;
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 function endReason(value: unknown): QueueSessionEndReason | null {
@@ -67,8 +65,7 @@ function normalizeEntry(value: unknown): QueueSessionEntry | null {
         requester,
         platform,
         acceptedAt,
-        position:
-            finite(value.position) ?? 1,
+        position: finite(value.position) ?? 1,
         outcome,
         playedAt: outcome === "played" ? playedAt : null,
     };
@@ -80,8 +77,7 @@ function normalizeSession(value: unknown): QueueStreamSession | null {
     const startedAt = finite(value.startedAt);
     if (!id || startedAt === null) return null;
     const rawEndedAt = value.endedAt;
-    const endedAt =
-        rawEndedAt === null ? null : finite(rawEndedAt);
+    const endedAt = rawEndedAt === null ? null : finite(rawEndedAt);
     const rawProviders = isRecord(value.providers) ? value.providers : {};
     const entries = Array.isArray(value.entries)
         ? value.entries
@@ -118,20 +114,15 @@ function normalizeSessions(value: unknown): QueueStreamSession[] {
         .filter((session): session is QueueStreamSession => !!session);
 }
 
-function retainRecent(
-    sessions: QueueStreamSession[]
-): QueueStreamSession[] {
+function retainRecent(sessions: QueueStreamSession[]): QueueStreamSession[] {
     const cutoff = Date.now() - MAX_AGE_MS;
     const active = sessions.filter((session) => session.endedAt === null);
     const recent = sessions
         .filter(
-            (session) =>
-                session.endedAt !== null && session.startedAt >= cutoff
+            (session) => session.endedAt !== null && session.startedAt >= cutoff
         )
         .slice(-(MAX_SESSIONS - active.length));
-    return [...recent, ...active].sort(
-        (a, b) => a.startedAt - b.startedAt
-    );
+    return [...recent, ...active].sort((a, b) => a.startedAt - b.startedAt);
 }
 
 export function createQueueHistoryPersistence(
@@ -176,9 +167,7 @@ export function createQueueHistoryPersistence(
                     JSON.stringify(
                         {
                             version: 1,
-                            sessions: retainRecent(
-                                normalizeSessions(sessions)
-                            ),
+                            sessions: retainRecent(normalizeSessions(sessions)),
                         },
                         null,
                         2

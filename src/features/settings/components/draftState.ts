@@ -47,8 +47,10 @@ function cloneConfig(config: ConfigRecord): ConfigRecord {
 }
 
 export function stableStringify(value: unknown): string {
-    if (value === null || typeof value !== "object") return JSON.stringify(value);
-    if (Array.isArray(value)) return `[${value.map(stableStringify).join(",")}]`;
+    if (value === null || typeof value !== "object")
+        return JSON.stringify(value);
+    if (Array.isArray(value))
+        return `[${value.map(stableStringify).join(",")}]`;
     const record = value as ConfigRecord;
     return `{${Object.keys(record)
         .sort()
@@ -70,11 +72,17 @@ export function createDraftState(
 }
 
 export function configIsDirty(state: SettingsDraftState): boolean {
-    return stableStringify(state.draftConfig) !== stableStringify(state.baselineConfig);
+    return (
+        stableStringify(state.draftConfig) !==
+        stableStringify(state.baselineConfig)
+    );
 }
 
 export function commandsAreDirty(state: SettingsDraftState): boolean {
-    return stableStringify(state.draftCommands) !== stableStringify(state.baselineCommands);
+    return (
+        stableStringify(state.draftCommands) !==
+        stableStringify(state.baselineCommands)
+    );
 }
 
 export function settingsAreDirty(state: SettingsDraftState): boolean {
@@ -155,9 +163,7 @@ export function toggleDraftCommand(
  * that differ from the baseline are sent, with command enabled states folded
  * into the same validated command map.
  */
-export function buildConfigSavePatch(
-    state: SettingsDraftState
-): ConfigRecord {
+export function buildConfigSavePatch(state: SettingsDraftState): ConfigRecord {
     const keys = new Set([
         ...Object.keys(state.baselineConfig),
         ...Object.keys(state.draftConfig),
@@ -268,10 +274,7 @@ export function commitAcknowledgedDraft(
                 ? commandMap[name]
                 : null;
             const next = clone(command);
-            if (
-                acknowledged &&
-                typeof acknowledged.enabled === "boolean"
-            ) {
+            if (acknowledged && typeof acknowledged.enabled === "boolean") {
                 next.enabled = acknowledged.enabled;
             }
             if (acknowledged && Array.isArray(acknowledged.aliases)) {
@@ -291,8 +294,7 @@ export function commitAcknowledgedDraft(
     ) {
         baselineConfig.currentSongFilePath =
             state.draftConfig.currentSongFilePath;
-        draftConfig.currentSongFilePath =
-            state.draftConfig.currentSongFilePath;
+        draftConfig.currentSongFilePath = state.draftConfig.currentSongFilePath;
     }
 
     return {
@@ -313,7 +315,9 @@ export function changedCommandStates(
         ])
     );
     return state.draftCommands
-        .filter((command) => command.enabled !== baseline.get(String(command.name)))
+        .filter(
+            (command) => command.enabled !== baseline.get(String(command.name))
+        )
         .map((command) => ({
             name: String(command.name),
             enabled: command.enabled !== false,

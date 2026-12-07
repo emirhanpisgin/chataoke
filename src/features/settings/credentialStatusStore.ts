@@ -70,18 +70,17 @@ export async function loadStoredCredentialSnapshot(
     const storedEntries = await Promise.all(
         SECRET_SERVICES.map(async (service) => {
             try {
-                const stored = await bridge.invoke(
-                    `${service.id}:hasSecrets`
-                );
+                const stored = await bridge.invoke(`${service.id}:hasSecrets`);
                 return [service.id, stored === true] as const;
             } catch {
                 return [service.id, false] as const;
             }
         })
     );
-    const storedSecrets = Object.fromEntries(
-        storedEntries
-    ) as Record<SecretServiceId, boolean>;
+    const storedSecrets = Object.fromEntries(storedEntries) as Record<
+        SecretServiceId,
+        boolean
+    >;
 
     const clientIds = Object.fromEntries(
         SECRET_SERVICES.map((service) => [
@@ -178,8 +177,11 @@ export async function retryStoredCredentialVerification(
 ): Promise<CredentialStatus> {
     const service = SECRET_SERVICES.find((item) => item.id === serviceId);
     if (!service) return "needs-credentials";
-    const clientId =
-        (clientIdOverride ?? snapshot.clientIds[serviceId] ?? "").trim();
+    const clientId = (
+        clientIdOverride ??
+        snapshot.clientIds[serviceId] ??
+        ""
+    ).trim();
     if (!snapshot.storedSecrets[serviceId] || !clientId) {
         return "needs-credentials";
     }

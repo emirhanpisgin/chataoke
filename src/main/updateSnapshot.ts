@@ -1,7 +1,4 @@
-import {
-    readUpdateStatus,
-    type UpdateStatus,
-} from "../shared/updateStatus";
+import { readUpdateStatus, type UpdateStatus } from "../shared/updateStatus";
 
 export interface MainUpdateStatusSnapshot {
     status: UpdateStatus | null;

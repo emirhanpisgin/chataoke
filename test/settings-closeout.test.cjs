@@ -6,10 +6,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), "utf8");
+const read = (relativePath) =>
+    fs.readFileSync(path.join(root, relativePath), "utf8");
 
 test("General exposes one reply-language selector with a same-as-interface option", () => {
-    const source = read("src/features/settings/components/sections/General.tsx");
+    const source = read(
+        "src/features/settings/components/sections/General.tsx"
+    );
     assert.match(source, /id="general-reply-language"/);
     assert.match(source, /\bvalue:\s*"auto"/);
     assert.doesNotMatch(source, /general-auto-follow/);
@@ -17,14 +20,18 @@ test("General exposes one reply-language selector with a same-as-interface optio
 });
 
 test("Song Requests no longer duplicates the command prefix or moderator controls", () => {
-    const source = read("src/features/settings/components/sections/Requests.tsx");
+    const source = read(
+        "src/features/settings/components/sections/Requests.tsx"
+    );
     assert.doesNotMatch(source, /requests-prefix/);
     assert.doesNotMatch(source, /requests-moderator-input/);
     assert.doesNotMatch(source, /commands\.moderatorsList/);
 });
 
 test("Commands owns the prefix control with the real ten-character validation", () => {
-    const source = read("src/features/settings/components/sections/Commands.tsx");
+    const source = read(
+        "src/features/settings/components/sections/Commands.tsx"
+    );
     assert.match(source, /id="commands-prefix"/);
     assert.match(source, /maxLength=\{10\}/);
     assert.match(source, /validateField\(\s*"prefix"/);
@@ -37,8 +44,11 @@ test("Settings renders no bottom dock and keeps API credentials per-service", ()
     assert.doesNotMatch(source, /onDiscard=/);
     assert.doesNotMatch(source, /mode="auto"|mode="api"/);
     assert.match(source, /<Secrets/);
-    assert.match(source, /onCredentialsSaved=\{handleCredentialsSaved\}/);
-    assert.doesNotMatch(source, /secretDrafts|credentialDrafts|credentialBaseline/);
+    assert.match(source, /onCredentialsSaved=\{\s*handleCredentialsSaved\s*\}/);
+    assert.doesNotMatch(
+        source,
+        /secretDrafts|credentialDrafts|credentialBaseline/
+    );
 });
 
 test("Settings has no success-save status UI or sticky status header", () => {
@@ -49,7 +59,10 @@ test("Settings has no success-save status UI or sticky status header", () => {
         source,
         /saveStatus|SaveStatus|SAVED_STATUS|studio-settings-(header|save-slot|save-status|save-label|save-progress)|common\.saved|saveDock\.saving|Saving…|CheckIcon/
     );
-    assert.doesNotMatch(source, /studio-settings-toast|SaveDock|studio-settings-dock/);
+    assert.doesNotMatch(
+        source,
+        /studio-settings-toast|SaveDock|studio-settings-dock/
+    );
     assert.doesNotMatch(source, /data-state=\{saveStatus\}/);
     assert.match(source, /<InlineError message=\{autoSaveError\}/);
     assert.match(source, /studio-settings-save-alert/);
@@ -61,10 +74,7 @@ test("Settings has no success-save status UI or sticky status header", () => {
         css,
         /studio-settings-(header|save-slot|save-status|save-label|save-progress)|studio-settings-toast|position:\s*sticky|@keyframes studio-settings-save|data-state="saving"/
     );
-    assert.match(
-        css,
-        /\.studio-settings-title\s*\{[^}]*margin:\s*0 0 20px/s
-    );
+    assert.match(css, /\.studio-settings-title\s*\{[^}]*margin:\s*0 0 20px/s);
     assert.match(
         css,
         /@media \(max-width: 700px\)[\s\S]*?\.studio-settings-title\s*\{[^}]*margin-bottom:\s*18px/s
@@ -73,10 +83,7 @@ test("Settings has no success-save status UI or sticky status header", () => {
 
     assert.equal(
         fs.existsSync(
-            path.join(
-                root,
-                "src/features/settings/components/saveStatus.ts"
-            )
+            path.join(root, "src/features/settings/components/saveStatus.ts")
         ),
         false
     );
@@ -92,8 +99,14 @@ test("Settings has no success-save status UI or sticky status header", () => {
 
 test("Narrow settings navigation wraps instead of requiring horizontal scrolling", () => {
     const css = read("src/features/settings/components/settingsStudio.css");
-    assert.match(css, /\.studio-settings-rail \.studio-nav\s*\{[^}]*flex-wrap:\s*wrap/s);
-    assert.match(css, /\.studio-settings-rail \.studio-nav-items\s*\{[^}]*display:\s*contents/s);
+    assert.match(
+        css,
+        /\.studio-settings-rail \.studio-nav\s*\{[^}]*flex-wrap:\s*wrap/s
+    );
+    assert.match(
+        css,
+        /\.studio-settings-rail \.studio-nav-items\s*\{[^}]*display:\s*contents/s
+    );
 });
 
 test("The settings title is excluded from the generic focus ring", () => {
@@ -109,7 +122,9 @@ test("Turkish alias terminology is consistent", () => {
 });
 
 test("The permission toggle explains the restricted state", () => {
-    const source = read("src/features/settings/components/sections/Requests.tsx");
+    const source = read(
+        "src/features/settings/components/sections/Requests.tsx"
+    );
     assert.match(source, /requests\.allowedRolesOnly/);
 });
 
@@ -128,7 +143,10 @@ test("Settings keeps credential drafts in the dialog and flushes ordinary text e
     assert.doesNotMatch(source, /SaveDock|studio-settings-dock/);
     assert.doesNotMatch(source, /setAutoSaveStatus|apiDraftPending/);
     assert.doesNotMatch(source, /onDiscard=/);
-    assert.doesNotMatch(source, /secretDrafts|credentialDrafts|credentialBaseline/);
+    assert.doesNotMatch(
+        source,
+        /secretDrafts|credentialDrafts|credentialBaseline/
+    );
     assert.match(dialog, /setClientSecret/);
     assert.doesNotMatch(dialog, /onDraftsChange|secretDrafts/);
 });

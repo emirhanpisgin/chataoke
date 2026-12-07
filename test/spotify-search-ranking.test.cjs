@@ -94,9 +94,6 @@ test("spotify ranking skips an unplayable exact match when possible", () => {
         uri: "spotify:track:unplayable",
         is_playable: false,
     };
-    const selected = selectBestTrack("blinding lights", [
-        unplayable,
-        cover,
-    ]);
+    const selected = selectBestTrack("blinding lights", [unplayable, cover]);
     assert.equal(selected.uri, cover.uri);
 });

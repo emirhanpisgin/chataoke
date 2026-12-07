@@ -20,7 +20,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {

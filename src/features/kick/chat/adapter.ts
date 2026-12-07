@@ -139,7 +139,9 @@ export function createKickChatAdapter(
                 abandonClient(gen, error);
                 return;
             }
-            Promise.resolve(started).catch((error) => abandonClient(gen, error));
+            Promise.resolve(started).catch((error) =>
+                abandonClient(gen, error)
+            );
         },
         stop(): void {
             if (!active && !client) return;

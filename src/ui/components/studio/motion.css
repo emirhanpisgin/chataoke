@@ -9,24 +9,40 @@
     --studio-motion-toggle-track: 240ms;
     --studio-motion-toggle-thumb: 360ms;
     --studio-motion-spin: 1050ms;
-    --studio-motion-ease: cubic-bezier(.2, .8, .2, 1);
+    --studio-motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --studio-motion-lift: -1px;
-    --studio-motion-press: .985;
+    --studio-motion-press: 0.985;
 }
 
-@keyframes studio-spin { to { transform: rotate(360deg); } }
+@keyframes studio-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 @keyframes studio-check-pop {
-    0% { transform: scale(.8); }
-    65% { transform: scale(1.06); }
-    100% { transform: scale(1); }
+    0% {
+        transform: scale(0.8);
+    }
+    65% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .studio, .studio *, .studio *::before, .studio *::after {
+    .studio,
+    .studio *,
+    .studio *::before,
+    .studio *::after {
         transition: none !important;
         animation: none !important;
         scroll-behavior: auto !important;
     }
-    .studio .studio-button:hover, .studio .studio-button:active,
-    .studio .studio-field-error-slot { transform: none !important; }
+    .studio .studio-button:hover,
+    .studio .studio-button:active,
+    .studio .studio-field-error-slot {
+        transform: none !important;
+    }
 }

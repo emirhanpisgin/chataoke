@@ -127,7 +127,7 @@ test("spotify:logout invalidates an in-flight refresh before it can write tokens
         electron,
         "ps-list": { __esModule: true, default: async () => [] },
         "spotify-web-api-node": FakeSpotifyWebApi,
-        "child_process": {
+        child_process: {
             exec(_command, _options, callback) {
                 if (typeof _options === "function") {
                     _options(null, { stdout: "", stderr: "" });

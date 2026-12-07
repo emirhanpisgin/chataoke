@@ -16,7 +16,15 @@ const values = {
     songRequestReplyTemplate: "Added: {title} - {artist}",
     songRequestErrorTemplate: "Could not add track",
 };
-const effects = { count: 0, history: 0, globalCooldown: 0, userCooldown: 0, replies: [], warnings: [], queue: [] };
+const effects = {
+    count: 0,
+    history: 0,
+    globalCooldown: 0,
+    userCooldown: 0,
+    replies: [],
+    warnings: [],
+    queue: [],
+};
 let rejectQueue = false;
 let resolveQueue;
 let pendingQueue = false;
@@ -26,7 +34,11 @@ let queueError = null;
 let trackOverride = null;
 let searchItems = null;
 const acceptedQueue = [];
-const track = { uri: "spotify:track:abc123", name: "Sample track", artists: [{ name: "Sample artist" }] };
+const track = {
+    uri: "spotify:track:abc123",
+    name: "Sample track",
+    artists: [{ name: "Sample artist" }],
+};
 class FakeSpotifyWebApi {
     setAccessToken(token) {
         this.accessToken = token;
@@ -44,7 +56,9 @@ class FakeSpotifyWebApi {
         const items = searchItems || [trackOverride || track];
         return { body: { tracks: { total: items.length, items } } };
     }
-    async getTrack() { return { body: trackOverride || track }; }
+    async getTrack() {
+        return { body: trackOverride || track };
+    }
     async refreshAccessToken() {
         return {
             body: { access_token: "refreshed-access", expires_in: 3600 },
@@ -52,7 +66,10 @@ class FakeSpotifyWebApi {
     }
     async addToQueue(uri) {
         effects.queue.push(uri);
-        if (pendingQueue) await new Promise((resolve) => { resolveQueue = resolve; });
+        if (pendingQueue)
+            await new Promise((resolve) => {
+                resolveQueue = resolve;
+            });
         if (queueError) throw queueError;
         if (rejectQueue) throw new Error("Spotify rejected queue insertion");
     }
@@ -89,12 +106,20 @@ global.fetch = async (url, init = {}) => {
 test.after(() => {
     global.fetch = originalFetch;
 });
-const config = { get: (key) => values[key], set: (data) => Object.assign(values, data) };
+const config = {
+    get: (key) => values[key],
+    set: (data) => Object.assign(values, data),
+};
 const logging = {
-    logDebug() {}, logInfo() {},
-    logWarn(message) { effects.warnings.push(message); },
+    logDebug() {},
+    logInfo() {},
+    logWarn(message) {
+        effects.warnings.push(message);
+    },
     logError() {},
-    logSongRequest() { effects.history++; },
+    logSongRequest() {
+        effects.history++;
+    },
 };
 const originalLoad = Module._load;
 let player;
@@ -102,9 +127,11 @@ let executeSongRequest;
 try {
     Module._load = function (request, parent, isMain) {
         if (request === "spotify-web-api-node") return FakeSpotifyWebApi;
-        if (request === "@/core/config") return { __esModule: true, default: config };
+        if (request === "@/core/config")
+            return { __esModule: true, default: config };
         if (request === "@/core/logging") return logging;
-        if (request === "@/core/logging/utils") return { redactSecrets: (value) => value };
+        if (request === "@/core/logging/utils")
+            return { redactSecrets: (value) => value };
         if (request === "@/features/home/homeQueue") {
             return {
                 homeQueue: {
@@ -168,11 +195,22 @@ const manager = {
             release() {},
         };
     },
-    setGlobalCooldown() { effects.globalCooldown++; },
-    setUserCooldown() { effects.userCooldown++; },
+    setGlobalCooldown() {
+        effects.globalCooldown++;
+    },
+    setUserCooldown() {
+        effects.userCooldown++;
+    },
 };
-const context = { username: "sample-viewer", message: "!sr Sample track", badges: [], platform: "kick" };
-const sendReply = async (message) => { effects.replies.push(message); };
+const context = {
+    username: "sample-viewer",
+    message: "!sr Sample track",
+    badges: [],
+    platform: "kick",
+};
+const sendReply = async (message) => {
+    effects.replies.push(message);
+};
 function reset() {
     effects.history = effects.globalCooldown = effects.userCooldown = 0;
     effects.replies = [];
@@ -198,18 +236,26 @@ function reset() {
     player?.resetSpotifyApi?.();
 }
 
-for (const query of ["Sample track", "https://open.spotify.com/track/abc123", "spotify:track:abc123"]) {
+for (const query of [
+    "Sample track",
+    "https://open.spotify.com/track/abc123",
+    "spotify:track:abc123",
+]) {
     test(`queue rejection cannot produce request success: ${query}`, async () => {
         reset();
         rejectQueue = true;
-        const success = await executeSongRequest(context, query, manager, { sendReply });
+        const success = await executeSongRequest(context, query, manager, {
+            sendReply,
+        });
         assert.equal(success, false);
         assert.deepEqual(effects.queue, [track.uri]);
 
         assert.equal(effects.history, 0);
         assert.equal(effects.globalCooldown, 0);
         assert.equal(effects.userCooldown, 0);
-        assert.deepEqual(effects.replies, ["@sample-viewer Could not add track"]);
+        assert.deepEqual(effects.replies, [
+            "@sample-viewer Could not add track",
+        ]);
     });
 }
 
@@ -248,7 +294,10 @@ test("reward request fails with a forced reply when Spotify rejects it", async (
     reset();
     rejectQueue = true;
     values.replyOnSongRequestError = false;
-    const success = await executeSongRequest(context, "Sample track", manager, { sendReply, skipPermissionCheck: true });
+    const success = await executeSongRequest(context, "Sample track", manager, {
+        sendReply,
+        skipPermissionCheck: true,
+    });
     assert.equal(success, false);
 
     assert.equal(effects.history, 0);
@@ -298,7 +347,9 @@ test("only Spotify-confirmed requests enter the local session queue", async () =
 test("success side effects wait for Spotify queue confirmation and occur once", async () => {
     reset();
     pendingQueue = true;
-    const request = executeSongRequest(context, "Sample track", manager, { sendReply });
+    const request = executeSongRequest(context, "Sample track", manager, {
+        sendReply,
+    });
     // Let lookup and queue insertion reach the controlled pending API response.
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(typeof resolveQueue, "function");
@@ -314,7 +365,9 @@ test("success side effects wait for Spotify queue confirmation and occur once", 
     assert.equal(effects.globalCooldown, 1);
     assert.equal(effects.userCooldown, 1);
     assert.deepEqual(effects.queue, [track.uri]);
-    assert.deepEqual(effects.replies, ["@sample-viewer Added: Sample track - Sample artist"]);
+    assert.deepEqual(effects.replies, [
+        "@sample-viewer Added: Sample track - Sample artist",
+    ]);
 });
 
 for (const platform of ["kick", "twitch"]) {
@@ -333,8 +386,16 @@ for (const platform of ["kick", "twitch"]) {
                         getRemainingCooldownTime: (end) => end,
                     };
                     const success = await executeSongRequest(
-                        { ...context, platform }, "Sample track", coolingManager,
-                        { skipPermissionCheck: reward, sendReply: replyMode === "no-sender" ? undefined : sendReply }
+                        { ...context, platform },
+                        "Sample track",
+                        coolingManager,
+                        {
+                            skipPermissionCheck: reward,
+                            sendReply:
+                                replyMode === "no-sender"
+                                    ? undefined
+                                    : sendReply,
+                        }
                     );
                     assert.equal(success, false);
                     assert.deepEqual(effects.queue, []);
@@ -342,9 +403,14 @@ for (const platform of ["kick", "twitch"]) {
                     assert.equal(effects.history, 0);
                     assert.equal(effects.globalCooldown, 0);
                     assert.equal(effects.userCooldown, 0);
-                    assert.deepEqual(effects.replies, replyMode === "enabled"
-                        ? [`@sample-viewer Please wait ${cooldown === "global" ? 30 : 60} seconds before requesting another song.`]
-                        : []);
+                    assert.deepEqual(
+                        effects.replies,
+                        replyMode === "enabled"
+                            ? [
+                                  `@sample-viewer Please wait ${cooldown === "global" ? 30 : 60} seconds before requesting another song.`,
+                              ]
+                            : []
+                    );
                 });
             }
         }
@@ -426,7 +492,11 @@ test("malformed permission config fails closed without throwing", async () => {
                 manager,
                 { sendReply }
             );
-            assert.equal(success, false, `invalid roles granted access: ${JSON.stringify(invalidRoles)}`);
+            assert.equal(
+                success,
+                false,
+                `invalid roles granted access: ${JSON.stringify(invalidRoles)}`
+            );
         });
         assert.equal(effects.queue.length, 0);
     }
@@ -467,9 +537,12 @@ for (const replyMode of ["disabled", "no-sender"]) {
     test(`without an active cooldown requests still succeed with reply ${replyMode}`, async () => {
         reset();
         values.replyOnCooldown = replyMode !== "disabled";
-        assert.equal(await executeSongRequest(context, "Sample track", manager, {
-            sendReply: replyMode === "no-sender" ? undefined : sendReply,
-        }), true);
+        assert.equal(
+            await executeSongRequest(context, "Sample track", manager, {
+                sendReply: replyMode === "no-sender" ? undefined : sendReply,
+            }),
+            true
+        );
         assert.deepEqual(effects.queue, [track.uri]);
 
         assert.equal(effects.history, 1);
@@ -479,13 +552,30 @@ for (const replyMode of ["disabled", "no-sender"]) {
 }
 
 for (const platform of ["kick", "twitch"]) {
-    for (const [role, allowed] of [["moderator", true], ["broadcaster", true], ["vip", true], ["subscriber", true], ["viewer", false], ["custom", true]]) {
+    for (const [role, allowed] of [
+        ["moderator", true],
+        ["broadcaster", true],
+        ["vip", true],
+        ["subscriber", true],
+        ["viewer", false],
+        ["custom", true],
+    ]) {
         test(`${platform}: restricted song requests honor ${role} permissions`, async () => {
             reset();
             values.canAnyonePlaySong = false;
             values.customModerators = ["SAMPLE-VIEWER"];
             if (role !== "custom") values.customModerators = [];
-            const success = await executeSongRequest({ ...context, platform, badges: role === "viewer" || role === "custom" ? [] : [role] }, "Sample track", manager, { sendReply });
+            const success = await executeSongRequest(
+                {
+                    ...context,
+                    platform,
+                    badges:
+                        role === "viewer" || role === "custom" ? [] : [role],
+                },
+                "Sample track",
+                manager,
+                { sendReply }
+            );
             assert.equal(success, allowed);
             assert.equal(effects.queue.length, allowed ? 1 : 0);
         });
@@ -494,15 +584,37 @@ for (const platform of ["kick", "twitch"]) {
         reset();
         values.canAnyonePlaySong = false;
         values.allowedBadges = [];
-        assert.equal(await executeSongRequest({ ...context, platform, badges: ["vip"] }, "Sample track", manager), false);
+        assert.equal(
+            await executeSongRequest(
+                { ...context, platform, badges: ["vip"] },
+                "Sample track",
+                manager
+            ),
+            false
+        );
         assert.equal(effects.queue.length, 0);
-        assert.equal(await executeSongRequest({ ...context, platform, badges: ["moderator"] }, "Sample track", manager), true);
+        assert.equal(
+            await executeSongRequest(
+                { ...context, platform, badges: ["moderator"] },
+                "Sample track",
+                manager
+            ),
+            true
+        );
     });
     test(`${platform}: reward bypasses role restriction while cooldown tests still apply`, async () => {
         reset();
         values.canAnyonePlaySong = false;
         values.allowedBadges = [];
-        assert.equal(await executeSongRequest({ ...context, platform }, "Sample track", manager, { skipPermissionCheck: true }), true);
+        assert.equal(
+            await executeSongRequest(
+                { ...context, platform },
+                "Sample track",
+                manager,
+                { skipPermissionCheck: true }
+            ),
+            true
+        );
     });
 }
 
@@ -514,12 +626,9 @@ test("Spotify search failures produce a sanitized typed error reply", async () =
     searchError = Object.assign(new Error("raw provider body token=secret"), {
         statusCode: 503,
     });
-    const success = await executeSongRequest(
-        context,
-        "Sample track",
-        manager,
-        { sendReply }
-    );
+    const success = await executeSongRequest(context, "Sample track", manager, {
+        sendReply,
+    });
     assert.equal(success, false);
     assert.deepEqual(effects.queue, []);
     assert.deepEqual(effects.replies, [
@@ -534,7 +643,12 @@ test("Spotify auth failure and no-result outcomes are distinguished", async () =
     searchError = Object.assign(new Error("raw auth detail"), {
         statusCode: 401,
     });
-    assert.equal(await executeSongRequest(context, "Sample track", manager, { sendReply }), false);
+    assert.equal(
+        await executeSongRequest(context, "Sample track", manager, {
+            sendReply,
+        }),
+        false
+    );
     assert.deepEqual(effects.replies, [
         "@sample-viewer Failed: Spotify authentication is unavailable.",
     ]);
@@ -542,7 +656,12 @@ test("Spotify auth failure and no-result outcomes are distinguished", async () =
     reset();
     values.songRequestErrorTemplate = "Failed: {error}";
     noResults = true;
-    assert.equal(await executeSongRequest(context, "Sample track", manager, { sendReply }), false);
+    assert.equal(
+        await executeSongRequest(context, "Sample track", manager, {
+            sendReply,
+        }),
+        false
+    );
     assert.deepEqual(effects.replies, [
         "@sample-viewer Failed: No matching track found.",
     ]);
@@ -569,7 +688,12 @@ test("unplayable and queue-rejected outcomes are distinct and sanitized", async 
     reset();
     values.songRequestErrorTemplate = "Failed: {error}";
     trackOverride = { ...track, is_playable: false };
-    assert.equal(await executeSongRequest(context, "Sample track", manager, { sendReply }), false);
+    assert.equal(
+        await executeSongRequest(context, "Sample track", manager, {
+            sendReply,
+        }),
+        false
+    );
     assert.deepEqual(effects.replies, [
         "@sample-viewer Failed: Track is unavailable.",
     ]);
@@ -579,7 +703,12 @@ test("unplayable and queue-rejected outcomes are distinct and sanitized", async 
     queueError = Object.assign(new Error("raw queue body credential"), {
         statusCode: 400,
     });
-    assert.equal(await executeSongRequest(context, "Sample track", manager, { sendReply }), false);
+    assert.equal(
+        await executeSongRequest(context, "Sample track", manager, {
+            sendReply,
+        }),
+        false
+    );
     assert.deepEqual(effects.replies, [
         "@sample-viewer Failed: Spotify rejected the queue request.",
     ]);
@@ -602,7 +731,8 @@ test("reward outcomes use the existing history status for success, cooldown bypa
             status: history.getLastSongRequestOutcome().status,
             source: history.getLastSongRequestOutcome().source,
             reason: history.getLastSongRequestOutcome().reason,
-            manual: history.getLastSongRequestOutcome().manualReconciliationRequired,
+            manual: history.getLastSongRequestOutcome()
+                .manualReconciliationRequired,
         },
         {
             status: "success",
@@ -642,15 +772,11 @@ test("reward outcomes use the existing history status for success, cooldown bypa
         }),
         false
     );
-    assert.equal(
-        history.getLastSongRequestOutcome().reason,
-        "queue-rejected"
-    );
+    assert.equal(history.getLastSongRequestOutcome().reason, "queue-rejected");
     assert.equal(
         history.getLastSongRequestOutcome().manualReconciliationRequired,
         true
     );
-
 });
 
 test("a failed reward is attributable in app logs and export", async () => {
@@ -748,15 +874,19 @@ test("the existing song request status supports an unknown manual-reconciliation
     });
     assert.equal(recorded.reason, "unknown");
     assert.equal(recorded.manualReconciliationRequired, true);
-    assert.deepEqual(
-        history.getLastSongRequestOutcome().reason,
-        "unknown"
-    );
+    assert.deepEqual(history.getLastSongRequestOutcome().reason, "unknown");
 });
 
 test("the retired song request status channel is not registered", () => {
     const source = require("node:fs").readFileSync(
-        require("node:path").join(__dirname, "..", "src", "core", "ipc", "handlers.ts"),
+        require("node:path").join(
+            __dirname,
+            "..",
+            "src",
+            "core",
+            "ipc",
+            "handlers.ts"
+        ),
         "utf8"
     );
     assert.doesNotMatch(source, /songRequest:getCount/);

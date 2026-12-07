@@ -76,7 +76,10 @@ ipcMain.handle("twitch:getUserData", async (event) => {
 ipcMain.on("twitch:sendMessage", async (event, message: unknown) => {
     const text = readChatMessage(message);
     if (!text) {
-        logWarn("Ignored malformed twitch:sendMessage payload", "twitch:sendMessage");
+        logWarn(
+            "Ignored malformed twitch:sendMessage payload",
+            "twitch:sendMessage"
+        );
         return;
     }
     logDebug("IPC twitch:sendMessage called", redactSecrets({ message: text }));

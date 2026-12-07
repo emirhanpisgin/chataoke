@@ -198,7 +198,7 @@ function spotifyHarness(mode) {
     load("src/features/spotify/ipc/handlers.ts", {
         electron: electronStub(ipc),
         "ps-list": { __esModule: true, default: async () => [] },
-        "child_process": { exec() {} },
+        child_process: { exec() {} },
         util: { promisify: () => async () => ({ stdout: "" }) },
         "@/core/config": { __esModule: true, default: config },
         "@/core/logging": logging,
@@ -262,7 +262,11 @@ for (const mode of ["write", "load"]) {
                     success: false,
                     code: "persistence_failed",
                 });
-                assert.equal(fetchCalls.length, 1, "verification must succeed first");
+                assert.equal(
+                    fetchCalls.length,
+                    1,
+                    "verification must succeed first"
+                );
                 assert.deepEqual(harness.writes, []);
                 for (const key of fixture.keys) {
                     assert.equal(harness.values[key], undefined);
@@ -290,7 +294,11 @@ for (const [provider, fixture] of Object.entries(HARNESSES)) {
             const result = await harness.handler({}, fixture.payload);
 
             assert.deepEqual(result, { success: true });
-            assert.equal(fetchCalls.length, 1, "verification must run before writing");
+            assert.equal(
+                fetchCalls.length,
+                1,
+                "verification must run before writing"
+            );
             assert.equal(harness.writes.length, 1);
             for (const key of fixture.keys) {
                 assert.equal(harness.values[key], fixture.payload[key]);
@@ -335,7 +343,9 @@ test("every provider continues into OAuth after a credential save", () => {
 });
 
 test("persistence_failed is a stable generic save error for the renderer", () => {
-    const { credentialFailureMessageKey } = require("../src/shared/utils/credentialFailure");
+    const {
+        credentialFailureMessageKey,
+    } = require("../src/shared/utils/credentialFailure");
     assert.equal(
         credentialFailureMessageKey("persistence_failed"),
         "common.secretsSaveError"

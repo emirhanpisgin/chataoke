@@ -276,7 +276,10 @@ test("decodeKickEvent tolerates a message without badges or an object body", () 
 
 test("decodeKickEvent rejects messages without a validated username or content", () => {
     assert.equal(
-        decodeKickEvent({ event: "ChatMessageEvent", data: { sender: {}, content: "hi" } }),
+        decodeKickEvent({
+            event: "ChatMessageEvent",
+            data: { sender: {}, content: "hi" },
+        }),
         null
     );
     assert.equal(
@@ -331,7 +334,10 @@ test("decodeKickEvent tolerates a reward without user input", () => {
 });
 
 test("decodeKickEvent returns null for unknown or malformed publications", () => {
-    assert.equal(decodeKickEvent({ event: "App\\Events\\FollowEvent", data: {} }), null);
+    assert.equal(
+        decodeKickEvent({ event: "App\\Events\\FollowEvent", data: {} }),
+        null
+    );
     assert.equal(decodeKickEvent({}), null);
     assert.equal(decodeKickEvent(null), null);
     assert.equal(decodeKickEvent("x"), null);
@@ -386,7 +392,11 @@ test("client negotiates anonymously and reports connected only after both subscr
         [MESSAGE_CHANNEL, REWARDS_CHANNEL].sort()
     );
     for (const frame of subs) {
-        assert.equal("token" in frame.subscribe, false, "public channels omit tokens");
+        assert.equal(
+            "token" in frame.subscribe,
+            false,
+            "public channels omit tokens"
+        );
     }
 
     // One acknowledgement is not enough to report connected.
@@ -480,7 +490,9 @@ test("client accepts newline batches and emits decoded message and reward events
             id: 5,
             push: {
                 channel: MESSAGE_CHANNEL,
-                pub: { data: JSON.stringify({ event: "FollowEvent", data: {} }) },
+                pub: {
+                    data: JSON.stringify({ event: "FollowEvent", data: {} }),
+                },
             },
         }),
         "not-json",
@@ -516,7 +528,8 @@ test("client stop during negotiation aborts cleanly without opening a socket", a
     const fetchImpl = async (url) => {
         if (String(url).endsWith("/realtime/connection")) {
             return new Promise((resolve) => {
-                releaseConnection = () => resolve(jsonResponse(NEGOTIATED_CONNECTION));
+                releaseConnection = () =>
+                    resolve(jsonResponse(NEGOTIATED_CONNECTION));
             });
         }
         if (String(url).endsWith("/realtime/auth/connection")) {
@@ -543,7 +556,10 @@ test("client stop during negotiation aborts cleanly without opening a socket", a
 test("client stop closes the socket, clears timers, and ignores stale callbacks", async () => {
     const h = makeClient();
     const socket = await startConnected(h);
-    assert.ok(h.timers.pending().length >= 1, "expected a session refresh timer");
+    assert.ok(
+        h.timers.pending().length >= 1,
+        "expected a session refresh timer"
+    );
 
     h.client.stop();
     assert.equal(socket.closed, true);
@@ -586,7 +602,11 @@ test("client refreshes its guest session and closes the old reader only after re
     refresh.fn();
     await flush();
 
-    assert.equal(first.closed, false, "the old reader stays authoritative during renewal");
+    assert.equal(
+        first.closed,
+        false,
+        "the old reader stays authoritative during renewal"
+    );
     assert.equal(h.sockets().length, 2);
     const second = h.socket();
     assert.notEqual(second, first);
@@ -641,7 +661,11 @@ test("successful renewal swaps atomically and bounds duplicate overlap delivery"
 
     completeSocketHandshake(second);
     assert.equal(first.closed, true);
-    assert.equal(h.events.length, 1, "handoff must not replay the buffered duplicate");
+    assert.equal(
+        h.events.length,
+        1,
+        "handoff must not replay the buffered duplicate"
+    );
 
     emitPush(second, "after-handoff", 2003);
     assert.equal(h.events.length, 2);
@@ -710,7 +734,11 @@ test("stop during renewal negotiation closes the old reader and ignores the late
 
     releaseRenewal();
     await flush();
-    assert.equal(h.sockets().length, 1, "no late candidate may open after stop");
+    assert.equal(
+        h.sockets().length,
+        1,
+        "no late candidate may open after stop"
+    );
     assert.equal(h.events.length, 0);
     assert.equal(h.timers.pending().length, 0);
 });
@@ -725,7 +753,11 @@ test("protocol ping interval expires a silently stalled reader", async () => {
     assert.ok(liveness, "expected a protocol-derived liveness deadline");
 
     socket.emit("message", { data: "{}" });
-    assert.equal(liveness.cleared, true, "a received frame resets the deadline");
+    assert.equal(
+        liveness.cleared,
+        true,
+        "a received frame resets the deadline"
+    );
     const refreshed = h.timers.pending().find((timer) => timer.ms === 55_000);
     assert.ok(refreshed);
     assert.notEqual(refreshed.id, liveness.id);
@@ -783,7 +815,10 @@ test("a failed initial negotiation retries with backoff and never reports connec
     assert.equal(h.states[h.states.length - 1], "reconnecting");
     const timer = h.timers.pending()[0];
     assert.ok(timer, "expected a backoff retry timer");
-    assert.ok(timer.ms >= 1000, "first retry delay should be at least one second");
+    assert.ok(
+        timer.ms >= 1000,
+        "first retry delay should be at least one second"
+    );
 
     fail = false;
     timer.fired = true;
@@ -833,10 +868,7 @@ test("client reconnects with bounded backoff and gives up after repeated failure
     assert.equal(h.timers.pending().length, 0);
     assert.ok(delays.length >= 3, "expected several backoff retries");
     for (let i = 1; i < delays.length; i++) {
-        assert.ok(
-            delays[i] >= delays[i - 1],
-            "backoff delays must not shrink"
-        );
+        assert.ok(delays[i] >= delays[i - 1], "backoff delays must not shrink");
     }
     assert.ok(delays[delays.length - 1] <= 30_000, "backoff must be capped");
 
@@ -870,7 +902,10 @@ test("a stalled negotiation times out once and a late completion cannot open a s
 
     const negotiationTimer = h.timers.pending().find((timer) => !timer.fired);
     assert.ok(negotiationTimer, "expected the negotiation phase to be bounded");
-    assert.ok(negotiationTimer.ms <= 60_000, "the negotiation bound must be short");
+    assert.ok(
+        negotiationTimer.ms <= 60_000,
+        "the negotiation bound must be short"
+    );
     negotiationTimer.fired = true;
     negotiationTimer.fn();
     await flush();
@@ -878,13 +913,20 @@ test("a stalled negotiation times out once and a late completion cannot open a s
     assert.equal(h.states[h.states.length - 1], "reconnecting");
     assert.equal(h.sockets().length, 0);
     const retryTimer = h.timers.pending().find((timer) => !timer.fired);
-    assert.ok(retryTimer && retryTimer.ms >= 1000, "expected one bounded retry");
+    assert.ok(
+        retryTimer && retryTimer.ms >= 1000,
+        "expected one bounded retry"
+    );
 
     // Complete the original fetch after the timeout; it must be inert.
     releaseConnection();
     await flush();
     await started;
-    assert.equal(h.sockets().length, 0, "late negotiation must not open a stale socket");
+    assert.equal(
+        h.sockets().length,
+        0,
+        "late negotiation must not open a stale socket"
+    );
     assert.equal(
         h.timers.pending().filter((timer) => !timer.fired).length,
         1,
@@ -992,7 +1034,9 @@ function createAdapterHarness(overrides = {}) {
                 stopped: 0,
                 start() {
                     this.started += 1;
-                    return overrides.startImpl ? overrides.startImpl() : Promise.resolve();
+                    return overrides.startImpl
+                        ? overrides.startImpl()
+                        : Promise.resolve();
                 },
                 stop() {
                     this.stopped += 1;
@@ -1050,8 +1094,16 @@ test("adapter routes one received event to exactly one sink", () => {
         userInput: "Some Song",
         raw: {},
     });
-    assert.equal(h.messages.length, 1, "the message reaches the message sink once");
-    assert.equal(h.rewards.length, 1, "the reward reaches the reward sink once");
+    assert.equal(
+        h.messages.length,
+        1,
+        "the message reaches the message sink once"
+    );
+    assert.equal(
+        h.rewards.length,
+        1,
+        "the reward reaches the reward sink once"
+    );
     assert.equal(h.messages[0].message, "hello");
     assert.equal(h.rewards[0].userInput, "Some Song");
 });

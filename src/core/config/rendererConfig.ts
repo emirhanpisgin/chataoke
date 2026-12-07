@@ -288,7 +288,8 @@ function validateStringList(
     for (const item of value) {
         if (typeof item !== "string") return undefined;
         const trimmed = item.trim();
-        if (trimmed.length === 0 || trimmed.length > maxLength) return undefined;
+        if (trimmed.length === 0 || trimmed.length > maxLength)
+            return undefined;
         list.push(trimmed);
     }
     return list;
@@ -358,10 +359,7 @@ function validateCommands(value: unknown): Record<string, unknown> | undefined {
                 if (aliases.length >= MAX_ALIASES_PER_COMMAND) break;
                 if (typeof alias !== "string") continue;
                 const trimmed = alias.trim();
-                if (
-                    trimmed.length === 0 ||
-                    trimmed.length > MAX_ALIAS_LENGTH
-                ) {
+                if (trimmed.length === 0 || trimmed.length > MAX_ALIAS_LENGTH) {
                     continue;
                 }
                 aliases.push(trimmed);
@@ -428,9 +426,7 @@ function validateSettableValue(key: string, value: unknown): unknown {
 }
 
 export type ConfigUpdateRejectionReason =
-    | "invalid-payload"
-    | "not-settable"
-    | "invalid-value";
+    "invalid-payload" | "not-settable" | "invalid-value";
 
 export interface ConfigUpdateRejection {
     key: string;

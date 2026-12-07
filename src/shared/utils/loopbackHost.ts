@@ -9,7 +9,8 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 export function isLoopbackHost(hostname: unknown): boolean {
     if (typeof hostname !== "string") return false;
     const raw = hostname.trim().toLowerCase();
-    const host = raw.startsWith("[") && raw.endsWith("]") ? raw.slice(1, -1) : raw;
+    const host =
+        raw.startsWith("[") && raw.endsWith("]") ? raw.slice(1, -1) : raw;
     return LOOPBACK_HOSTS.has(host);
 }
 

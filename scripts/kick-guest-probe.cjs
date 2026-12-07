@@ -56,7 +56,10 @@ function parseArgs(argv) {
             throw new Error(`Unknown argument: ${arg}`);
         }
     }
-    if (typeof options.channel !== "string" || !CHANNEL_PATTERN.test(options.channel)) {
+    if (
+        typeof options.channel !== "string" ||
+        !CHANNEL_PATTERN.test(options.channel)
+    ) {
         throw new Error("--channel must be a public Kick channel slug");
     }
     if (
@@ -64,7 +67,9 @@ function parseArgs(argv) {
         options.seconds < MIN_SECONDS ||
         options.seconds > MAX_SECONDS
     ) {
-        throw new Error(`--seconds must be an integer between ${MIN_SECONDS} and ${MAX_SECONDS}`);
+        throw new Error(
+            `--seconds must be an integer between ${MIN_SECONDS} and ${MAX_SECONDS}`
+        );
     }
     return options;
 }

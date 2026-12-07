@@ -304,7 +304,8 @@ function createPlaybackDeadline(options: PlaySongOptions): PlaybackDeadline {
     if (external) {
         onExternalAbort = () => controller.abort();
         if (external.aborted) controller.abort();
-        else external.addEventListener("abort", onExternalAbort, { once: true });
+        else
+            external.addEventListener("abort", onExternalAbort, { once: true });
     }
 
     if (!controller.signal.aborted) {
@@ -441,8 +442,7 @@ async function recoverSpotifyAuth(
     // A login, logout or credential change that finished while the provider
     // call was in flight already superseded the token this call used. Only
     // skip the refresh when a different token is actually available.
-    const currentToken =
-        currentSpotifyApi()?.getAccessToken() ?? null;
+    const currentToken = currentSpotifyApi()?.getAccessToken() ?? null;
     if (
         tokenGeneration !== generationBefore &&
         currentToken !== null &&
@@ -460,8 +460,7 @@ async function recoverSpotifyAuth(
 
     // A login can win while the refresh is in flight and make the refresh
     // return false. Use that newer token rather than treating it as stale.
-    const refreshedToken =
-        currentSpotifyApi()?.getAccessToken() ?? null;
+    const refreshedToken = currentSpotifyApi()?.getAccessToken() ?? null;
     return (
         tokenGeneration !== refreshGeneration &&
         refreshedToken !== null &&
@@ -491,9 +490,7 @@ function playbackFailureReason(
     return fallback;
 }
 
-function failedPlayback(
-    reason: PlaySongFailureReason
-): PlaySongOutcome {
+function failedPlayback(reason: PlaySongFailureReason): PlaySongOutcome {
     return {
         status: "failure",
         reason,
@@ -540,14 +537,10 @@ async function playSongWithinDeadline(
 ): Promise<PlaySongOutcome> {
     logDebug("playSong called", redactSecrets({ songQuery, username }));
 
-    const tokenBeforePreflight =
-        currentSpotifyApi()?.getAccessToken() ?? null;
+    const tokenBeforePreflight = currentSpotifyApi()?.getAccessToken() ?? null;
     let tokenValid: boolean;
     try {
-        tokenValid = await withPlaybackAbort(
-            checkSpotifyAccessToken(),
-            signal
-        );
+        tokenValid = await withPlaybackAbort(checkSpotifyAccessToken(), signal);
     } catch (error) {
         logError(error, "spotify:playSong:checkAccessToken");
         return failedPlayback(playbackFailureReason(error, "provider-error"));
@@ -570,8 +563,7 @@ async function playSongWithinDeadline(
     }
 
     let requestGeneration = tokenGeneration;
-    let requestAccessToken =
-        currentSpotifyApi()?.getAccessToken() ?? null;
+    let requestAccessToken = currentSpotifyApi()?.getAccessToken() ?? null;
     let authRetryUsed = false;
     const withAuthRetry = async <T>(
         operation: () => Promise<T>
@@ -595,8 +587,7 @@ async function playSongWithinDeadline(
             if (!recovered) throw error;
             requestGeneration = tokenGeneration;
             requestAccessToken =
-                currentSpotifyApi()?.getAccessToken() ??
-                requestAccessToken;
+                currentSpotifyApi()?.getAccessToken() ?? requestAccessToken;
             return await operation();
         }
     };
@@ -622,9 +613,7 @@ async function playSongWithinDeadline(
             track = trackData.body;
         } catch (err) {
             logError(err, "spotify:playSong:getTrack");
-            return failedPlayback(
-                playbackFailureReason(err, "provider-error")
-            );
+            return failedPlayback(playbackFailureReason(err, "provider-error"));
         }
     } else {
         try {
@@ -653,9 +642,7 @@ async function playSongWithinDeadline(
             trackUri = track.uri;
         } catch (err) {
             logError(err, "spotify:playSong:searchTracks");
-            return failedPlayback(
-                playbackFailureReason(err, "provider-error")
-            );
+            return failedPlayback(playbackFailureReason(err, "provider-error"));
         }
     }
     if (!trackUri || !track) {
@@ -673,23 +660,18 @@ async function playSongWithinDeadline(
     } catch (err) {
         logError(err, "spotify:playSong:addToQueue");
         // A found track is not a successful request until Spotify accepts it.
-        return failedPlayback(
-            playbackFailureReason(err, "queue-rejected")
-        );
+        return failedPlayback(playbackFailureReason(err, "queue-rejected"));
     }
 
     return {
         status: "success",
         song: {
             title: track.name,
-            artist: (track.artists || [])
-                .map((a: any) => a.name)
-                .join(", "),
+            artist: (track.artists || []).map((a: any) => a.name).join(", "),
             artworkUrl:
                 track.album?.images?.find(
                     (image: { url?: unknown }) =>
-                        typeof image.url === "string" &&
-                        image.url.length > 0
+                        typeof image.url === "string" && image.url.length > 0
                 )?.url ?? null,
         },
     };

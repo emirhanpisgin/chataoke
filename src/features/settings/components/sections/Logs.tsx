@@ -155,9 +155,7 @@ export default function Logs({ logs }: LogsProps) {
                         label={t("logs.search")}
                         type="search"
                         value={searchTerm}
-                        onChange={(event) =>
-                            setSearchTerm(event.target.value)
-                        }
+                        onChange={(event) => setSearchTerm(event.target.value)}
                         placeholder={t("logs.searchPlaceholder")}
                         wrapperClassName="studio-logs-search"
                     />
@@ -200,15 +198,11 @@ export default function Logs({ logs }: LogsProps) {
                     ) : (
                         filteredLogs.map((log, index) => {
                             const level = (
-                                LEVELS.includes(log?.level)
-                                    ? log.level
-                                    : "info"
+                                LEVELS.includes(log?.level) ? log.level : "info"
                             ) as LogLevel;
                             const Icon = levelIcons[level];
-                            const timestamp =
-                                log?.timestamp ?? Date.now();
-                            const message =
-                                log?.message ?? JSON.stringify(log);
+                            const timestamp = log?.timestamp ?? Date.now();
+                            const message = log?.message ?? JSON.stringify(log);
                             return (
                                 <div
                                     key={index}

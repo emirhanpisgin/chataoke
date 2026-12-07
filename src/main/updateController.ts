@@ -20,13 +20,7 @@ export const INSTALLER_EXTENSIONS: Readonly<Record<string, readonly string[]>> =
     Object.freeze({
         win32: Object.freeze([".exe", ".msi"]),
         darwin: Object.freeze([".dmg", ".pkg", ".zip"]),
-        linux: Object.freeze([
-            ".appimage",
-            ".deb",
-            ".rpm",
-            ".snap",
-            ".tar.gz",
-        ]),
+        linux: Object.freeze([".appimage", ".deb", ".rpm", ".snap", ".tar.gz"]),
     });
 
 function pathImpl(platform: string): typeof path.win32 | typeof path.posix {
@@ -92,7 +86,10 @@ export function validateUpdateArtifact(
     if (!extensions) {
         return { ok: false, reason: `unsupported platform: ${input.platform}` };
     }
-    if (typeof input.filePath !== "string" || input.filePath.trim().length === 0) {
+    if (
+        typeof input.filePath !== "string" ||
+        input.filePath.trim().length === 0
+    ) {
         return { ok: false, reason: "missing download path" };
     }
     if (!isPathInsideDirectory(input.filePath, input.tempDir, input.platform)) {
@@ -484,7 +481,9 @@ export function createUpdateController(
             validatedPath = null;
             installInFlight = false;
             deps.log.error(
-                new Error(`Update artifact is no longer valid: ${recheck.reason}`),
+                new Error(
+                    `Update artifact is no longer valid: ${recheck.reason}`
+                ),
                 "updater:installUpdate"
             );
             deps.broadcast(
@@ -500,7 +499,10 @@ export function createUpdateController(
         try {
             deps.beforeApplyUpdate?.();
             const result = deps.updater.applyUpdate();
-            if (result && typeof (result as Promise<unknown>).then === "function") {
+            if (
+                result &&
+                typeof (result as Promise<unknown>).then === "function"
+            ) {
                 (result as Promise<unknown>).catch((error) => {
                     installInFlight = false;
                     deps.onInstallFailure?.();

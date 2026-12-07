@@ -88,9 +88,7 @@ export default function Titlebar({
                 data-titlebar-brand
                 onClick={onHome}
                 disabled={!onHome}
-                aria-label={
-                    onHome ? t("navigation.homePage") : t("app.name")
-                }
+                aria-label={onHome ? t("navigation.homePage") : t("app.name")}
                 title={onHome ? t("navigation.homePage") : undefined}
             >
                 <span className="studio-titlebar-mark" aria-hidden="true">
@@ -113,7 +111,10 @@ export default function Titlebar({
                     </button>
                 )}
 
-                <div ref={themeWrapRef} className="studio-titlebar-theme-control">
+                <div
+                    ref={themeWrapRef}
+                    className="studio-titlebar-theme-control"
+                >
                     <button
                         ref={themeButtonRef}
                         type="button"
@@ -131,7 +132,10 @@ export default function Titlebar({
                             height="14"
                             aria-hidden="true"
                         >
-                            <path d="M7 2a5 5 0 0 1 0 10Z" fill="currentColor" />
+                            <path
+                                d="M7 2a5 5 0 0 1 0 10Z"
+                                fill="currentColor"
+                            />
                             <circle
                                 cx="7"
                                 cy="7"

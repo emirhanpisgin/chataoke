@@ -33,8 +33,7 @@ function normalizeEntry(value: unknown): QueueSessionEntry | null {
         acceptedAt: value.acceptedAt,
         position: typeof value.position === "number" ? value.position : 1,
         outcome: value.outcome,
-        playedAt:
-            typeof value.playedAt === "number" ? value.playedAt : null,
+        playedAt: typeof value.playedAt === "number" ? value.playedAt : null,
     };
 }
 
@@ -55,9 +54,7 @@ function normalizeSessions(value: unknown): QueueStreamSession[] {
             const entries = Array.isArray(raw.entries)
                 ? raw.entries
                       .map(normalizeEntry)
-                      .filter(
-                          (entry): entry is QueueSessionEntry => !!entry
-                      )
+                      .filter((entry): entry is QueueSessionEntry => !!entry)
                 : [];
             return {
                 id: raw.id,
@@ -110,7 +107,8 @@ function SessionCard({
         (entry) => entry.outcome === "played"
     ).length;
     const unplayed = session.entries.length - played;
-    const status = session.endedAt === null ? "active" : session.endReason ?? "offline";
+    const status =
+        session.endedAt === null ? "active" : (session.endReason ?? "offline");
     const statusKey =
         status === "active"
             ? "history.active"
@@ -149,16 +147,15 @@ function SessionCard({
                               })}
                     </p>
                 </div>
-                <span
-                    className="studio-history-status"
-                    data-status={status}
-                >
+                <span className="studio-history-status" data-status={status}>
                     {t(statusKey)}
                 </span>
             </header>
 
             <div className="studio-history-stats">
-                <span>{t("history.requests", { count: session.entries.length })}</span>
+                <span>
+                    {t("history.requests", { count: session.entries.length })}
+                </span>
                 <span data-tone="played">
                     {t("history.played", { count: played })}
                 </span>
@@ -174,10 +171,7 @@ function SessionCard({
                     </summary>
                     <ol className="studio-history-list">
                         {session.entries.map((entry) => (
-                            <li
-                                className="studio-history-row"
-                                key={entry.id}
-                            >
+                            <li className="studio-history-row" key={entry.id}>
                                 <span className="studio-history-track">
                                     <strong>{entry.title}</strong>
                                     <span>{entry.artist}</span>
@@ -222,9 +216,8 @@ export default function QueueHistory({ active }: { active: boolean }) {
         setLoading(true);
         setError(false);
         try {
-            const result = await window.electronAPI?.invoke?.(
-                "queue:getHistory"
-            );
+            const result =
+                await window.electronAPI?.invoke?.("queue:getHistory");
             setSessions(normalizeSessions(result));
         } catch {
             setSessions([]);
@@ -301,7 +294,11 @@ export default function QueueHistory({ active }: { active: boolean }) {
         return (
             <div className="studio-history-state" role="alert">
                 <p>{t("history.error")}</p>
-                <Button variant="ghost" size="small" onClick={() => void load()}>
+                <Button
+                    variant="ghost"
+                    size="small"
+                    onClick={() => void load()}
+                >
                     {t("history.retry")}
                 </Button>
             </div>
@@ -337,9 +334,7 @@ export default function QueueHistory({ active }: { active: boolean }) {
         );
     }
 
-    const hasEnded = sessions.some(
-        (session) => session.endedAt !== null
-    );
+    const hasEnded = sessions.some((session) => session.endedAt !== null);
 
     return (
         <div className="studio-history">

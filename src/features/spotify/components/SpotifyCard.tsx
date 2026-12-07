@@ -14,7 +14,9 @@ export default function SpotifyCard() {
     const [spotifyUsername, setSpotifyUsername] = useState<string | null>(null);
     const [authenticated, setAuthenticated] = useState<boolean | null>(null);
     const [spotifyRunning, setSpotifyRunning] = useState<boolean | null>(null);
-    const [spotifyHasSession, setSpotifyHasSession] = useState<boolean | null>(null);
+    const [spotifyHasSession, setSpotifyHasSession] = useState<boolean | null>(
+        null
+    );
     const [spotifySessionError, setSpotifySessionError] = useState(false);
     const [spotifyRedirectUri, setSpotifyRedirectUri] =
         useState<string>(SPOTIFY_REDIRECT_URI);
@@ -168,9 +170,12 @@ export default function SpotifyCard() {
         if (refreshInProgress) return;
         setRefreshInProgress(true);
         try {
-            const authResult = await window.electronAPI.invoke("spotify:checkAuth");
+            const authResult =
+                await window.electronAPI.invoke("spotify:checkAuth");
             setAuthenticated(authResult.authenticated);
-            setSpotifyUsername(authResult.authenticated ? authResult.username : null);
+            setSpotifyUsername(
+                authResult.authenticated ? authResult.username : null
+            );
             if (!authResult.authenticated) {
                 setSpotifyHasSession(false);
                 setSpotifySessionError(false);
@@ -202,30 +207,31 @@ export default function SpotifyCard() {
                 </div>
 
                 <div
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium text-center ${authenticated === null || hasSecrets === null
-                        ? "bg-zinc-700/40 text-zinc-300 border border-zinc-600/50"
-                        : spotifySessionError
-                            ? "bg-red-500/20 text-red-300 border border-red-500/30"
-                            : authenticated && spotifyHasSession
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium text-center ${
+                        authenticated === null || hasSecrets === null
+                            ? "bg-zinc-700/40 text-zinc-300 border border-zinc-600/50"
+                            : spotifySessionError
+                              ? "bg-red-500/20 text-red-300 border border-red-500/30"
+                              : authenticated && spotifyHasSession
                                 ? "bg-green-500/20 text-green-300 border border-green-500/30"
                                 : authenticated
-                                    ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/30"
-                                    : hasSecrets
-                                        ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                                        : "bg-red-500/20 text-red-300 border border-red-500/30"
-                        }`}
+                                  ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/30"
+                                  : hasSecrets
+                                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                    : "bg-red-500/20 text-red-300 border border-red-500/30"
+                    }`}
                 >
                     {authenticated === null || hasSecrets === null
                         ? t("common.checking")
                         : spotifySessionError
-                            ? `⚠ ${t("common.error")}`
-                            : authenticated && spotifyHasSession
-                                ? `✓ ${t("common.readyForRequests")}`
-                                : authenticated
-                                    ? `⚠ ${t("common.startPlayingMusic")}`
-                                    : hasSecrets
-                                        ? `🔗 ${t("common.readyToConnect")}`
-                                        : `⚙ ${t("common.setupRequired")}`}
+                          ? `⚠ ${t("common.error")}`
+                          : authenticated && spotifyHasSession
+                            ? `✓ ${t("common.readyForRequests")}`
+                            : authenticated
+                              ? `⚠ ${t("common.startPlayingMusic")}`
+                              : hasSecrets
+                                ? `🔗 ${t("common.readyToConnect")}`
+                                : `⚙ ${t("common.setupRequired")}`}
                 </div>
             </div>
 
@@ -244,8 +250,8 @@ export default function SpotifyCard() {
                             {hasSecrets === null
                                 ? t("common.checking")
                                 : hasSecrets
-                                    ? t("common.configured")
-                                    : t("common.notSet")}
+                                  ? t("common.configured")
+                                  : t("common.notSet")}
                         </p>
                     </div>
 
@@ -262,12 +268,12 @@ export default function SpotifyCard() {
                             {spotifySessionError
                                 ? t("common.error")
                                 : spotifyRunning === null
-                                    ? t("common.checking")
-                                    : spotifyRunning
-                                        ? t("common.running")
-                                        : spotifyHasSession
-                                            ? t("common.runningOnAnotherDevice")
-                                            : t("common.closed")}
+                                  ? t("common.checking")
+                                  : spotifyRunning
+                                    ? t("common.running")
+                                    : spotifyHasSession
+                                      ? t("common.runningOnAnotherDevice")
+                                      : t("common.closed")}
                         </p>
                     </div>
 
@@ -284,8 +290,8 @@ export default function SpotifyCard() {
                             {authenticated === null
                                 ? t("common.checking")
                                 : authenticated
-                                    ? t("authentication.authenticated")
-                                    : t("authentication.notAuthenticated")}
+                                  ? t("authentication.authenticated")
+                                  : t("authentication.notAuthenticated")}
                         </p>
                     </div>
 
@@ -302,18 +308,23 @@ export default function SpotifyCard() {
                             {spotifySessionError
                                 ? t("common.error")
                                 : spotifyHasSession === null
-                                    ? t("common.checking")
-                                    : spotifyHasSession
-                                        ? t("common.active")
-                                        : t("common.inactive")}
+                                  ? t("common.checking")
+                                  : spotifyHasSession
+                                    ? t("common.active")
+                                    : t("common.inactive")}
                         </p>
                     </div>
                 </div>
             </div>
 
             <div className="p-4 pt-2">
-                {hasSecrets === null || (hasSecrets && authenticated === null) ? (
-                    <button type="button" disabled className="w-full bg-zinc-700 text-zinc-300 font-medium py-2 px-4 rounded-md cursor-wait">
+                {hasSecrets === null ||
+                (hasSecrets && authenticated === null) ? (
+                    <button
+                        type="button"
+                        disabled
+                        className="w-full bg-zinc-700 text-zinc-300 font-medium py-2 px-4 rounded-md cursor-wait"
+                    >
                         {t("common.checking")}
                     </button>
                 ) : hasSecrets === false ? (
@@ -335,10 +346,11 @@ export default function SpotifyCard() {
                             onClick={handleRefreshStatus}
                             disabled={refreshInProgress}
                             aria-label={t("common.refresh")}
-                            className={`w-10 h-10 flex items-center justify-center text-white rounded-md transition-colors ${refreshInProgress
-                                ? "bg-white/10 cursor-not-allowed"
-                                : "bg-transparent hover:bg-white/10"
-                                }`}
+                            className={`w-10 h-10 flex items-center justify-center text-white rounded-md transition-colors ${
+                                refreshInProgress
+                                    ? "bg-white/10 cursor-not-allowed"
+                                    : "bg-transparent hover:bg-white/10"
+                            }`}
                         >
                             <RefreshCw
                                 className={`w-5 h-5 ${refreshInProgress ? "animate-spin" : ""}`}

@@ -5,7 +5,9 @@ const assert = require("node:assert/strict");
 
 let isSpotifyAppAvailable;
 try {
-    ({ isSpotifyAppAvailable } = require("../src/features/spotify/components/spotifyStatusView"));
+    ({
+        isSpotifyAppAvailable,
+    } = require("../src/features/spotify/components/spotifyStatusView"));
 } catch {
     // Keep the missing implementation as an assertion failure in the RED run.
 }

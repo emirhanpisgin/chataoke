@@ -46,7 +46,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -54,7 +56,9 @@ function load(stubs, relativePath) {
     }
 }
 
-const { sanitizeConfigForRenderer } = require("../src/core/config/rendererConfig");
+const {
+    sanitizeConfigForRenderer,
+} = require("../src/core/config/rendererConfig");
 
 test("renderer projection drops every credential and exposes presence flags", () => {
     const result = sanitizeConfigForRenderer({
@@ -95,7 +99,9 @@ test("renderer projection drops every credential and exposes presence flags", ()
     assert.equal(result.requestsEnabled, true);
     assert.equal(result.minimizeToTray, false);
     assert.deepEqual(result.allowedBadges, ["og", "vip"]);
-    assert.deepEqual(result.commands, { sr: { enabled: true, aliases: ["request"] } });
+    assert.deepEqual(result.commands, {
+        sr: { enabled: true, aliases: ["request"] },
+    });
 });
 
 test("renderer projection reports absent credentials as false and never mutates input", () => {
@@ -113,7 +119,14 @@ test("renderer projection reports absent credentials as false and never mutates 
 });
 
 test("renderer projection tolerates malformed config values and nested credentials", () => {
-    for (const malformed of [null, undefined, "nope", 42, [], [{ kickAccessToken: "x" }]]) {
+    for (const malformed of [
+        null,
+        undefined,
+        "nope",
+        42,
+        [],
+        [{ kickAccessToken: "x" }],
+    ]) {
         const result = sanitizeConfigForRenderer(malformed);
         assert.equal(typeof result, "object");
         assert.equal(result.hasKickAccessToken, false);
@@ -190,7 +203,15 @@ test("config:get IPC handler returns the sanitized projection", () => {
         ...SECRET_VALUES,
         nestedList: [{ twitchClientSecret: "twitch-array-secret" }],
         deep: {
-            a: { b: { c: { d: { e: { spotifyRefreshToken: "deep-refresh-secret" } } } } },
+            a: {
+                b: {
+                    c: {
+                        d: {
+                            e: { spotifyRefreshToken: "deep-refresh-secret" },
+                        },
+                    },
+                },
+            },
         },
         language: "en",
         prefix: "!",

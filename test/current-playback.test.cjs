@@ -71,9 +71,14 @@ test("one main-owned poller publishes a playing track and its existing artwork",
                         item: {
                             type: "track",
                             name: "Now Song",
-                            artists: [{ name: "Artist A" }, { name: "Artist B" }],
+                            artists: [
+                                { name: "Artist A" },
+                                { name: "Artist B" },
+                            ],
                             album: {
-                                images: [{ url: "https://images.example/art.jpg" }],
+                                images: [
+                                    { url: "https://images.example/art.jpg" },
+                                ],
                             },
                         },
                     },

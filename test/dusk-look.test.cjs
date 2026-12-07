@@ -17,6 +17,8 @@ const { renderToStaticMarkup } = require("react-dom/server");
 const root = path.resolve(__dirname, "..");
 const read = (relativePath) =>
     fs.readFileSync(path.join(root, relativePath), "utf8");
+const flattenCss = (source) =>
+    source.replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
 
 function loadStudio() {
     const originalResolve = Module._resolveFilename;
@@ -50,11 +52,7 @@ test("StudioTheme defaults to Dusk and exposes a look override", () => {
         React.createElement(studio.StudioTheme, null, "content")
     );
     const plainHtml = renderToStaticMarkup(
-        React.createElement(
-            studio.StudioTheme,
-            { look: "studio" },
-            "content"
-        )
+        React.createElement(studio.StudioTheme, { look: "studio" }, "content")
     );
 
     assert.match(defaultHtml, /data-studio-look="dusk"/);
@@ -63,12 +61,16 @@ test("StudioTheme defaults to Dusk and exposes a look override", () => {
 
 test("the Dusk look is product CSS imported after Studio and scoped to the app root", () => {
     const index = read("src/ui/components/studio/index.ts");
-    const dusk = read("src/ui/components/studio/dusk.css");
+    const duskRaw = read("src/ui/components/studio/dusk.css");
+    const dusk = flattenCss(duskRaw);
 
     assert.match(index, /import "\.\/dusk\.css";/);
-    assert.match(index, /import "\.\/studio\.css";[\s\S]*import "\.\/dusk\.css";/);
+    assert.match(
+        index,
+        /import "\.\/studio\.css";[\s\S]*import "\.\/dusk\.css";/
+    );
     assert.match(dusk, /\.studio-app\[data-studio-look="dusk"\]\s*\{/);
-    assert.doesNotMatch(dusk, /(^|\n)\s*(?:body|html|:root)\b/);
+    assert.doesNotMatch(duskRaw, /(^|\n)\s*(?:body|html|:root)\b/);
 
     const field = dusk.match(
         /\.studio-app\[data-studio-look="dusk"\]\s*\{([^}]*)\}/s
@@ -93,7 +95,7 @@ test("the Dusk look is product CSS imported after Studio and scoped to the app r
 });
 
 test("Dusk lets the product field show through Home and Settings", () => {
-    const dusk = read("src/ui/components/studio/dusk.css");
+    const dusk = flattenCss(read("src/ui/components/studio/dusk.css"));
 
     assert.match(
         dusk,
@@ -119,7 +121,7 @@ test("Dusk lets the product field show through Home and Settings", () => {
 });
 
 test("Dusk cards share one violet-to-green wash, edge and shadow", () => {
-    const dusk = read("src/ui/components/studio/dusk.css");
+    const dusk = flattenCss(read("src/ui/components/studio/dusk.css"));
     const cardRule = dusk.match(
         /\.studio-app\[data-studio-look="dusk"\] \.studio-card,[\s\S]*?\.studio-updates\s*\{([^}]*)\}/s
     )?.[0];
@@ -163,8 +165,14 @@ test("Dusk cards share one violet-to-green wash, edge and shadow", () => {
         cardRule,
         /border-color:\s*color-mix\(in srgb, var\(--studio-ink\) 11%, transparent\)/
     );
-    assert.match(cardRule, /inset 0 1px 0 color-mix\(in srgb, var\(--studio-ink\) 7%, transparent\)/);
-    assert.match(cardRule, /0 10px 26px color-mix\(in srgb, #000 26%, transparent\)/);
+    assert.match(
+        cardRule,
+        /inset 0 1px 0 color-mix\(in srgb, var\(--studio-ink\) 7%, transparent\)/
+    );
+    assert.match(
+        cardRule,
+        /0 10px 26px color-mix\(in srgb, #000 26%, transparent\)/
+    );
 
     assert.match(
         dusk,
@@ -177,7 +185,7 @@ test("Dusk cards share one violet-to-green wash, edge and shadow", () => {
 });
 
 test("Dusk tints rails, active navigation and the two title sizes", () => {
-    const dusk = read("src/ui/components/studio/dusk.css");
+    const dusk = flattenCss(read("src/ui/components/studio/dusk.css"));
 
     assert.match(
         dusk,
@@ -202,19 +210,25 @@ test("Dusk tints rails, active navigation and the two title sizes", () => {
 });
 
 test("Dusk keeps mobile art sizes and gives desktop art the approved edge and shadow", () => {
-    const dusk = read("src/ui/components/studio/dusk.css");
-    const home = read("src/ui/components/homeStudio.css");
+    const dusk = flattenCss(read("src/ui/components/studio/dusk.css"));
+    const home = flattenCss(read("src/ui/components/homeStudio.css"));
 
     assert.match(
         dusk,
         /@media \(min-width: 701px\)\s*\{[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*128px[^}]*height:\s*128px[^}]*border-color:\s*color-mix\(in srgb, var\(--studio-accent\) 34%, transparent\)[^}]*box-shadow:\s*0 8px 22px color-mix\(in srgb, var\(--studio-secondary\) 6%, transparent\)/s
     );
-    assert.match(home, /@media \(max-width: 700px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*84px/s);
-    assert.match(home, /@media \(max-width: 420px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*72px/s);
+    assert.match(
+        home,
+        /@media \(max-width: 700px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*84px/s
+    );
+    assert.match(
+        home,
+        /@media \(max-width: 420px\)[\s\S]*?\.studio-home-art\s*\{[^}]*width:\s*72px/s
+    );
 });
 
 test("Dusk primary buttons keep the tonal gradient and get the subtle shadow pair", () => {
-    const dusk = read("src/ui/components/studio/dusk.css");
+    const dusk = flattenCss(read("src/ui/components/studio/dusk.css"));
 
     assert.match(
         dusk,
@@ -224,7 +238,10 @@ test("Dusk primary buttons keep the tonal gradient and get the subtle shadow pai
         dusk,
         /\.studio-app\[data-studio-look="dusk"\] \.studio-button\[data-variant="primary"\]:not\(:disabled\):hover\s*\{[^}]*inset 0 1px 0 color-mix\(in srgb, #fff 36%, transparent\)[^}]*0 6px 16px color-mix\(in srgb, var\(--studio-accent\) 10%, transparent\)/s
     );
-    assert.doesNotMatch(dusk, /background-image:\s*linear-gradient\([^}]*data-variant="primary"/s);
+    assert.doesNotMatch(
+        dusk,
+        /background-image:\s*linear-gradient\([^}]*data-variant="primary"/s
+    );
 });
 
 test("the gallery defaults to Dusk and uses the product look scope for comparison", () => {

@@ -50,7 +50,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 : null;
 
         const describedById = React.useId();
-        const showError = !!error && typeof helperText === "string" && helperText.trim().length > 0;
+        const showError =
+            !!error &&
+            typeof helperText === "string" &&
+            helperText.trim().length > 0;
 
         return (
             <div className="flex flex-col gap-1 w-full">

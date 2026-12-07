@@ -2,7 +2,15 @@
 // Main process entry point for the Electron application.
 // Handles app lifecycle, window management, tray creation, and IPC setup.
 
-import { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, shell } from "electron";
+import {
+    app,
+    BrowserWindow,
+    ipcMain,
+    Tray,
+    Menu,
+    nativeImage,
+    shell,
+} from "electron";
 import { logInfo, logDebug, logError, logWarn } from "@/core/logging";
 import { applyNavigationGuards } from "./navigationGuard";
 import Config from "@/core/config";
@@ -559,8 +567,7 @@ ipcMain.on("window:minimize", (event) => {
 
 ipcMain.on("window:maximize", (event) => {
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
-    const target =
-        senderWindow === testWindow ? testWindow : mainWindow;
+    const target = senderWindow === testWindow ? testWindow : mainWindow;
     if (!target || target.isDestroyed() || !target.isMaximizable()) return;
     if (target.isMaximized()) target.unmaximize();
     else target.maximize();
@@ -568,8 +575,7 @@ ipcMain.on("window:maximize", (event) => {
 
 ipcMain.handle("window:isMaximized", (event) => {
     const senderWindow = BrowserWindow.fromWebContents(event.sender);
-    const target =
-        senderWindow === testWindow ? testWindow : mainWindow;
+    const target = senderWindow === testWindow ? testWindow : mainWindow;
     return !!target && !target.isDestroyed() && target.isMaximized();
 });
 
@@ -630,10 +636,7 @@ ipcMain.on("window:test", () => {
 // IPC handler for testing tray creation
 ipcMain.on("tray:test-create", () => {
     if (process.env.NODE_ENV !== "development") {
-        logWarn(
-            "Ignored tray:test-create outside development",
-            "tray:test"
-        );
+        logWarn("Ignored tray:test-create outside development", "tray:test");
         return;
     }
     logInfo("Tray creation test requested from renderer", "tray:test");

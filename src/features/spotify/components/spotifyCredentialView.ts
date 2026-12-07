@@ -14,8 +14,7 @@ export function spotifyCredentialMessageKey(
 }
 
 export type CredentialSubmitOutcome =
-    | { ok: true }
-    | { ok: false; messageKey: string };
+    { ok: true } | { ok: false; messageKey: string };
 
 /**
  * Resolves a spotify:setSecrets result into either success or a translated

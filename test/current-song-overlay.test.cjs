@@ -201,7 +201,11 @@ test("one overlay scheduler writes changes, stops fully, and does not leave a ti
         timerAtStop.fired = true;
         timerAtStop.callback();
         await flush();
-        assert.equal(writes.length, 2, "a stale timer must not write after stop");
+        assert.equal(
+            writes.length,
+            2,
+            "a stale timer must not write after stop"
+        );
 
         player.startSongFileSaving();
         await flush();

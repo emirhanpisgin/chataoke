@@ -30,7 +30,15 @@ import type { SecretServiceId } from "../secretsSave";
 import { mergeLogEntries } from "./logFeed";
 import "./settingsStudio.css";
 
-const SECTION_IDS = ["general", "secrets", "requests", "history", "commands", "logs", "debug"] as const;
+const SECTION_IDS = [
+    "general",
+    "secrets",
+    "requests",
+    "history",
+    "commands",
+    "logs",
+    "debug",
+] as const;
 type SectionId = (typeof SECTION_IDS)[number];
 export type SettingsSectionId = SectionId;
 const SECTION_TITLE_KEYS: Record<SectionId, string> = {
@@ -50,7 +58,21 @@ interface ConfigSaveResponse {
     config?: Record<string, unknown>;
 }
 
-export default function Settings({ onClose, theme = "graphite", active = true, requestedSection, onRequestedSectionHandled, onOpenOnboarding }: { onClose: () => void; theme?: StudioThemeName; active?: boolean; requestedSection?: SettingsSectionId; onRequestedSectionHandled?: () => void; onOpenOnboarding?: () => void }) {
+export default function Settings({
+    onClose,
+    theme = "graphite",
+    active = true,
+    requestedSection,
+    onRequestedSectionHandled,
+    onOpenOnboarding,
+}: {
+    onClose: () => void;
+    theme?: StudioThemeName;
+    active?: boolean;
+    requestedSection?: SettingsSectionId;
+    onRequestedSectionHandled?: () => void;
+    onOpenOnboarding?: () => void;
+}) {
     const { t, i18n } = useTranslation();
     const [activeSection, setActiveSection] = useState<SectionId>("general");
     const [drafts, setDrafts] = useState(() => createDraftState());
@@ -69,55 +91,59 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
     const saveInFlight = useRef(false);
     const pendingAutoSave = useRef(false);
 
-    const loadSettings = useCallback(async (reloadFirst = false) => {
-        if (autoSaveTimer.current) {
-            clearTimeout(autoSaveTimer.current);
-            autoSaveTimer.current = null;
-        }
-        pendingAutoSave.current = false;
-        setLoading(true);
-        setLoaded(false);
-        setLoadError(false);
-        setAutoSaveError(null);
-        try {
-            if (reloadFirst) {
-                const reload = await window.electronAPI.invoke("config:reload");
-                if (!reload || reload.ok !== true) {
-                    throw new Error("Config reload failed");
-                }
+    const loadSettings = useCallback(
+        async (reloadFirst = false) => {
+            if (autoSaveTimer.current) {
+                clearTimeout(autoSaveTimer.current);
+                autoSaveTimer.current = null;
             }
-            const [configData, commandsData] = await Promise.all([
-                window.electronAPI.invoke("config:get"),
-                window.electronAPI.invoke("commands:getAll"),
-            ]);
-            if (
-                !configData ||
-                typeof configData !== "object" ||
-                Array.isArray(configData)
-            ) {
-                throw new Error("Invalid config response");
-            }
-            if (!Array.isArray(commandsData)) {
-                throw new Error("Invalid command response");
-            }
-            const nextDrafts = createDraftState(configData, commandsData);
-            draftsRef.current = nextDrafts;
-            setDrafts(nextDrafts);
+            pendingAutoSave.current = false;
+            setLoading(true);
+            setLoaded(false);
+            setLoadError(false);
             setAutoSaveError(null);
-            if (
-                typeof configData.language === "string" &&
-                i18n.language !== configData.language
-            ) {
-                void i18n.changeLanguage(configData.language);
+            try {
+                if (reloadFirst) {
+                    const reload =
+                        await window.electronAPI.invoke("config:reload");
+                    if (!reload || reload.ok !== true) {
+                        throw new Error("Config reload failed");
+                    }
+                }
+                const [configData, commandsData] = await Promise.all([
+                    window.electronAPI.invoke("config:get"),
+                    window.electronAPI.invoke("commands:getAll"),
+                ]);
+                if (
+                    !configData ||
+                    typeof configData !== "object" ||
+                    Array.isArray(configData)
+                ) {
+                    throw new Error("Invalid config response");
+                }
+                if (!Array.isArray(commandsData)) {
+                    throw new Error("Invalid command response");
+                }
+                const nextDrafts = createDraftState(configData, commandsData);
+                draftsRef.current = nextDrafts;
+                setDrafts(nextDrafts);
+                setAutoSaveError(null);
+                if (
+                    typeof configData.language === "string" &&
+                    i18n.language !== configData.language
+                ) {
+                    void i18n.changeLanguage(configData.language);
+                }
+                setLoaded(true);
+            } catch (error) {
+                console.error("Failed to load settings", error);
+                setLoadError(true);
+            } finally {
+                setLoading(false);
             }
-            setLoaded(true);
-        } catch (error) {
-            console.error("Failed to load settings", error);
-            setLoadError(true);
-        } finally {
-            setLoading(false);
-        }
-    }, [i18n]);
+        },
+        [i18n]
+    );
 
     useEffect(() => {
         void loadSettings();
@@ -214,7 +240,8 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
         let saveAgain = false;
         const languageChanged =
             submitted.draftConfig.language &&
-            submitted.draftConfig.language !== submitted.baselineConfig.language;
+            submitted.draftConfig.language !==
+                submitted.baselineConfig.language;
 
         try {
             const result: ConfigSaveResponse = await window.electronAPI.invoke(
@@ -353,7 +380,9 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
         onClose();
         window.requestAnimationFrame(() => {
             window.requestAnimationFrame(() => {
-                document.querySelector<HTMLElement>("[data-titlebar-brand]")?.focus();
+                document
+                    .querySelector<HTMLElement>("[data-titlebar-brand]")
+                    ?.focus();
             });
         });
     };
@@ -366,19 +395,33 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
     }, [active]);
 
     const groups: SectionNavGroup[] = [
-        { id: "application", label: t("settings.groups.application"), items: [
-            { id: "general", label: t("settings.general") },
-            { id: "secrets", label: t("settings.secrets") },
-        ] },
-        { id: "requests", label: t("settings.groups.requests"), items: [
-            { id: "requests", label: t("settings.requests") },
-            { id: "history", label: t("settings.history") },
-            { id: "commands", label: t("settings.commands") },
-        ] },
-        { id: "diagnostics", label: t("settings.groups.diagnostics"), items: [
-            { id: "logs", label: t("settings.logs") },
-            ...(process.env.NODE_ENV === "development" ? [{ id: "debug", label: t("settings.debug") }] : []),
-        ] },
+        {
+            id: "application",
+            label: t("settings.groups.application"),
+            items: [
+                { id: "general", label: t("settings.general") },
+                { id: "secrets", label: t("settings.secrets") },
+            ],
+        },
+        {
+            id: "requests",
+            label: t("settings.groups.requests"),
+            items: [
+                { id: "requests", label: t("settings.requests") },
+                { id: "history", label: t("settings.history") },
+                { id: "commands", label: t("settings.commands") },
+            ],
+        },
+        {
+            id: "diagnostics",
+            label: t("settings.groups.diagnostics"),
+            items: [
+                { id: "logs", label: t("settings.logs") },
+                ...(process.env.NODE_ENV === "development"
+                    ? [{ id: "debug", label: t("settings.debug") }]
+                    : []),
+            ],
+        },
     ];
 
     if (loading) {
@@ -413,84 +456,96 @@ export default function Settings({ onClose, theme = "graphite", active = true, r
     return (
         <>
             <StudioTheme theme={theme} className="studio-settings-shell">
-            <aside className="studio-settings-rail" aria-label={t("settings.title")}>
-                <SectionNav
-                    groups={groups}
-                    activeId={activeSection}
-                    onSelect={(id) => {
-                        setHasNavigated(true);
-                        setAnimateSections(true);
-                        setActiveSection(id as SectionId);
-                    }}
-                    onHome={handleHome}
-                    homeLabel={t("navigation.homePage")}
-                    homeAriaLabel={t("navigation.homePage")}
-                    navTitle={t("settings.title")}
-                    aria-label={t("settings.sections")}
-                />
-            </aside>
-            <div className="studio-settings-workspace">
-                <main
-                    ref={contentRef}
-                    className="studio-settings-main"
-                    tabIndex={0}
-                    aria-labelledby="studio-settings-title"
-                    onBlurCapture={handleBlurCapture}
+                <aside
+                    className="studio-settings-rail"
+                    aria-label={t("settings.title")}
                 >
-                    <div className="studio-settings-content">
-                        <h1
-                            ref={headingRef}
-                            id="studio-settings-title"
-                            className="studio-settings-title"
-                            tabIndex={-1}
-                        >
-                            {t(SECTION_TITLE_KEYS[activeSection])}
-                        </h1>
-                        {autoSaveError && (
-                            <div className="studio-settings-save-alert">
-                                <InlineError message={autoSaveError} />
+                    <SectionNav
+                        groups={groups}
+                        activeId={activeSection}
+                        onSelect={(id) => {
+                            setHasNavigated(true);
+                            setAnimateSections(true);
+                            setActiveSection(id as SectionId);
+                        }}
+                        onHome={handleHome}
+                        homeLabel={t("navigation.homePage")}
+                        homeAriaLabel={t("navigation.homePage")}
+                        navTitle={t("settings.title")}
+                        aria-label={t("settings.sections")}
+                    />
+                </aside>
+                <div className="studio-settings-workspace">
+                    <main
+                        ref={contentRef}
+                        className="studio-settings-main"
+                        tabIndex={0}
+                        aria-labelledby="studio-settings-title"
+                        onBlurCapture={handleBlurCapture}
+                    >
+                        <div className="studio-settings-content">
+                            <h1
+                                ref={headingRef}
+                                id="studio-settings-title"
+                                className="studio-settings-title"
+                                tabIndex={-1}
+                            >
+                                {t(SECTION_TITLE_KEYS[activeSection])}
+                            </h1>
+                            {autoSaveError && (
+                                <div className="studio-settings-save-alert">
+                                    <InlineError message={autoSaveError} />
+                                </div>
+                            )}
+                            <div
+                                key={activeSection}
+                                className="studio-settings-section"
+                                data-enter={
+                                    animateSections ? "true" : undefined
+                                }
+                            >
+                                {activeSection === "general" && (
+                                    <General
+                                        config={drafts.draftConfig}
+                                        onConfigChange={handleConfigChange}
+                                        onOpenOnboarding={onOpenOnboarding}
+                                    />
+                                )}
+                                {activeSection === "secrets" && (
+                                    <Secrets
+                                        config={drafts.draftConfig}
+                                        onCredentialsSaved={
+                                            handleCredentialsSaved
+                                        }
+                                        active={active}
+                                    />
+                                )}
+                                {activeSection === "requests" && (
+                                    <Requests
+                                        config={drafts.draftConfig}
+                                        onConfigChange={handleConfigChange}
+                                    />
+                                )}
+                                {activeSection === "history" && (
+                                    <QueueHistory active={active} />
+                                )}
+                                {activeSection === "commands" && (
+                                    <Commands
+                                        config={drafts.draftConfig}
+                                        commands={drafts.draftCommands}
+                                        onConfigChange={handleConfigChange}
+                                        onCommandToggle={handleCommandToggle}
+                                    />
+                                )}
+                                {activeSection === "logs" && (
+                                    <Logs logs={logs} />
+                                )}
+                                {activeSection === "debug" && <Debug />}
                             </div>
-                        )}
-                        <div
-                            key={activeSection}
-                            className="studio-settings-section"
-                            data-enter={animateSections ? "true" : undefined}
-                        >
-                            {activeSection === "general" && (
-                                <General
-                                    config={drafts.draftConfig}
-                                    onConfigChange={handleConfigChange}
-                                    onOpenOnboarding={onOpenOnboarding}
-                                />
-                            )}
-                            {activeSection === "secrets" && (
-                                <Secrets
-                                    config={drafts.draftConfig}
-                                    onCredentialsSaved={handleCredentialsSaved}
-                                    active={active}
-                                />
-                            )}
-                            {activeSection === "requests" && (
-                                <Requests config={drafts.draftConfig} onConfigChange={handleConfigChange} />
-                            )}
-                            {activeSection === "history" && (
-                                <QueueHistory active={active} />
-                            )}
-                            {activeSection === "commands" && (
-                                <Commands
-                                    config={drafts.draftConfig}
-                                    commands={drafts.draftCommands}
-                                    onConfigChange={handleConfigChange}
-                                    onCommandToggle={handleCommandToggle}
-                                />
-                            )}
-                            {activeSection === "logs" && <Logs logs={logs} />}
-                            {activeSection === "debug" && <Debug />}
                         </div>
-                    </div>
-                </main>
-            </div>
-        </StudioTheme>
+                    </main>
+                </div>
+            </StudioTheme>
             <AppStatusFooter className="studio-settings-footer" />
         </>
     );

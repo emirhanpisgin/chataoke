@@ -1,9 +1,7 @@
 import type { SecretSaveErrorCode } from "./secretsSave";
 
 /** Stable user-facing copy for the setup dialog's connect result. */
-export function connectErrorMessageKey(
-    error?: SecretSaveErrorCode
-): string {
+export function connectErrorMessageKey(error?: SecretSaveErrorCode): string {
     switch (error) {
         case "required":
             return "common.pleaseCompleteFields";

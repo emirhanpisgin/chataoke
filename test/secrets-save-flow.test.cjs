@@ -12,10 +12,7 @@ const {
     saveServiceSecrets,
 } = require("../src/features/settings/secretsSave");
 
-const {
-    SEND_CHANNELS,
-    INVOKE_CHANNELS,
-} = require("../src/shared/ipcChannels");
+const { SEND_CHANNELS, INVOKE_CHANNELS } = require("../src/shared/ipcChannels");
 
 const en = require("../src/core/i18n/locales/en.json");
 const tr = require("../src/core/i18n/locales/tr.json");
@@ -30,7 +27,9 @@ function fakeBridge(result = { success: true }) {
         calls,
         invoke: async (channel, data) => {
             calls.push(["invoke", channel, data]);
-            return typeof result === "function" ? result(channel, data) : result;
+            return typeof result === "function"
+                ? result(channel, data)
+                : result;
         },
     };
 }
@@ -44,10 +43,11 @@ const TWITCH_DRAFTS = { twitchClientSecret: "twitch-secret-value" };
 
 test("all credential operations are awaited invoke channels", () => {
     assert.ok(Object.isFrozen(SECRET_SERVICES));
-    assert.deepEqual(
-        SECRET_SERVICES.map((service) => service.id).sort(),
-        ["kick", "spotify", "twitch"]
-    );
+    assert.deepEqual(SECRET_SERVICES.map((service) => service.id).sort(), [
+        "kick",
+        "spotify",
+        "twitch",
+    ]);
 
     for (const service of SECRET_SERVICES) {
         assert.ok(Object.isFrozen(service));
@@ -89,8 +89,10 @@ for (const [id, config, drafts, channel] of [
                 "invoke",
                 channel,
                 {
-                    [getSecretService(id).clientIdKey]: config[getSecretService(id).clientIdKey],
-                    [getSecretService(id).clientSecretKey]: drafts[getSecretService(id).clientSecretKey],
+                    [getSecretService(id).clientIdKey]:
+                        config[getSecretService(id).clientIdKey],
+                    [getSecretService(id).clientSecretKey]:
+                        drafts[getSecretService(id).clientSecretKey],
                 },
             ],
         ]);
@@ -142,11 +144,32 @@ test("incomplete credentials are rejected before any IPC call", async () => {
 
 test("failed saves retain the draft and map only stable errors", async () => {
     const cases = [
-        [async () => { throw new Error("network down"); }, "unavailable"],
-        [async () => ({ success: false, code: "invalid_credentials", error: "raw" }), "invalid"],
-        [async () => ({ success: false, code: "verification_unavailable" }), "unavailable"],
-        [async () => ({ success: false, code: "missing_credentials" }), "required"],
-        [async () => ({ success: false, code: "persistence_failed" }), "persistence"],
+        [
+            async () => {
+                throw new Error("network down");
+            },
+            "unavailable",
+        ],
+        [
+            async () => ({
+                success: false,
+                code: "invalid_credentials",
+                error: "raw",
+            }),
+            "invalid",
+        ],
+        [
+            async () => ({ success: false, code: "verification_unavailable" }),
+            "unavailable",
+        ],
+        [
+            async () => ({ success: false, code: "missing_credentials" }),
+            "required",
+        ],
+        [
+            async () => ({ success: false, code: "persistence_failed" }),
+            "persistence",
+        ],
         [async () => ({ success: false }), "failed"],
     ];
     for (const [invoke, expected] of cases) {
@@ -190,9 +213,7 @@ test("Secrets uses state-only cards and the guided connect dialog", () => {
     const dialog = readSource(
         "src/features/settings/components/sections/CredentialSetupDialog.tsx"
     );
-    const store = readSource(
-        "src/features/settings/credentialStatusStore.ts"
-    );
+    const store = readSource("src/features/settings/credentialStatusStore.ts");
 
     assert.match(source, /ServiceCard/);
     assert.match(source, /credentialCardView/);
@@ -202,7 +223,10 @@ test("Secrets uses state-only cards and the guided connect dialog", () => {
     assert.match(source, /useCredentialStatuses/);
     assert.match(source, /credentialStatuses\.storedSecrets/);
     assert.match(source, /onCredentialsSaved/);
-    assert.doesNotMatch(source, /<Input|verifyService|canVerifyCredentials|canSaveCredentials/);
+    assert.doesNotMatch(
+        source,
+        /<Input|verifyService|canVerifyCredentials|canSaveCredentials/
+    );
     assert.doesNotMatch(source, /useSecretsSection/);
 
     assert.match(dialog, /role="dialog"/);

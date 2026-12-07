@@ -32,7 +32,8 @@ interface Story {
 const STORIES: Record<StoryId, Story> = {
     "home-populated": {
         title: "Home · Populated",
-        description: "Fixture session with a now-playing track, queue and connection rail.",
+        description:
+            "Fixture session with a now-playing track, queue and connection rail.",
         params: { screen: "home", home: "populated" },
     },
     "home-empty": {
@@ -52,17 +53,24 @@ const STORIES: Record<StoryId, Story> = {
     },
     "settings-general": {
         title: "Settings · General",
-        description: "Application, language and update preferences with silent auto-save.",
+        description:
+            "Application, language and update preferences with silent auto-save.",
         params: { screen: "settings", section: "general" },
     },
     "settings-secrets": {
         title: "Settings · API Keys",
-        description: "State-only service cards; setup happens in the guided dialog.",
-        params: { screen: "settings", section: "secrets", scenario: "not-set-up" },
+        description:
+            "State-only service cards; setup happens in the guided dialog.",
+        params: {
+            screen: "settings",
+            section: "secrets",
+            scenario: "not-set-up",
+        },
     },
     "settings-requests": {
         title: "Settings · Song Requests",
-        description: "Reply templates, cooldowns, platform rewards and moderators.",
+        description:
+            "Reply templates, cooldowns, platform rewards and moderators.",
         params: { screen: "settings", section: "requests" },
     },
     "settings-commands": {
@@ -82,28 +90,48 @@ const STORIES: Record<StoryId, Story> = {
     },
     "api-not-set-up": {
         title: "API Keys · Not set up",
-        description: "First-run state: one clean card per service and a single Set up action.",
-        params: { screen: "settings", section: "secrets", scenario: "not-set-up" },
+        description:
+            "First-run state: one clean card per service and a single Set up action.",
+        params: {
+            screen: "settings",
+            section: "secrets",
+            scenario: "not-set-up",
+        },
     },
     "api-checking": {
         title: "API Keys · Checking",
-        description: "Stored credentials are being verified at startup; no Unverified flash.",
-        params: { screen: "settings", section: "secrets", scenario: "checking" },
+        description:
+            "Stored credentials are being verified at startup; no Unverified flash.",
+        params: {
+            screen: "settings",
+            section: "secrets",
+            scenario: "checking",
+        },
     },
     "api-connected": {
         title: "API Keys · Connected",
         description: "Verified pair with a quiet Replace credentials action.",
-        params: { screen: "settings", section: "secrets", scenario: "connected" },
+        params: {
+            screen: "settings",
+            section: "secrets",
+            scenario: "connected",
+        },
     },
     "api-failed": {
         title: "API Keys · Couldn't verify",
-        description: "Provider rejected the stored pair; Update credentials reopens the dialog.",
+        description:
+            "Provider rejected the stored pair; Update credentials reopens the dialog.",
         params: { screen: "settings", section: "secrets", scenario: "failed" },
     },
     "api-unavailable": {
         title: "API Keys · Couldn't reach provider",
-        description: "Verification could not reach the provider; Try again retries it.",
-        params: { screen: "settings", section: "secrets", scenario: "unavailable" },
+        description:
+            "Verification could not reach the provider; Try again retries it.",
+        params: {
+            screen: "settings",
+            section: "secrets",
+            scenario: "unavailable",
+        },
     },
     "api-mixed": {
         title: "API Keys · Mixed",
@@ -319,8 +347,8 @@ function ComponentCatalog() {
             <header className="cat-head">
                 <h1>Components</h1>
                 <p>
-                    Real Studio primitives from the product source. Hover, focus,
-                    toggle, type and open the dialog.
+                    Real Studio primitives from the product source. Hover,
+                    focus, toggle, type and open the dialog.
                 </p>
             </header>
 
@@ -356,7 +384,10 @@ function ComponentCatalog() {
             <section className="cat-section">
                 <h2>Fields</h2>
                 <div className="cat-grid-2">
-                    <Input label="Client ID" placeholder="Enter your Client ID" />
+                    <Input
+                        label="Client ID"
+                        placeholder="Enter your Client ID"
+                    />
                     <Input
                         label="Client Secret"
                         type="password"
@@ -372,7 +403,11 @@ function ComponentCatalog() {
                         defaultValue=""
                         error="This field is required."
                     />
-                    <Input label="Disabled" defaultValue="read-only-value" disabled />
+                    <Input
+                        label="Disabled"
+                        defaultValue="read-only-value"
+                        disabled
+                    />
                 </div>
             </section>
 
@@ -424,7 +459,10 @@ function ComponentCatalog() {
                     <StatusChip status="verifying" label="Checking…" />
                     <StatusChip status="unverified" />
                     <StatusChip status="failed" label="Couldn't verify" />
-                    <StatusChip status="unavailable" label="Couldn't reach provider" />
+                    <StatusChip
+                        status="unavailable"
+                        label="Couldn't reach provider"
+                    />
                     <StatusChip status="api-draft" />
                 </div>
             </section>
@@ -444,14 +482,20 @@ function ComponentCatalog() {
                         status="verified"
                         statusLabel="Connected"
                         description="Chat and requests"
-                        actions={<Button variant="ghost">Replace credentials</Button>}
+                        actions={
+                            <Button variant="ghost">Replace credentials</Button>
+                        }
                     />
                     <ServiceCard
                         service="twitch"
                         status="failed"
                         statusLabel="Couldn't verify"
                         description="Chat and requests"
-                        actions={<Button variant="primary">Update credentials</Button>}
+                        actions={
+                            <Button variant="primary">
+                                Update credentials
+                            </Button>
+                        }
                     />
                     <ServiceCard
                         service="spotify"
@@ -531,7 +575,11 @@ function GalleryShell() {
 
     const selectStory = (id: StoryId) => {
         setStoryId(id);
-        window.history.replaceState(null, "", `?story=${encodeURIComponent(id)}`);
+        window.history.replaceState(
+            null,
+            "",
+            `?story=${encodeURIComponent(id)}`
+        );
     };
 
     const src = useMemo(() => {
@@ -586,12 +634,20 @@ function GalleryShell() {
                                     key={id}
                                     type="button"
                                     className={
-                                        id === storyId ? "gal-item is-active" : "gal-item"
+                                        id === storyId
+                                            ? "gal-item is-active"
+                                            : "gal-item"
                                     }
-                                    aria-current={id === storyId ? "page" : undefined}
+                                    aria-current={
+                                        id === storyId ? "page" : undefined
+                                    }
                                     onClick={() => selectStory(id)}
                                 >
-                                    {STORIES[id].title.split(" · ").slice(-1)[0]}
+                                    {
+                                        STORIES[id].title
+                                            .split(" · ")
+                                            .slice(-1)[0]
+                                    }
                                 </button>
                             ))}
                         </section>
@@ -599,7 +655,8 @@ function GalleryShell() {
                 </nav>
 
                 <p className="gal-note">
-                    Real components, mock bridge. No live providers or credentials.
+                    Real components, mock bridge. No live providers or
+                    credentials.
                 </p>
             </aside>
 
@@ -623,7 +680,9 @@ function GalleryShell() {
                                 value: item.value,
                                 label: item.label,
                             }))}
-                            onChange={(value) => setTheme(normalizeTheme(value))}
+                            onChange={(value) =>
+                                setTheme(normalizeTheme(value))
+                            }
                         />
                         <Segmented
                             label="Width"
@@ -647,7 +706,12 @@ function GalleryShell() {
                         >
                             <RefreshCw size={15} />
                         </button>
-                        <a className="gal-open" href={src} target="_blank" rel="noreferrer">
+                        <a
+                            className="gal-open"
+                            href={src}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
                             <ExternalLink size={14} /> Open
                         </a>
                     </div>

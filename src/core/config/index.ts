@@ -3,7 +3,10 @@ import path from "path";
 import { app, safeStorage } from "electron";
 import { logInfo, logError, logDebug, logWarn } from "@/core/logging";
 import { redactSecrets } from "@/core/logging/utils";
-import { resolveUserDataDirectory, previewOverrideIgnored } from "./userDataDirectory";
+import {
+    resolveUserDataDirectory,
+    previewOverrideIgnored,
+} from "./userDataDirectory";
 import { PROFILE_NAME } from "@/shared/brand";
 import {
     decryptSecret,
@@ -259,10 +262,7 @@ function quarantineCorruptConfig(): string | null {
     const stamp = `${Date.now()}-${process.pid}-${Math.random()
         .toString(36)
         .slice(2, 8)}`;
-    let target = path.join(
-        userDataDirectory,
-        `config.corrupt-${stamp}.json`
-    );
+    let target = path.join(userDataDirectory, `config.corrupt-${stamp}.json`);
     let suffix = 1;
     while (fs.existsSync(target) && suffix <= 100) {
         target = path.join(

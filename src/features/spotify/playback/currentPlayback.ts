@@ -40,7 +40,9 @@ export interface CurrentPlaybackServiceOptions {
 
 export interface CurrentPlaybackService {
     getSnapshot(): CurrentPlaybackSnapshot;
-    subscribe(listener: (snapshot: CurrentPlaybackSnapshot) => void): () => void;
+    subscribe(
+        listener: (snapshot: CurrentPlaybackSnapshot) => void
+    ): () => void;
     start(): void;
     stop(): void;
     reset(): void;
@@ -167,10 +169,14 @@ export function createCurrentPlaybackService({
             }
             const artists = (body.item.artists || [])
                 .map((artist) => artist.name)
-                .filter((name): name is string => typeof name === "string" && name.length > 0);
+                .filter(
+                    (name): name is string =>
+                        typeof name === "string" && name.length > 0
+                );
             const artworkUrl =
                 body.item.album?.images?.find(
-                    (image) => typeof image.url === "string" && image.url.length > 0
+                    (image) =>
+                        typeof image.url === "string" && image.url.length > 0
                 )?.url ?? null;
             update({
                 status: "playing",

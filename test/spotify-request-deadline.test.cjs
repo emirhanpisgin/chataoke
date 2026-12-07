@@ -198,7 +198,9 @@ function createHarness() {
         async load() {
             const player = load("src/features/spotify/playback/player.ts");
             const { CommandManager } = load("src/core/commands/manager.ts");
-            const { executeSongRequest } = load("src/core/commands/songRequest.ts");
+            const { executeSongRequest } = load(
+                "src/core/commands/songRequest.ts"
+            );
             return { player, CommandManager, executeSongRequest };
         },
         restore() {
@@ -283,8 +285,7 @@ test(
                     .active()
                     .find(
                         (timer) =>
-                            timer.delay ===
-                            player.SPOTIFY_PLAYBACK_DEADLINE_MS
+                            timer.delay === player.SPOTIFY_PLAYBACK_DEADLINE_MS
                     );
                 assert.ok(deadlineTimer, "expected an application deadline");
                 timers.fire(deadlineTimer);
@@ -298,9 +299,8 @@ test(
                 assert.equal(h.state.queueCalls, 0);
                 assert.equal(timers.active().length, 0);
 
-                const next = counted.manager.reserveSongRequestAdmission(
-                    "dummy-viewer"
-                );
+                const next =
+                    counted.manager.reserveSongRequestAdmission("dummy-viewer");
                 assert.equal(next.admitted, true);
                 next.release();
 
@@ -309,7 +309,6 @@ test(
                 });
                 await flush();
                 assert.equal(h.state.queueCalls, 0);
-
             });
         } finally {
             timers.restore();
@@ -333,7 +332,10 @@ test(
                     reject(error);
                 };
                 if (init.signal?.aborted) abort();
-                else init.signal?.addEventListener("abort", abort, { once: true });
+                else
+                    init.signal?.addEventListener("abort", abort, {
+                        once: true,
+                    });
             });
         try {
             await withStubs(h.stubs, async () => {
@@ -353,8 +355,7 @@ test(
                     .active()
                     .find(
                         (timer) =>
-                            timer.delay ===
-                            player.SPOTIFY_PLAYBACK_DEADLINE_MS
+                            timer.delay === player.SPOTIFY_PLAYBACK_DEADLINE_MS
                     );
                 assert.ok(deadlineTimer, "expected an application deadline");
                 timers.fire(deadlineTimer);
@@ -423,10 +424,7 @@ test("a login during expiry preflight wins over the stale refresh result", async
             assert.equal(h.state.refreshCalls, 1);
             assert.equal(h.state.searchCalls, 1);
             assert.equal(h.state.queueCalls, 1);
-            assert.equal(
-                h.values.spotifyAccessToken,
-                "preflight-login-access"
-            );
+            assert.equal(h.values.spotifyAccessToken, "preflight-login-access");
             assert.equal(
                 h.values.spotifyRefreshToken,
                 "preflight-login-refresh"

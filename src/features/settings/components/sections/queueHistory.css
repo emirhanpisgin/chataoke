@@ -110,7 +110,11 @@
 .studio-history-status[data-status="interrupted"] {
     color: var(--studio-warning);
     border-color: color-mix(in srgb, var(--studio-warning) 30%, transparent);
-    background-color: color-mix(in srgb, var(--studio-warning) 10%, transparent);
+    background-color: color-mix(
+        in srgb,
+        var(--studio-warning) 10%,
+        transparent
+    );
 }
 
 .studio-history-stats {

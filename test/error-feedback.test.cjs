@@ -37,7 +37,9 @@ test("InlineError renders nothing when there is no message", () => {
 test("InlineError renders an accessible red alert with a subtle entrance", () => {
     const InlineError = loadInlineError();
     const html = renderToStaticMarkup(
-        React.createElement(InlineError, { message: "Please enter a valid Client ID" })
+        React.createElement(InlineError, {
+            message: "Please enter a valid Client ID",
+        })
     );
 
     assert.match(html, /role="alert"/);
@@ -101,13 +103,21 @@ test("service cards use in-app feedback instead of native alerts", () => {
         const source = read(relativePath);
         const name = path.basename(relativePath);
 
-        assert.doesNotMatch(source, /\balert\s*\(/, `${name} still calls alert()`);
+        assert.doesNotMatch(
+            source,
+            /\balert\s*\(/,
+            `${name} still calls alert()`
+        );
         assert.match(
             source,
             /import CredentialSetupFeedback from "@\/ui\/components\/CredentialSetupFeedback"/,
             `${name} must import the shared feedback slot`
         );
-        assert.match(source, /<CredentialSetupFeedback/, `${name} must render feedback`);
+        assert.match(
+            source,
+            /<CredentialSetupFeedback/,
+            `${name} must render feedback`
+        );
         // Exactly one slot is visible: body when closed, overlay when open.
         assert.match(source, /visible=\{!(?:showSetup|setup\.showSetup)\}/);
         assert.match(source, /visible=\{(?:showSetup|setup\.showSetup)\}/);
@@ -119,8 +129,14 @@ test("service cards use in-app feedback instead of native alerts", () => {
     );
     assert.match(read(CARDS[0]), /useSpotifyCredentialSetup\(/);
     assert.match(spotifyHook, /setError\(null\)/);
-    assert.match(spotifyHook, /setError\(translate\("common\.pleaseCompleteFields"\)\)/);
-    assert.match(spotifyHook, /setError\(translate\("common\.secretsRequired"\)\)/);
+    assert.match(
+        spotifyHook,
+        /setError\(translate\("common\.pleaseCompleteFields"\)\)/
+    );
+    assert.match(
+        spotifyHook,
+        /setError\(translate\("common\.secretsRequired"\)\)/
+    );
 
     // Kick/Twitch keep local state but report the same translated copy.
     for (const relativePath of CARDS.slice(1)) {
@@ -148,7 +164,10 @@ test("Spotify credentials submit through the safe outcome helper", async () => {
         { ok: true }
     );
     assert.deepEqual(calls, [
-        ["spotify:setSecrets", { spotifyClientId: "id", spotifyClientSecret: "secret" }],
+        [
+            "spotify:setSecrets",
+            { spotifyClientId: "id", spotifyClientSecret: "secret" },
+        ],
     ]);
 
     const invalid = await submitSpotifyCredentials(
@@ -208,7 +227,10 @@ test("Settings > Secrets renders state cards and a guided setup dialog", () => {
     assert.match(source, /ServiceCard/);
     assert.match(source, /credentialCardView/);
     assert.match(source, /CredentialSetupDialog/);
-    assert.doesNotMatch(source, /<Input|\bverifyService\b|common\.save|common\.cancel/);
+    assert.doesNotMatch(
+        source,
+        /<Input|\bverifyService\b|common\.save|common\.cancel/
+    );
     assert.match(dialog, /role="dialog"/);
     assert.match(dialog, /type="password"/);
     assert.doesNotMatch(source, /\balert\s*\(/);
@@ -223,7 +245,11 @@ test("Input shows real validation errors as alerting, animated helper text", () 
             if (request === "@/shared/utils") {
                 return {
                     cn: (...values) =>
-                        values.filter((value) => typeof value === "string" && value).join(" "),
+                        values
+                            .filter(
+                                (value) => typeof value === "string" && value
+                            )
+                            .join(" "),
                 };
             }
             return originalLoad.call(this, request, parent, isMain);
@@ -276,8 +302,13 @@ test("Input shows real validation errors as alerting, animated helper text", () 
 });
 
 test("General renders updater errors with the shared error treatment", () => {
-    const source = read("src/features/settings/components/sections/General.tsx");
-    assert.match(source, /import InlineError from "@\/ui\/components\/InlineError"/);
+    const source = read(
+        "src/features/settings/components/sections/General.tsx"
+    );
+    assert.match(
+        source,
+        /import InlineError from "@\/ui\/components\/InlineError"/
+    );
     assert.match(
         source,
         /status === "error"[\s\S]*?<InlineError[\s\S]*?general\.errorDownloading/
@@ -293,17 +324,12 @@ test("failed credential saves keep drafts with mocked bridges only", async () =>
     const drafts = { spotifyClientSecret: "draft-secret" };
     const config = { spotifyClientId: "client-id" };
 
-    const invalid = await saveServiceSecrets(
-        "spotify",
-        config,
-        drafts,
-        {
-            invoke: async () => ({ success: false, code: "invalid_credentials" }),
-            send: () => {
-                throw new Error("send must not be used for spotify");
-            },
-        }
-    );
+    const invalid = await saveServiceSecrets("spotify", config, drafts, {
+        invoke: async () => ({ success: false, code: "invalid_credentials" }),
+        send: () => {
+            throw new Error("send must not be used for spotify");
+        },
+    });
     assert.deepEqual(invalid, { ok: false, error: "invalid", drafts });
 
     const rejected = await saveServiceSecrets("spotify", config, drafts, {
@@ -320,7 +346,9 @@ test("failed credential saves keep drafts with mocked bridges only", async () =>
     assert.equal(invalid.error, "invalid");
     assert.equal(rejected.error, "unavailable");
     assert.equal(
-        JSON.stringify([invalid.error, rejected.error]).includes("draft-secret"),
+        JSON.stringify([invalid.error, rejected.error]).includes(
+            "draft-secret"
+        ),
         false
     );
 });
@@ -360,7 +388,9 @@ function loadHook(relativePath, hookName) {
             if (request === "react") return fakeReact;
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         hookModule = require(resolved);
     } finally {

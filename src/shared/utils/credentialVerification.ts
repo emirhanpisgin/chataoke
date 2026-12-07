@@ -12,12 +12,13 @@ export type CredentialProvider = "spotify" | "kick" | "twitch";
  * Kick: https://docs.kick.com/getting-started/generating-tokens-oauth2-flow
  * Twitch: https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/
  */
-export const VERIFICATION_ENDPOINTS: Readonly<Record<CredentialProvider, string>> =
-    Object.freeze({
-        spotify: "https://accounts.spotify.com/api/token",
-        kick: "https://id.kick.com/oauth/token",
-        twitch: "https://id.twitch.tv/oauth2/token",
-    });
+export const VERIFICATION_ENDPOINTS: Readonly<
+    Record<CredentialProvider, string>
+> = Object.freeze({
+    spotify: "https://accounts.spotify.com/api/token",
+    kick: "https://id.kick.com/oauth/token",
+    twitch: "https://id.twitch.tv/oauth2/token",
+});
 
 export type FetchLike = (
     input: string | URL | Request,

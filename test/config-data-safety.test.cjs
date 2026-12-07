@@ -91,11 +91,7 @@ test("corrupt config is quarantined and unrelated saves cannot overwrite it", ()
         os.tmpdir(),
         `melodify-fake-user-data-${process.pid}`
     );
-    const storePath = path.join(
-        userData,
-        "chataoke",
-        "config.json"
-    );
+    const storePath = path.join(userData, "chataoke", "config.json");
     const corruptText = '{"prefix":"!","language":';
     const fakeFs = fakeFileSystem({ [storePath]: corruptText });
     const logs = [];
@@ -152,11 +148,7 @@ test("config save retries transient Windows file locks", () => {
         os.tmpdir(),
         `melodify-retry-user-data-${process.pid}`
     );
-    const storePath = path.join(
-        userData,
-        "chataoke",
-        "config.json"
-    );
+    const storePath = path.join(userData, "chataoke", "config.json");
     const fakeFs = fakeFileSystem({ [storePath]: "{}" });
     let renames = 0;
     const rename = fakeFs.api.renameSync;
@@ -201,8 +193,7 @@ function loadAliasValidation() {
 }
 
 test("complete command maps reject duplicate aliases before persistence", () => {
-    const { inspectConfigUpdate, sanitizeConfigUpdate } =
-        loadAliasValidation();
+    const { inspectConfigUpdate, sanitizeConfigUpdate } = loadAliasValidation();
 
     for (const commands of [
         {
@@ -308,17 +299,23 @@ test("saved alias conflicts are rejected when commands are registered at startup
 test("config:save rejects a conflicting command map without partial persistence", async () => {
     const h = handlerHarness();
     const save = h.handlers.get("config:save");
-    const result = await save({}, {
-        prefix: "?",
-        commands: {
-            sr: { aliases: ["shared"] },
-            volume: { aliases: ["shared"] },
-        },
-    });
+    const result = await save(
+        {},
+        {
+            prefix: "?",
+            commands: {
+                sr: { aliases: ["shared"] },
+                volume: { aliases: ["shared"] },
+            },
+        }
+    );
 
     assert.equal(result.ok, false);
     assert.equal(result.code, "rejected");
-    assert.deepEqual(result.rejected.map((entry) => entry.key), ["commands"]);
+    assert.deepEqual(
+        result.rejected.map((entry) => entry.key),
+        ["commands"]
+    );
     assert.deepEqual(h.writes, []);
     assert.equal(h.state.prefix, "!");
 });
@@ -447,9 +444,7 @@ test("song-file selection is persisted by main and mirrors into acknowledged UI 
     assert.equal(state.draftConfig.currentSongFilePath, selectedPath);
     assert.equal(state.baselineConfig.currentSongFilePath, selectedPath);
 
-    const source = readSource(
-        "src/features/settings/components/Settings.tsx"
-    );
+    const source = readSource("src/features/settings/components/Settings.tsx");
     assert.match(source, /acknowledgeSongFilePath/);
     assert.match(source, /commitAcknowledgedDraft/);
     assert.match(source, /result\.config/);
@@ -475,11 +470,14 @@ test("a failed main-owned path write does not acknowledge a displayed selection"
 test("acknowledged save adopts the normalized effective config", async () => {
     const h = handlerHarness();
     const save = h.handlers.get("config:save");
-    const result = await save({}, {
-        prefix: "?",
-        customModerators: [" Mod "],
-        commands: { sr: { aliases: [" Song "] } },
-    });
+    const result = await save(
+        {},
+        {
+            prefix: "?",
+            customModerators: [" Mod "],
+            commands: { sr: { aliases: [" Song "] } },
+        }
+    );
     assert.equal(result.ok, true);
     assert.deepEqual(result.config.customModerators, ["Mod"]);
     assert.deepEqual(result.config.commands, {

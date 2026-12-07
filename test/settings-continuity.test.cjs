@@ -105,9 +105,7 @@ function renderRequests(config) {
 }
 
 function inputTag(html, id) {
-    const match = html.match(
-        new RegExp(`<input[^>]*id="${id}"[^>]*>`)
-    );
+    const match = html.match(new RegExp(`<input[^>]*id="${id}"[^>]*>`));
     assert.ok(match, `missing input ${id}`);
     return match[0];
 }
@@ -176,9 +174,7 @@ test("every Settings nav category uses the same Studio label treatment", () => {
         "aria-label": "Settings sections",
     });
     const labels = [
-        ...html.matchAll(
-            /<h3 class="studio-nav-label"[^>]*>([^<]+)<\/h3>/g
-        ),
+        ...html.matchAll(/<h3 class="studio-nav-label"[^>]*>([^<]+)<\/h3>/g),
     ].map((match) => match[1]);
     assert.deepEqual(labels, ["Application", "Requests", "Diagnostics"]);
 });
@@ -291,7 +287,10 @@ test("App mounts Settings once, hides it at Home, and initializes the shared sta
         app,
         /hidden=\{\s*!settingsVisibility\.open\s*\|\|\s*onboardingOpen\s*\}/s
     );
-    assert.match(app, /hidden=\{settingsVisibility\.open \|\| onboardingOpen\}/);
+    assert.match(
+        app,
+        /hidden=\{settingsVisibility\.open \|\| onboardingOpen\}/
+    );
     assert.match(app, /active=\{settingsVisibility\.open\}/);
     assert.match(app, /initializeCredentialStatusStore/);
     assert.doesNotMatch(app, /\{showSettings \?/);
@@ -335,15 +334,12 @@ test("startup snapshot reads config and stored flags without requesting secrets"
         kick: "kick-id",
         twitch: "twitch-id",
     });
-    assert.deepEqual(
-        bridge.calls.map((call) => call.channel).sort(),
-        [
-            "config:get",
-            "kick:hasSecrets",
-            "spotify:hasSecrets",
-            "twitch:hasSecrets",
-        ]
-    );
+    assert.deepEqual(bridge.calls.map((call) => call.channel).sort(), [
+        "config:get",
+        "kick:hasSecrets",
+        "spotify:hasSecrets",
+        "twitch:hasSecrets",
+    ]);
     assert.equal(
         bridge.calls.some((call) =>
             Object.keys(call.data || {}).some((key) =>
@@ -409,9 +405,7 @@ test("startup verification checks only stored pairs and never sends stored secre
     for (const call of bridge.calls) {
         assert.match(call.channel, /:verifySecrets$/);
         assert.equal(
-            Object.keys(call.data).some((key) =>
-                key.endsWith("ClientSecret")
-            ),
+            Object.keys(call.data).some((key) => key.endsWith("ClientSecret")),
             false
         );
     }
@@ -420,17 +414,12 @@ test("startup verification checks only stored pairs and never sends stored secre
         false
     );
 
-    const noStore = loadFresh(
-        "src/features/settings/credentialStatusStore.ts"
-    );
+    const noStore = loadFresh("src/features/settings/credentialStatusStore.ts");
     const emptyBridge = mockBridge({});
-    const emptyStatuses = await noStore.verifyStoredCredentials(
-        emptyBridge,
-        {
-            clientIds: { spotify: "", kick: "", twitch: "" },
-            storedSecrets: { spotify: false, kick: false, twitch: false },
-        }
-    );
+    const emptyStatuses = await noStore.verifyStoredCredentials(emptyBridge, {
+        clientIds: { spotify: "", kick: "", twitch: "" },
+        storedSecrets: { spotify: false, kick: false, twitch: false },
+    });
     assert.deepEqual(emptyStatuses, {
         spotify: "needs-credentials",
         kick: "needs-credentials",
@@ -445,7 +434,10 @@ test("startup verification maps provider failures to unavailable without raw err
         "spotify:verifySecrets": () => {
             throw new Error("provider secret detail");
         },
-        "twitch:verifySecrets": { success: false, code: "verification_unavailable" },
+        "twitch:verifySecrets": {
+            success: false,
+            code: "verification_unavailable",
+        },
     });
     const statuses = await store.verifyStoredCredentials(bridge, {
         clientIds: {
@@ -494,9 +486,8 @@ test("shared credential status cache survives consumers and marks new saves", as
     ).length;
     await store.initializeCredentialStatusStore(bridge);
     assert.equal(
-        bridge.calls.filter(
-            (call) => call.channel === "spotify:verifySecrets"
-        ).length,
+        bridge.calls.filter((call) => call.channel === "spotify:verifySecrets")
+            .length,
         verifyCalls,
         "the store must initialize once per app session"
     );
@@ -507,7 +498,11 @@ test("one-service retry verifies a stored pair without sending the secret", asyn
     const store = loadFresh("src/features/settings/credentialStatusStore.ts");
     const verifyPayloads = [];
     const bridge = mockBridge({
-        "config:get": { spotifyClientId: "stored-id", kickClientId: "", twitchClientId: "" },
+        "config:get": {
+            spotifyClientId: "stored-id",
+            kickClientId: "",
+            twitchClientId: "",
+        },
         "spotify:hasSecrets": true,
         "kick:hasSecrets": false,
         "twitch:hasSecrets": false,

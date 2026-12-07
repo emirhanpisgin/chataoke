@@ -38,10 +38,7 @@ function normalize(value: string): string {
 }
 
 function artistParts(artist: string): string[] {
-    return artist
-        .split(",")
-        .map(normalize)
-        .filter(Boolean);
+    return artist.split(",").map(normalize).filter(Boolean);
 }
 
 function matchesTrack(
@@ -50,11 +47,12 @@ function matchesTrack(
 ): boolean {
     if (normalize(entry.title) !== normalize(track.title)) return false;
     const requested = artistParts(entry.artist);
-    const current = (track.artists && track.artists.length > 0
-        ? track.artists
-        : track.artist
-          ? [track.artist]
-          : []
+    const current = (
+        track.artists && track.artists.length > 0
+            ? track.artists
+            : track.artist
+              ? [track.artist]
+              : []
     )
         .map(normalize)
         .filter(Boolean);
@@ -156,8 +154,7 @@ export function createHomeQueueStore({
                     title: String(input.title || ""),
                     artist: String(input.artist || ""),
                     requester: String(input.requester || ""),
-                    platform:
-                        input.platform === "twitch" ? "twitch" : "kick",
+                    platform: input.platform === "twitch" ? "twitch" : "kick",
                     acceptedAt,
                     artworkUrl:
                         typeof input.artworkUrl === "string" &&

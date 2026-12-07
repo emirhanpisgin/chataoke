@@ -6,10 +6,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
-const { createAppLifecycle } = require(path.join(
-    root,
-    "src/main/appLifecycle.ts"
-));
+const { createAppLifecycle } = require(
+    path.join(root, "src/main/appLifecycle.ts")
+);
 
 function harness({
     lock = true,
@@ -118,11 +117,13 @@ test("the primary instance focuses and restores the existing window on second la
 test("native close respects close-to-tray and otherwise records a quit intent", () => {
     const trayHarness = harness({ minimizeToTray: true });
     trayHarness.lifecycle.acquireSingleInstanceLock();
-    const trayEvent = { prevented: false, preventDefault() { this.prevented = true; } };
-    assert.equal(
-        trayHarness.lifecycle.handleWindowClose(trayEvent),
-        "hide"
-    );
+    const trayEvent = {
+        prevented: false,
+        preventDefault() {
+            this.prevented = true;
+        },
+    };
+    assert.equal(trayHarness.lifecycle.handleWindowClose(trayEvent), "hide");
     assert.equal(trayEvent.prevented, true);
     assert.equal(trayHarness.win.hidden, true);
     assert.ok(trayHarness.order.includes("tray.create"));
@@ -130,15 +131,20 @@ test("native close respects close-to-tray and otherwise records a quit intent", 
 
     const closeHarness = harness({ minimizeToTray: false });
     closeHarness.lifecycle.acquireSingleInstanceLock();
-    const closeEvent = { prevented: false, preventDefault() { this.prevented = true; } };
-    assert.equal(
-        closeHarness.lifecycle.handleWindowClose(closeEvent),
-        "close"
-    );
+    const closeEvent = {
+        prevented: false,
+        preventDefault() {
+            this.prevented = true;
+        },
+    };
+    assert.equal(closeHarness.lifecycle.handleWindowClose(closeEvent), "close");
     assert.equal(closeEvent.prevented, false);
     assert.equal(closeHarness.lifecycle.getQuitReason(), "native-close");
     closeHarness.lifecycle.handleWindowAllClosed();
-    assert.equal(closeHarness.order.filter((entry) => entry === "quit").length, 1);
+    assert.equal(
+        closeHarness.order.filter((entry) => entry === "quit").length,
+        1
+    );
 });
 
 test("titlebar and tray quit share one explicit intent and bypass close-to-tray", () => {
@@ -148,7 +154,12 @@ test("titlebar and tray quit share one explicit intent and bypass close-to-tray"
         h.lifecycle.requestQuit(reason);
         assert.equal(h.lifecycle.getQuitReason(), reason);
         assert.equal(h.order.filter((entry) => entry === "quit").length, 1);
-        const event = { prevented: false, preventDefault() { this.prevented = true; } };
+        const event = {
+            prevented: false,
+            preventDefault() {
+                this.prevented = true;
+            },
+        };
         assert.equal(h.lifecycle.handleWindowClose(event), "close");
         assert.equal(event.prevented, false);
         assert.equal(h.win.hidden, false);
@@ -160,7 +171,12 @@ test("an installer app.quit marks the intent before close handlers run", () => {
     h.lifecycle.acquireSingleInstanceLock();
     h.app.quit();
     assert.equal(h.lifecycle.getQuitReason(), "external");
-    const event = { prevented: false, preventDefault() { this.prevented = true; } };
+    const event = {
+        prevented: false,
+        preventDefault() {
+            this.prevented = true;
+        },
+    };
     assert.equal(h.lifecycle.handleWindowClose(event), "close");
     assert.equal(event.prevented, false);
     assert.equal(h.win.hidden, false);
@@ -174,7 +190,12 @@ test("an installer intent is cleared when the installer cannot start", () => {
     assert.equal(h.lifecycle.getQuitReason(), "installer");
     h.lifecycle.cancelInstallerQuit();
     assert.equal(h.lifecycle.getQuitReason(), null);
-    const event = { prevented: false, preventDefault() { this.prevented = true; } };
+    const event = {
+        prevented: false,
+        preventDefault() {
+            this.prevented = true;
+        },
+    };
     assert.equal(h.lifecycle.handleWindowClose(event), "hide");
     assert.equal(event.prevented, true);
 });

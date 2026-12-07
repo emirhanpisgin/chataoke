@@ -16,11 +16,7 @@
 import { randomUUID } from "node:crypto";
 
 export type KickGuestState =
-    | "connecting"
-    | "connected"
-    | "reconnecting"
-    | "stopped"
-    | "failed";
+    "connecting" | "connected" | "reconnecting" | "stopped" | "failed";
 
 export interface KickGuestMessageEvent {
     kind: "message";
@@ -141,10 +137,12 @@ const defaultFetch: KickGuestFetch = (url, init) => {
     if (typeof runtimeFetch !== "function") {
         throw new Error("This runtime does not expose a global fetch");
     }
-    return (runtimeFetch as (u: string, i: KickGuestFetchInit) => Promise<KickGuestResponse>)(
-        url,
-        init
-    );
+    return (
+        runtimeFetch as (
+            u: string,
+            i: KickGuestFetchInit
+        ) => Promise<KickGuestResponse>
+    )(url, init);
 };
 
 const defaultCreateSocket: KickGuestSocketFactory = (url) => {
@@ -157,7 +155,8 @@ const defaultCreateSocket: KickGuestSocketFactory = (url) => {
 
 const defaultTimers: KickGuestTimers = {
     setTimeout: (handler, ms) => setTimeout(handler, ms),
-    clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+    clearTimeout: (handle) =>
+        clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
 
 /* --------------------------------------------------------------- decoding */
@@ -201,7 +200,11 @@ function decodeJsonBody(value: unknown): Record<string, unknown> | null {
             return null;
         }
     }
-    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+    if (
+        !candidate ||
+        typeof candidate !== "object" ||
+        Array.isArray(candidate)
+    ) {
         return null;
     }
     return candidate as Record<string, unknown>;
@@ -219,7 +222,9 @@ function readRewardId(body: Record<string, unknown>): string | null {
         }
     }
     const reward =
-        body.reward && typeof body.reward === "object" && !Array.isArray(body.reward)
+        body.reward &&
+        typeof body.reward === "object" &&
+        !Array.isArray(body.reward)
             ? (body.reward as Record<string, unknown>)
             : null;
     if (reward) {
@@ -249,7 +254,9 @@ export function decodeKickEvent(payload: unknown): KickGuestEvent | null {
 
     if (name === "ChatMessageEvent") {
         const sender =
-            body.sender && typeof body.sender === "object" && !Array.isArray(body.sender)
+            body.sender &&
+            typeof body.sender === "object" &&
+            !Array.isArray(body.sender)
                 ? (body.sender as Record<string, unknown>)
                 : {};
         const identity =
@@ -333,7 +340,9 @@ async function postJson(
         signal,
     });
     if (!response.ok) {
-        throw new Error(`Kick guest endpoint ${path} returned HTTP ${response.status}`);
+        throw new Error(
+            `Kick guest endpoint ${path} returned HTTP ${response.status}`
+        );
     }
     try {
         return await response.json();
@@ -343,7 +352,8 @@ async function postJson(
 }
 
 function unwrapData(value: unknown): Record<string, unknown> | null {
-    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    if (!value || typeof value !== "object" || Array.isArray(value))
+        return null;
     const record = value as Record<string, unknown>;
     const inner = record.data;
     if (inner && typeof inner === "object" && !Array.isArray(inner)) {
@@ -378,7 +388,9 @@ async function prepareGuestSession(
     // A timed-out or superseded cycle must not issue further requests.
     if (isStale()) return null;
     if (!negotiated || negotiated.mode !== "websocket") {
-        throw new Error("Kick guest negotiation did not return a WebSocket transport");
+        throw new Error(
+            "Kick guest negotiation did not return a WebSocket transport"
+        );
     }
     const connections = Array.isArray(negotiated.connections)
         ? negotiated.connections
@@ -395,15 +407,27 @@ async function prepareGuestSession(
             ? (credentials as Record<string, unknown>).url
             : null;
     if (typeof url !== "string" || !url) {
-        throw new Error("Kick guest negotiation returned no Centrifugo descriptor");
+        throw new Error(
+            "Kick guest negotiation returned no Centrifugo descriptor"
+        );
     }
     const parsedUrl = new URL(url);
-    if (parsedUrl.protocol !== "wss:" || !parsedUrl.hostname.endsWith(".kick.com")) {
-        throw new Error("Kick guest negotiation returned an unexpected socket destination");
+    if (
+        parsedUrl.protocol !== "wss:" ||
+        !parsedUrl.hostname.endsWith(".kick.com")
+    ) {
+        throw new Error(
+            "Kick guest negotiation returned an unexpected socket destination"
+        );
     }
 
     const authorization = unwrapData(
-        await postJson(fetchImpl, "/auth/connection", { client_id: clientId }, signal)
+        await postJson(
+            fetchImpl,
+            "/auth/connection",
+            { client_id: clientId },
+            signal
+        )
     );
     if (isStale()) return null;
     const token = authorization?.token;
@@ -419,7 +443,9 @@ async function prepareGuestSession(
         );
         const channelToken = channelAuthorization?.token;
         if (typeof channelToken !== "string") {
-            throw new Error("Kick guest channel authorization returned no token");
+            throw new Error(
+                "Kick guest channel authorization returned no token"
+            );
         }
         if (channelToken) channelTokens.set(channel, channelToken);
     }
@@ -427,7 +453,9 @@ async function prepareGuestSession(
     return { url, token, channelTokens };
 }
 
-export function createGuestChatClient(options: KickGuestOptions): KickGuestClient {
+export function createGuestChatClient(
+    options: KickGuestOptions
+): KickGuestClient {
     const chatroomId = String(options.chatroomId ?? "").trim();
     if (!/^\d+$/.test(chatroomId)) {
         throw new Error("A numeric Kick chatroom id is required");
@@ -693,11 +721,7 @@ export function createGuestChatClient(options: KickGuestOptions): KickGuestClien
         reconnectAttempt = 0;
 
         for (const pending of reader.pendingEvents) {
-            if (
-                !running ||
-                !reader.alive ||
-                activeReader !== reader
-            ) {
+            if (!running || !reader.alive || activeReader !== reader) {
                 break;
             }
             if (handoverSeen.has(pending.key)) continue;
@@ -714,9 +738,7 @@ export function createGuestChatClient(options: KickGuestOptions): KickGuestClien
         if (!reader.alive) return;
         const wasCandidate = candidateReader === reader;
         const wasActive =
-            activeReader === reader &&
-            reader.gen === generation &&
-            running;
+            activeReader === reader && reader.gen === generation && running;
         reader.alive = false;
         if (wasCandidate) {
             candidateReader = null;
@@ -735,10 +757,7 @@ export function createGuestChatClient(options: KickGuestOptions): KickGuestClien
         stopReader(reader);
     }
 
-    function handleFrame(
-        reader: GuestReader,
-        event: { data?: unknown }
-    ): void {
+    function handleFrame(reader: GuestReader, event: { data?: unknown }): void {
         if (!reader.alive) return;
         const readerLive = (): boolean =>
             isActiveReader(reader) || isCandidateReader(reader);

@@ -17,12 +17,12 @@ body {
     background: #18181b;
 }
 ::-webkit-scrollbar-thumb {
-    background: #5F8BBF;
+    background: #5f8bbf;
     border-radius: 8px;
     border: 2px solid #23232a;
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: #8B5FBF;
+    background: #8b5fbf;
 }
 ::-webkit-scrollbar-corner {
     background: #18181b;
@@ -36,7 +36,9 @@ body {
     border-radius: 0;
 }
 
-.settings-section:first-of-type { padding-top: 0; }
+.settings-section:first-of-type {
+    padding-top: 0;
+}
 
 /* Hide number input spinners for all browsers */
 .hide-number-spin::-webkit-outer-spin-button,

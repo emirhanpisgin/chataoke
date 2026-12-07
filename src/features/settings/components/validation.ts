@@ -24,7 +24,8 @@ export const validateUrl = (
     url: string,
     t?: ValidationTranslator
 ): string | null => {
-    if (!url.trim()) return message(t, "validation.urlRequired", "Please enter a URL");
+    if (!url.trim())
+        return message(t, "validation.urlRequired", "Please enter a URL");
     try {
         new URL(url);
         return null;
@@ -96,7 +97,11 @@ export const validateTemplate = (
     t?: ValidationTranslator
 ): string | null => {
     if (!template.trim())
-        return message(t, "validation.messageRequired", "Please enter a message");
+        return message(
+            t,
+            "validation.messageRequired",
+            "Please enter a message"
+        );
     if (template.length > 500)
         return message(
             t,

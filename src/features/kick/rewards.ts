@@ -28,7 +28,10 @@ export async function listKickRewardTitles(): Promise<RewardTitlesResult> {
     const accessToken = await kickClient.getValidAccessToken();
     if (!accessToken) return unavailableRewardTitles("not-connected");
 
-    const result = await fetchKickRewardTitles({ accessToken, fetchImpl: fetch });
+    const result = await fetchKickRewardTitles({
+        accessToken,
+        fetchImpl: fetch,
+    });
     if (result.status === "unavailable") {
         logWarn(`Kick reward list unavailable (${result.reason})`);
     }

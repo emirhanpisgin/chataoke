@@ -74,7 +74,12 @@ export function advanceMockDownloadProgress(
 }
 
 export const UI_TEST_SETTINGS_STATES = {
-    general: ["defaults", "custom-language", "update-available", "update-error"],
+    general: [
+        "defaults",
+        "custom-language",
+        "update-available",
+        "update-error",
+    ],
     secrets: ["empty", "configured", "validation-error"],
     requests: ["defaults", "everyone-allowed", "custom-rewards", "file-output"],
     commands: ["enabled", "disabled", "replies-off", "aliases-expanded"],

@@ -76,9 +76,7 @@ function renderComponent(relativePath, props = {}, translator) {
             const resolved = require.resolve(path.join(root, relativePath));
             delete require.cache[resolved];
             const Component = require(resolved).default;
-            return renderToStaticMarkup(
-                React.createElement(Component, props)
-            );
+            return renderToStaticMarkup(React.createElement(Component, props));
         } finally {
             Module._resolveFilename = originalResolve;
             Module._load = originalLoad;
@@ -123,10 +121,7 @@ test("Home time labels use stable units without locale-dependent strings", () =>
         homeTime.timeAgoParts(new Date("2026-10-27T12:00:00Z"), now),
         { unit: "days", count: 3 }
     );
-    assert.equal(
-        homeTime.timeAgoParts(new Date("not-a-date"), now),
-        null
-    );
+    assert.equal(homeTime.timeAgoParts(new Date("not-a-date"), now), null);
 });
 
 test("Home connection states derive only from real provider flags", () => {
@@ -581,7 +576,10 @@ test("Home renders now-playing and local queue loading states with a connections
     assert.match(html, /home\.queueTitle/);
     assert.match(html, /home\.queueLoading/);
     assert.doesNotMatch(html, /home\.latestRequest|home\.noRequestsYet/);
-    assert.doesNotMatch(html, /home\.queueComingSoon|home\.queueComingSoonCopy/);
+    assert.doesNotMatch(
+        html,
+        /home\.queueComingSoon|home\.queueComingSoonCopy/
+    );
     assert.doesNotMatch(html, /home\.acceptedRequest|home\.acceptedRequests/);
     assert.match(html, /home\.connections\.title/);
     assert.match(html, /home\.connections\.music/);
@@ -756,8 +754,10 @@ test("HomeSessionView renders artwork-led local queue entries with requester and
 });
 
 test("Home queue remains keyboard reachable and preserves full dense-row text", () => {
-    const title = "A very long song title with an extended live recording description";
-    const artist = "An unusually long artist name and several collaborating artists";
+    const title =
+        "A very long song title with an extended live recording description";
+    const artist =
+        "An unusually long artist name and several collaborating artists";
     const requester = "a_viewer_with_a_long_name";
     const session = {
         revision: 4,
@@ -874,10 +874,7 @@ test("connection actions expose localized provider-plus-action names", () => {
         translatorFor(tr)
     );
     for (const service of ["Spotify", "Kick", "Twitch"]) {
-        assert.match(
-            trHtml,
-            new RegExp(`aria-label="${service} — Bağlan"`)
-        );
+        assert.match(trHtml, new RegExp(`aria-label="${service} — Bağlan"`));
     }
     assert.equal((trHtml.match(/>Bağlan</g) || []).length, 3);
 });
@@ -885,9 +882,7 @@ test("connection actions expose localized provider-plus-action names", () => {
 test("Home keeps the main-owned session source and omits demo queue rows", () => {
     const source = readSource("src/ui/components/HomePage.tsx");
     const session = readSource("src/features/home/useHomeSession.ts");
-    const dialog = readSource(
-        "src/features/home/HomeConnectionsDialog.tsx"
-    );
+    const dialog = readSource("src/features/home/HomeConnectionsDialog.tsx");
     const store = readSource("src/features/home/useHomeConnections.ts");
     assert.match(source, /useHomeSession/);
     assert.match(source, /HomeSessionView/);

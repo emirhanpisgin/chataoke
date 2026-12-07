@@ -99,7 +99,9 @@ export function openIndex(
 ): number {
     const selected = options.findIndex((option) => option.value === value);
     if (selected < 0) {
-        return direction === 1 ? firstEnabledIndex(options) : lastEnabledIndex(options);
+        return direction === 1
+            ? firstEnabledIndex(options)
+            : lastEnabledIndex(options);
     }
     if (!options[selected].disabled) return selected;
     return stepEnabledIndex(options, selected, direction);
@@ -217,10 +219,7 @@ export function outsidePointerAction(input: OutsidePointerInput): {
 }
 
 export function fitSelectPosition(input: SelectPositionInput): SelectPosition {
-    const maxWidth = Math.max(
-        160,
-        input.viewportWidth - VIEWPORT_MARGIN * 2
-    );
+    const maxWidth = Math.max(160, input.viewportWidth - VIEWPORT_MARGIN * 2);
     const width = Math.max(160, Math.min(input.width, maxWidth));
     const left = Math.max(
         VIEWPORT_MARGIN,
@@ -248,14 +247,8 @@ export function fitSelectPosition(input: SelectPositionInput): SelectPosition {
         return {
             left,
             width,
-            bottom: Math.max(
-                0,
-                input.viewportHeight - input.top + TRIGGER_GAP
-            ),
-            maxHeight: Math.max(
-                48,
-                Math.min(MAX_MENU_HEIGHT, available)
-            ),
+            bottom: Math.max(0, input.viewportHeight - input.top + TRIGGER_GAP),
+            maxHeight: Math.max(48, Math.min(MAX_MENU_HEIGHT, available)),
             placement,
         };
     }

@@ -26,7 +26,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -52,15 +54,37 @@ test("readBoolean accepts only real booleans", () => {
 test("readBoundedString trims and enforces a length window", () => {
     assert.equal(readBoundedString("  hello  ", 20), "hello");
     assert.equal(readBoundedString("x".repeat(50), 50), "x".repeat(50));
-    for (const value of ["", "   ", "x".repeat(51), 42, null, undefined, {}, []]) {
-        assert.equal(readBoundedString(value, 50), undefined, JSON.stringify(value));
+    for (const value of [
+        "",
+        "   ",
+        "x".repeat(51),
+        42,
+        null,
+        undefined,
+        {},
+        [],
+    ]) {
+        assert.equal(
+            readBoundedString(value, 50),
+            undefined,
+            JSON.stringify(value)
+        );
     }
 });
 
 test("readChatMessage bounds chat messages", () => {
     assert.equal(readChatMessage("  hi there  "), "hi there");
     assert.equal(readChatMessage("x".repeat(2000)), "x".repeat(2000));
-    for (const value of ["", "   ", "x".repeat(2001), 42, {}, [], null, undefined]) {
+    for (const value of [
+        "",
+        "   ",
+        "x".repeat(2001),
+        42,
+        {},
+        [],
+        null,
+        undefined,
+    ]) {
         assert.equal(readChatMessage(value), undefined, JSON.stringify(value));
     }
 });
@@ -100,7 +124,11 @@ test("readCommandAliases accepts bounded string lists only", () => {
         ["x".repeat(21)],
         new Array(11).fill("a"),
     ]) {
-        assert.equal(readCommandAliases(value), undefined, JSON.stringify(value));
+        assert.equal(
+            readCommandAliases(value),
+            undefined,
+            JSON.stringify(value)
+        );
     }
 });
 
@@ -109,15 +137,36 @@ test("readRendererLogPayload accepts only object payloads with a string message"
         message: "hi",
         meta: undefined,
     });
-    assert.deepEqual(readRendererLogPayload({ message: "hi", meta: { a: 1 } }), {
-        message: "hi",
-        meta: { a: 1 },
-    });
-    assert.equal(readRendererLogPayload({ message: "x".repeat(2001) }).message.length, 2000);
-    assert.equal(readRendererLogPayload({ message: "x".repeat(2001) }).message, "x".repeat(2000));
+    assert.deepEqual(
+        readRendererLogPayload({ message: "hi", meta: { a: 1 } }),
+        {
+            message: "hi",
+            meta: { a: 1 },
+        }
+    );
+    assert.equal(
+        readRendererLogPayload({ message: "x".repeat(2001) }).message.length,
+        2000
+    );
+    assert.equal(
+        readRendererLogPayload({ message: "x".repeat(2001) }).message,
+        "x".repeat(2000)
+    );
 
-    for (const value of [null, undefined, "str", 42, [], { message: 42 }, { meta: 1 }]) {
-        assert.equal(readRendererLogPayload(value), null, JSON.stringify(value));
+    for (const value of [
+        null,
+        undefined,
+        "str",
+        42,
+        [],
+        { message: 42 },
+        { meta: 1 },
+    ]) {
+        assert.equal(
+            readRendererLogPayload(value),
+            null,
+            JSON.stringify(value)
+        );
     }
 });
 
@@ -230,7 +279,10 @@ test("commands:updateAliases ignores malformed payloads without throwing", () =>
         { name: 42, aliases: ["ok"] },
         { name: "sr", aliases: new Array(11).fill("a") },
     ]) {
-        assert.doesNotThrow(() => handler({}, payload), JSON.stringify(payload));
+        assert.doesNotThrow(
+            () => handler({}, payload),
+            JSON.stringify(payload)
+        );
     }
 
     assert.deepEqual(h.managerCalls, []);
@@ -244,7 +296,9 @@ test("commands:updateAliases persists validated aliases", () => {
     handler({}, { name: "sr", aliases: [" request "] });
 
     assert.deepEqual(h.managerCalls, [["updateAliases", "sr", ["request"]]]);
-    assert.deepEqual(h.writes, [{ commands: { sr: { aliases: ["request"] } } }]);
+    assert.deepEqual(h.writes, [
+        { commands: { sr: { aliases: ["request"] } } },
+    ]);
 });
 
 test("commands:setEnabled requires a command name and a real boolean", () => {
@@ -266,7 +320,10 @@ test("commands performance handlers require a command name", () => {
         h.handlers.get("commands:resetCommandPerformanceStats")({}, 42)
     );
     h.handlers.get("commands:resetCommandPerformanceStats")({}, "sr");
-    assert.equal(h.handlers.get("commands:getCommandPerformanceStats")({}, 42), null);
+    assert.equal(
+        h.handlers.get("commands:getCommandPerformanceStats")({}, 42),
+        null
+    );
     h.handlers.get("commands:getCommandPerformanceStats")({}, "sr");
 
     assert.deepEqual(h.managerCalls, [
@@ -356,7 +413,8 @@ function chatHarness(platform) {
             stopListeningToChat() {},
             startKickTokenAutoRefresh() {},
             stopKickTokenAutoRefresh() {},
-            sendKickMessage: async (message) => calls.push(["sendKickMessage", message]),
+            sendKickMessage: async (message) =>
+                calls.push(["sendKickMessage", message]),
         },
         "@/features/kick/api/client": {
             kickClient: {
@@ -386,7 +444,8 @@ function chatHarness(platform) {
             isListening: () => false,
             listenToChat() {},
             stopListeningToChat() {},
-            sendTwitchMessage: async (message) => calls.push(["sendTwitchMessage", message]),
+            sendTwitchMessage: async (message) =>
+                calls.push(["sendTwitchMessage", message]),
         },
         "@/features/twitch/api/client": {
             twitchClient: {
@@ -397,7 +456,10 @@ function chatHarness(platform) {
         },
     };
 
-    load(platform === "kick" ? kickStubs : twitchStubs, `src/features/${platform}/ipc/handlers.ts`);
+    load(
+        platform === "kick" ? kickStubs : twitchStubs,
+        `src/features/${platform}/ipc/handlers.ts`
+    );
     return { handlers, calls };
 }
 

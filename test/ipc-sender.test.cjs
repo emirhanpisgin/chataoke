@@ -15,12 +15,21 @@ test("accepts packaged and local development renderer URLs", () => {
         ),
         true
     );
-    assert.equal(isTrustedRendererUrl("http://localhost:3000/main_window"), true);
-    assert.equal(isTrustedRendererUrl("http://127.0.0.1:3000/index.html"), true);
+    assert.equal(
+        isTrustedRendererUrl("http://localhost:3000/main_window"),
+        true
+    );
+    assert.equal(
+        isTrustedRendererUrl("http://127.0.0.1:3000/index.html"),
+        true
+    );
 });
 
 test("rejects arbitrary files and remote pages", () => {
-    assert.equal(isTrustedRendererUrl("file:///C:/Windows/System32/index.html"), false);
+    assert.equal(
+        isTrustedRendererUrl("file:///C:/Windows/System32/index.html"),
+        false
+    );
     assert.equal(isTrustedRendererUrl("https://example.com/index.html"), false);
     assert.equal(isTrustedRendererUrl(""), false);
     assert.equal(isTrustedRendererUrl(undefined), false);

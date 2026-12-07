@@ -89,13 +89,29 @@ test("validateUpdateArtifact accepts only installer types inside the temp direct
     );
 
     const rejected = [
-        { filePath: path.join(TEMP_DIR, "Melodify-1.0.7-full.nupkg"), exists: true, size: 10 },
+        {
+            filePath: path.join(TEMP_DIR, "Melodify-1.0.7-full.nupkg"),
+            exists: true,
+            size: 10,
+        },
         { filePath: path.join(TEMP_DIR, "RELEASES"), exists: true, size: 10 },
-        { filePath: path.join(TEMP_DIR, "payload.zip"), exists: true, size: 10 },
+        {
+            filePath: path.join(TEMP_DIR, "payload.zip"),
+            exists: true,
+            size: 10,
+        },
         { filePath: path.join(TEMP_DIR, "run.bat"), exists: true, size: 10 },
         { filePath: path.join(TEMP_DIR, "run.ps1"), exists: true, size: 10 },
-        { filePath: path.join(TEMP_DIR, "setup.exe.txt"), exists: true, size: 10 },
-        { filePath: path.join(TEMP_DIR, "..", "..", "evil.exe"), exists: true, size: 10 },
+        {
+            filePath: path.join(TEMP_DIR, "setup.exe.txt"),
+            exists: true,
+            size: 10,
+        },
+        {
+            filePath: path.join(TEMP_DIR, "..", "..", "evil.exe"),
+            exists: true,
+            size: 10,
+        },
         { filePath: "C:\\Users\\tester\\evil.exe", exists: true, size: 10 },
         { filePath: TEMP_EXE, exists: false, size: 0 },
         { filePath: TEMP_EXE, exists: true, size: 0 },
@@ -228,7 +244,10 @@ test("a validated download unlocks install and emits downloaded once", async () 
 
     await h.controller.downloadUpdate();
     assert.deepEqual(statuses(h.broadcasts), ["downloaded"]);
-    assert.equal(h.controller.getValidatedArtifactPath(), path.resolve(TEMP_EXE));
+    assert.equal(
+        h.controller.getValidatedArtifactPath(),
+        path.resolve(TEMP_EXE)
+    );
 
     h.controller.installUpdate();
     assert.equal(h.calls.apply, 1);
@@ -711,7 +730,9 @@ test("controller keeps install blocked when the artifact is a link", async () =>
 
 test("statUpdateArtifact detects a real hardlink on disk", (t) => {
     const os = require("node:os");
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "melodify-update-test-"));
+    const root = fs.mkdtempSync(
+        path.join(os.tmpdir(), "melodify-update-test-")
+    );
     const realTempDir = fs.realpathSync(root);
     try {
         const target = path.join(root, "target.exe");

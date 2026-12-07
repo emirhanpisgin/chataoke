@@ -57,7 +57,12 @@ test("malformed encrypted payloads fail closed", () => {
     assert.equal(decryptSecret(codec, "enc:v1:"), undefined);
     assert.equal(
         decryptSecret(
-            { encrypt: (value) => value, decrypt: () => { throw new Error("bad"); } },
+            {
+                encrypt: (value) => value,
+                decrypt: () => {
+                    throw new Error("bad");
+                },
+            },
             "enc:v1:anything"
         ),
         undefined

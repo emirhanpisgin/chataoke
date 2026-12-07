@@ -26,7 +26,9 @@ function loadConfig(appDataDirectory, appOverrides = {}) {
             return {
                 app: {
                     getPath: (name) =>
-                        name === "appData" ? appDataDirectory : appDataDirectory,
+                        name === "appData"
+                            ? appDataDirectory
+                            : appDataDirectory,
                     getSystemLocale: () => "en-US",
                     ...appOverrides,
                 },

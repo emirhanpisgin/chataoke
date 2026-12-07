@@ -1,6 +1,8 @@
 /** Pure presentation rules shared by the Requests section and its tests. */
 
-export function songFileControlsEnabled(config: Record<string, unknown>): boolean {
+export function songFileControlsEnabled(
+    config: Record<string, unknown>
+): boolean {
     return config.saveCurrentSongToFile === true;
 }
 

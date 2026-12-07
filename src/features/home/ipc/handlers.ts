@@ -10,10 +10,7 @@ import {
     initializeHomeSession,
     subscribeHomeSession,
 } from "../homeSession";
-import {
-    clearQueueHistory,
-    getQueueHistory,
-} from "../streamSessionRuntime";
+import { clearQueueHistory, getQueueHistory } from "../streamSessionRuntime";
 
 function assertTrustedSender(event: Electron.IpcMainInvokeEvent): void {
     if (!isTrustedIpcSender(event)) {

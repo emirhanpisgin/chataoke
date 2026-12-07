@@ -24,7 +24,9 @@ const {
 Module._resolveFilename = originalResolve;
 
 function createFile() {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "melodify-queue-history-"));
+    const dir = fs.mkdtempSync(
+        path.join(os.tmpdir(), "melodify-queue-history-")
+    );
     return { dir, file: path.join(dir, "queue-history.json") };
 }
 
@@ -122,7 +124,10 @@ test("retains 90 days and keeps the active session even when it is oldest", () =
         const loaded = persistence.load();
         assert.equal(loaded.length, 50);
         assert.ok(loaded.some((item) => item.id === "active"));
-        assert.equal(loaded.some((item) => item.id === "expired"), false);
+        assert.equal(
+            loaded.some((item) => item.id === "expired"),
+            false
+        );
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -135,7 +140,10 @@ test("quarantines an unreadable history file", () => {
         const persistence = createQueueHistoryPersistence(file);
         assert.deepEqual(persistence.load(), []);
         const names = fs.readdirSync(dir);
-        assert.equal(names.some((name) => name.includes(".corrupt-")), true);
+        assert.equal(
+            names.some((name) => name.includes(".corrupt-")),
+            true
+        );
     } finally {
         fs.rmSync(dir, { recursive: true, force: true });
     }

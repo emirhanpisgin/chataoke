@@ -18,9 +18,7 @@ test("the credential step heading keeps programmatic focus without the global ri
     const dialog = read(
         "src/features/settings/components/sections/CredentialSetupDialog.tsx"
     );
-    const css = read(
-        "src/features/settings/components/settingsStudio.css"
-    );
+    const css = read("src/features/settings/components/settingsStudio.css");
 
     assert.match(dialog, /headingRef\.current\?\.focus\(\)/);
     assert.match(dialog, /ref=\{headingRef\}/);
@@ -43,5 +41,8 @@ test("real controls keep the Studio focus treatment", () => {
         studio,
         /\.studio-input:focus\s*\{[^}]*border-color:\s*var\(--studio-accent\)[^}]*box-shadow:/s
     );
-    assert.match(studio, /\.studio-input\[aria-invalid="true"\]:focus\s*\{[^}]*box-shadow:/s);
+    assert.match(
+        studio,
+        /\.studio-input\[aria-invalid="true"\]:focus\s*\{[^}]*box-shadow:/s
+    );
 });

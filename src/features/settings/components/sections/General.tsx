@@ -41,7 +41,9 @@ export default function General({
         window.electronAPI
             .getAppVersion()
             .then(setCurrentVersion)
-            .catch((error) => console.error("Failed to load app version", error));
+            .catch((error) =>
+                console.error("Failed to load app version", error)
+            );
     }, []);
 
     const handleReplyLanguageChange = (value: string) => {
@@ -57,8 +59,7 @@ export default function General({
     const updateInFlight = ["checking", "downloading", "installing"].includes(
         status ?? ""
     );
-    const updateReady =
-        status === "available" || status === "downloaded";
+    const updateReady = status === "available" || status === "downloaded";
     const updateFailed = status === "error" || status === "install-error";
     const latestVersion =
         status === "available" ||
@@ -71,9 +72,13 @@ export default function General({
     const showLatestVersion =
         latestVersion !== "—" &&
         latestVersion !== currentVersion &&
-        ["available", "downloading", "downloaded", "installing", "install-error"].includes(
-            status ?? ""
-        );
+        [
+            "available",
+            "downloading",
+            "downloaded",
+            "installing",
+            "install-error",
+        ].includes(status ?? "");
     const updateState = updateReady
         ? "available"
         : updateFailed
@@ -114,14 +119,18 @@ export default function General({
                     id="general-start-with-system"
                     label={t("general.startWithSystem")}
                     checked={config.startOnStartup === true}
-                    onCheckedChange={(enabled) => onConfigChange("startOnStartup", enabled)}
+                    onCheckedChange={(enabled) =>
+                        onConfigChange("startOnStartup", enabled)
+                    }
                 />
                 <Toggle
                     id="general-minimize-to-tray"
                     label={t("general.minimizeToTray")}
                     helper={t("general.minimizeToTrayDesc")}
                     checked={config.minimizeToTray === true}
-                    onCheckedChange={(enabled) => onConfigChange("minimizeToTray", enabled)}
+                    onCheckedChange={(enabled) =>
+                        onConfigChange("minimizeToTray", enabled)
+                    }
                 />
             </SettingGroup>
 
@@ -148,7 +157,9 @@ export default function General({
                     label={t("general.autoUpdate")}
                     helper={t("general.autoUpdateDesc")}
                     checked={autoUpdate}
-                    onCheckedChange={(enabled) => onConfigChange("autoUpdateEnabled", enabled)}
+                    onCheckedChange={(enabled) =>
+                        onConfigChange("autoUpdateEnabled", enabled)
+                    }
                 />
                 <div className="studio-updates" data-state={updateState}>
                     <div className="studio-update-head">
@@ -198,14 +209,10 @@ export default function General({
                         className="studio-update-progress"
                         data-active={status === "downloading"}
                         role={
-                            status === "downloading"
-                                ? "progressbar"
-                                : undefined
+                            status === "downloading" ? "progressbar" : undefined
                         }
                         aria-hidden={status !== "downloading"}
-                        aria-valuemin={
-                            status === "downloading" ? 0 : undefined
-                        }
+                        aria-valuemin={status === "downloading" ? 0 : undefined}
                         aria-valuemax={
                             status === "downloading" ? 100 : undefined
                         }
@@ -308,10 +315,7 @@ export default function General({
                             <strong>{t("general.welcomeGuide")}</strong>
                             <p>{t("general.welcomeGuideDesc")}</p>
                         </div>
-                        <Button
-                            variant="secondary"
-                            onClick={onOpenOnboarding}
-                        >
+                        <Button variant="secondary" onClick={onOpenOnboarding}>
                             {t("general.showWelcomeGuide")}
                         </Button>
                     </div>

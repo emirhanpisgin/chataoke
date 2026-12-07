@@ -28,8 +28,7 @@ export function isTrustedRendererUrl(url: unknown): boolean {
             .replace(/\\/g, "/")
             .toLowerCase();
         return (
-            pathName.endsWith("/index.html") &&
-            pathName.includes("/app.asar/")
+            pathName.endsWith("/index.html") && pathName.includes("/app.asar/")
         );
     }
     if (parsed.protocol === "http:" || parsed.protocol === "https:") {

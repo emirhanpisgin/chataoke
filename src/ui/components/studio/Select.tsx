@@ -88,8 +88,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
         const [activeIndex, setActiveIndex] = useState(() =>
             defaultOpen ? openIndex(options, value, 1) : -1
         );
-        const [menuPosition, setMenuPosition] =
-            useState<SelectPosition | null>(null);
+        const [menuPosition, setMenuPosition] = useState<SelectPosition | null>(
+            null
+        );
 
         const setTriggerRef = useCallback(
             (node: HTMLButtonElement | null) => {
@@ -100,9 +101,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
             [ref]
         );
 
-        const selectedOption = options.find(
-            (option) => option.value === value
-        );
+        const selectedOption = options.find((option) => option.value === value);
         const display = selectedOption?.label ?? placeholder;
 
         const chooseOption = useCallback(
@@ -119,9 +118,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
 
         const openMenu = useCallback(
             (preferredIndex?: number) => {
-                setActiveIndex(
-                    preferredIndex ?? openIndex(options, value, 1)
-                );
+                setActiveIndex(preferredIndex ?? openIndex(options, value, 1));
                 setOpen(true);
             },
             [options, value]
@@ -183,10 +180,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
                         width: rect.width,
                         viewportWidth: window.innerWidth,
                         viewportHeight: window.innerHeight,
-                        desiredHeight: Math.min(
-                            320,
-                            options.length * 34 + 12
-                        ),
+                        desiredHeight: Math.min(320, options.length * 34 + 12),
                     })
                 );
             };
@@ -246,9 +240,9 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
                 : null;
         const portalTheme =
             typeof document !== "undefined"
-                ? triggerRef.current
+                ? (triggerRef.current
                       ?.closest<HTMLElement>("[data-studio-theme]")
-                      ?.getAttribute("data-studio-theme") ?? undefined
+                      ?.getAttribute("data-studio-theme") ?? undefined)
                 : undefined;
 
         const menuStyle: CSSProperties | undefined = menuPosition
@@ -285,15 +279,11 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(
                                     className="studio-select-option"
                                     role="option"
                                     aria-selected={selected}
-                                    aria-disabled={
-                                        option.disabled || undefined
-                                    }
+                                    aria-disabled={option.disabled || undefined}
                                     data-active={
                                         activeIndex === index || undefined
                                     }
-                                    data-disabled={
-                                        option.disabled || undefined
-                                    }
+                                    data-disabled={option.disabled || undefined}
                                     onMouseEnter={() => {
                                         if (!option.disabled) {
                                             setActiveIndex(index);

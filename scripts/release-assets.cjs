@@ -182,13 +182,7 @@ function uploadFileNames(version) {
     ].sort();
 }
 
-function prepareReleaseAssets({
-    rootDir,
-    sourceDir,
-    outputDir,
-    tag,
-    version,
-}) {
+function prepareReleaseAssets({ rootDir, sourceDir, outputDir, tag, version }) {
     const identity = validateReleaseIdentity({ tag, version });
     const expected = expectedAssetNames(identity.version);
 
@@ -205,20 +199,17 @@ function prepareReleaseAssets({
         identity
     );
 
-    const notesPath = path.join(
-        rootDir,
-        `RELEASE-NOTES-${identity.tag}.md`
+    const notesPath = path.join(rootDir, `RELEASE-NOTES-${identity.tag}.md`);
+    statReleaseFile(
+        notesPath,
+        `release notes RELEASE-NOTES-${identity.tag}.md`
     );
-    statReleaseFile(notesPath, `release notes RELEASE-NOTES-${identity.tag}.md`);
 
     fs.rmSync(outputDir, { recursive: true, force: true });
     fs.mkdirSync(outputDir, { recursive: true });
 
     for (const name of expected) {
-        fs.copyFileSync(
-            path.join(sourceDir, name),
-            path.join(outputDir, name)
-        );
+        fs.copyFileSync(path.join(sourceDir, name), path.join(outputDir, name));
     }
     fs.copyFileSync(updatePath, path.join(outputDir, UPDATE_METADATA_FILE));
     fs.copyFileSync(notesPath, path.join(outputDir, NOTES_FILE));
@@ -235,10 +226,9 @@ function prepareReleaseAssets({
     const manifest = {
         tag: identity.tag,
         version: identity.version,
-        files: [
-            ...checksummed,
-            hashRecord(outputDir, CHECKSUM_FILE),
-        ].sort(sortByName),
+        files: [...checksummed, hashRecord(outputDir, CHECKSUM_FILE)].sort(
+            sortByName
+        ),
     };
     fs.writeFileSync(
         path.join(outputDir, MANIFEST_FILE),
@@ -266,7 +256,9 @@ function verifyReleaseAssets({ dir, tag }) {
     }
     const version = normalizeVersion(manifest.version, "manifest version");
     if (normalizedTag !== `v${version}`) {
-        fail(`release manifest tag ${normalizedTag} does not match version ${version}`);
+        fail(
+            `release manifest tag ${normalizedTag} does not match version ${version}`
+        );
     }
 
     const expected = uploadFileNames(version);
@@ -371,13 +363,7 @@ function main() {
             rootDir,
             sourceDir: path.resolve(
                 options.source ||
-                    path.join(
-                        rootDir,
-                        "out",
-                        "make",
-                        "squirrel.windows",
-                        "x64"
-                    )
+                    path.join(rootDir, "out", "make", "squirrel.windows", "x64")
             ),
             outputDir: path.resolve(
                 options.dir || path.join(rootDir, "release-assets")
@@ -404,7 +390,9 @@ function main() {
         return;
     }
 
-    fail("usage: release-assets.cjs <prepare|verify> [--tag vX.Y.Z] [--dir <path>]");
+    fail(
+        "usage: release-assets.cjs <prepare|verify> [--tag vX.Y.Z] [--dir <path>]"
+    );
 }
 
 if (require.main === module) {

@@ -192,10 +192,7 @@ test("main window is locked to 1200x800", () => {
     assert.match(main, /resizable: false/);
     assert.match(main, /maximizable: false/);
     assert.match(main, /!target\.isMaximizable\(\)/);
-    assert.match(
-        readSource("src/renderer/App.tsx"),
-        /canMaximize=\{false\}/
-    );
+    assert.match(readSource("src/renderer/App.tsx"), /canMaximize=\{false\}/);
 });
 
 test("Titlebar geometry matches the Studio shell", () => {
@@ -216,8 +213,14 @@ test("window maximize IPC is allowlisted and wired through preload and main", ()
     assert.ok(INVOKE_CHANNELS.includes("window:isMaximized"));
     assert.ok(LISTEN_CHANNELS.includes("window:maximized"));
     const preload = readSource("src/main/preload.ts");
-    assert.match(preload, /maximize: \(\) => ipcRenderer\.send\("window:maximize"\)/);
-    assert.match(preload, /isMaximized: \(\) => ipcRenderer\.invoke\("window:isMaximized"\)/);
+    assert.match(
+        preload,
+        /maximize: \(\) => ipcRenderer\.send\("window:maximize"\)/
+    );
+    assert.match(
+        preload,
+        /isMaximized: \(\) => ipcRenderer\.invoke\("window:isMaximized"\)/
+    );
     const main = readSource("src/main/index.ts");
     assert.match(main, /ipcMain\.on\("window:maximize"/);
     assert.match(main, /ipcMain\.handle\("window:isMaximized"/);
@@ -237,11 +240,7 @@ test("every Studio theme defines shell surfaces and titlebar tokens", () => {
         "light",
         "dark",
     ]) {
-        assert.match(
-            tokens,
-            new RegExp(`data-studio-theme="${id}"`),
-            id
-        );
+        assert.match(tokens, new RegExp(`data-studio-theme="${id}"`), id);
     }
     assert.match(tokens, /--studio-titlebar:/);
     assert.match(tokens, /--studio-surface:/);
@@ -277,9 +276,7 @@ test("Settings sections all use Studio surfaces instead of legacy sections", () 
         assert.doesNotMatch(source, /@\/ui\/components\/Input/, file);
     }
     assert.match(
-        readSource(
-            "src/features/settings/components/sections/Commands.tsx"
-        ),
+        readSource("src/features/settings/components/sections/Commands.tsx"),
         /studio-command-card/
     );
     assert.match(
@@ -294,12 +291,8 @@ test("Settings sections all use Studio surfaces instead of legacy sections", () 
 
 test("Home uses the main-owned now-playing queue composition and themed actions", () => {
     const home = readSource("src/ui/components/HomePage.tsx");
-    const sessionView = readSource(
-        "src/features/home/HomeSessionView.tsx"
-    );
-    const dialog = readSource(
-        "src/features/home/HomeConnectionsDialog.tsx"
-    );
+    const sessionView = readSource("src/features/home/HomeSessionView.tsx");
+    const dialog = readSource("src/features/home/HomeConnectionsDialog.tsx");
     const homeCss = readSource("src/ui/components/homeStudio.css");
     assert.match(home, /HomeSessionView/);
     assert.match(home, /useHomeSession/);
@@ -323,9 +316,7 @@ test("Settings uses one visible page title and Studio group/nav typography", () 
     const settings = readSource(
         "src/features/settings/components/Settings.tsx"
     );
-    const nav = readSource(
-        "src/ui/components/studio/SectionNav.tsx"
-    );
+    const nav = readSource("src/ui/components/studio/SectionNav.tsx");
     const css = readSource("src/ui/components/studio/studio.css");
     assert.match(settings, /className="studio-settings-title"/);
     assert.match(settings, /navTitle=\{t\("settings\.title"\)\}/);

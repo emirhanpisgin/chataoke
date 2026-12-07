@@ -87,7 +87,9 @@ export async function executeSongRequest(
         const canAnyonePlaySong = Config.get("canAnyonePlaySong") === true;
         const configuredRoles = Config.get("allowedBadges");
         const userRoles = Array.isArray(configuredRoles)
-            ? configuredRoles.filter((role): role is string => typeof role === "string")
+            ? configuredRoles.filter(
+                  (role): role is string => typeof role === "string"
+              )
             : configuredRoles === undefined
               ? ["og", "vip", "subscriber"]
               : [];
@@ -165,10 +167,7 @@ export async function executeSongRequest(
         const result = reject("empty-query");
         if (shouldReplyError && sendReply) {
             await sendReply(
-                `@${ctx.username} ${chatReply(
-                    "emptyQuery",
-                    replyLanguage
-                )}`
+                `@${ctx.username} ${chatReply("emptyQuery", replyLanguage)}`
             );
         }
         return result;
@@ -189,10 +188,7 @@ export async function executeSongRequest(
 
     if (playbackOutcome.status === "failure") {
         settleAdmission("release");
-        const result = reject(
-            playbackOutcome.reason,
-            playbackOutcome.error
-        );
+        const result = reject(playbackOutcome.reason, playbackOutcome.error);
         if (shouldReplyError && sendReply) {
             const errorReply = formatTemplate(
                 Config.get("songRequestErrorTemplate") ||

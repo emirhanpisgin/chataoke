@@ -6,10 +6,7 @@ import {
 import type { CurrentPlaybackSnapshot } from "@/features/spotify/playback/currentPlayback";
 import { homeQueue } from "./homeQueue";
 import { createHomeFixtureSnapshot, homeFixtureEnabled } from "./homeFixture";
-import type {
-    HomeNowPlaying,
-    HomeSessionSnapshot,
-} from "./homeSessionTypes";
+import type { HomeNowPlaying, HomeSessionSnapshot } from "./homeSessionTypes";
 
 let initialized = false;
 let revision = 0;

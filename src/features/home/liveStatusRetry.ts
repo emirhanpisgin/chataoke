@@ -31,8 +31,7 @@ export async function readLiveStatusWithRetry(
             // Treat provider errors as unknown and retry.
         }
         if (attempt < attempts - 1) {
-            const delay =
-                delaysMs[Math.min(attempt, delaysMs.length - 1)] ?? 0;
+            const delay = delaysMs[Math.min(attempt, delaysMs.length - 1)] ?? 0;
             if (delay > 0) await sleep(delay);
         }
     }

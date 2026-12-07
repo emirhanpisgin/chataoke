@@ -23,7 +23,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -32,7 +34,13 @@ function load(stubs, relativePath) {
 }
 
 function loadPreload() {
-    const calls = { send: [], invoke: [], on: [], removeListener: [], removeAllListeners: [] };
+    const calls = {
+        send: [],
+        invoke: [],
+        on: [],
+        removeListener: [],
+        removeAllListeners: [],
+    };
     let exposed;
     const ipcRenderer = {
         send: (channel, data) => calls.send.push([channel, data]),
@@ -41,7 +49,8 @@ function loadPreload() {
             return Promise.resolve("invoked");
         },
         on: (channel, listener) => calls.on.push([channel, listener]),
-        removeListener: (channel, listener) => calls.removeListener.push([channel, listener]),
+        removeListener: (channel, listener) =>
+            calls.removeListener.push([channel, listener]),
         removeAllListeners: (channel) => calls.removeAllListeners.push(channel),
     };
     const electron = {
@@ -81,7 +90,11 @@ test("channel allowlists are immutable and directionally disjoint", () => {
     for (const list of [SEND_CHANNELS, INVOKE_CHANNELS, LISTEN_CHANNELS]) {
         assert.ok(Object.isFrozen(list), "allowlists must be frozen");
         assert.ok(list.length > 0);
-        assert.equal(new Set(list).size, list.length, "allowlists must not contain duplicates");
+        assert.equal(
+            new Set(list).size,
+            list.length,
+            "allowlists must not contain duplicates"
+        );
     }
 
     const send = new Set(SEND_CHANNELS);
@@ -89,11 +102,23 @@ test("channel allowlists are immutable and directionally disjoint", () => {
     const listen = new Set(LISTEN_CHANNELS);
 
     for (const channel of invoke) {
-        assert.equal(send.has(channel), false, `${channel} cannot be both send and invoke`);
-        assert.equal(listen.has(channel), false, `${channel} cannot be both invoke and listen`);
+        assert.equal(
+            send.has(channel),
+            false,
+            `${channel} cannot be both send and invoke`
+        );
+        assert.equal(
+            listen.has(channel),
+            false,
+            `${channel} cannot be both invoke and listen`
+        );
     }
     for (const channel of send) {
-        assert.equal(listen.has(channel), false, `${channel} cannot be both send and listen`);
+        assert.equal(
+            listen.has(channel),
+            false,
+            `${channel} cannot be both send and listen`
+        );
     }
 });
 
@@ -197,7 +222,9 @@ test("removeListener targets the wrapper that was actually registered", () => {
     api.removeListener("config:get", listener);
     api.removeListener("update:status", () => {});
 
-    assert.deepEqual(calls.removeListener, [["update:status", registeredWrapper]]);
+    assert.deepEqual(calls.removeListener, [
+        ["update:status", registeredWrapper],
+    ]);
 });
 
 test("removeAllListeners is limited to event channels", () => {

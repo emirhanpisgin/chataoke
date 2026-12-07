@@ -85,18 +85,28 @@ test("provider status codes map to stable credential failure codes", async () =>
             { clientId: "id", clientSecret: "secret" },
             fakeFetch({ ok: false, status })
         );
-        assert.deepEqual(result, { success: false, code }, `${provider} ${status}`);
+        assert.deepEqual(
+            result,
+            { success: false, code },
+            `${provider} ${status}`
+        );
     }
 });
 
 test("missing fields and network failures never expose provider text or credentials", async () => {
     for (const provider of ["spotify", "twitch", "kick"]) {
         assert.deepEqual(
-            await verifyAppCredentials(provider, { clientId: "", clientSecret: "secret" }),
+            await verifyAppCredentials(provider, {
+                clientId: "",
+                clientSecret: "secret",
+            }),
             { success: false, code: "missing_credentials" }
         );
         assert.deepEqual(
-            await verifyAppCredentials(provider, { clientId: "id", clientSecret: "  " }),
+            await verifyAppCredentials(provider, {
+                clientId: "id",
+                clientSecret: "  ",
+            }),
             { success: false, code: "missing_credentials" }
         );
         const result = await verifyAppCredentials(
@@ -108,7 +118,10 @@ test("missing fields and network failures never expose provider text or credenti
                 )
             )
         );
-        assert.deepEqual(result, { success: false, code: "verification_unavailable" });
+        assert.deepEqual(result, {
+            success: false,
+            code: "verification_unavailable",
+        });
         assert.doesNotMatch(
             JSON.stringify(result),
             /private-id|private-secret|provider sent|access_token/

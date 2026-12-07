@@ -78,9 +78,7 @@ function readSource(relativePath) {
 }
 
 function tagById(html, tagName, id) {
-    const match = html.match(
-        new RegExp(`<${tagName}[^>]*\\bid="${id}"[^>]*>`)
-    );
+    const match = html.match(new RegExp(`<${tagName}[^>]*\\bid="${id}"[^>]*>`));
     assert.ok(match, `missing ${tagName}#${id}`);
     return match[0];
 }
@@ -133,14 +131,13 @@ test("Song Request fields stay mounted and disabled while their toggles are off"
 
     for (const [id] of REQUEST_GATED_FIELDS) {
         const tag = tagById(html, "input", id);
-        assert.ok(isDisabled(tag), `${id} must be disabled while its feature is off`);
+        assert.ok(
+            isDisabled(tag),
+            `${id} must be disabled while its feature is off`
+        );
     }
 
-    const chooser = tagByAriaLabel(
-        html,
-        "button",
-        "requests.chooseFilePath"
-    );
+    const chooser = tagByAriaLabel(html, "button", "requests.chooseFilePath");
     assert.ok(
         isDisabled(chooser),
         "the Choose path button must be disabled while file output is off"
@@ -189,11 +186,7 @@ test("the same Song Request fields become enabled without being remounted", () =
         );
     }
 
-    const chooser = tagByAriaLabel(
-        html,
-        "button",
-        "requests.chooseFilePath"
-    );
+    const chooser = tagByAriaLabel(html, "button", "requests.chooseFilePath");
     assert.equal(isDisabled(chooser), false);
 });
 
@@ -203,7 +196,10 @@ test("disabled Request templates suppress stale validation errors until re-enabl
         path.enabledFieldError(false, "Template must include {title}"),
         undefined
     );
-    assert.equal(path.enabledFieldError(true, "Template must include {title}"), "Template must include {title}");
+    assert.equal(
+        path.enabledFieldError(true, "Template must include {title}"),
+        "Template must include {title}"
+    );
     assert.equal(path.enabledFieldError(true, null), undefined);
 
     const source = readSource(
@@ -256,7 +252,10 @@ test("Command reply templates stay mounted and disabled while their toggles are 
 
     for (const [id] of COMMAND_GATED_FIELDS) {
         const tag = tagById(html, "input", id);
-        assert.ok(isDisabled(tag), `${id} must be disabled while its toggle is off`);
+        assert.ok(
+            isDisabled(tag),
+            `${id} must be disabled while its toggle is off`
+        );
     }
 
     for (const value of [
@@ -266,7 +265,10 @@ test("Command reply templates stay mounted and disabled while their toggles are 
         "Volume failed: {error}",
         "Current volume {volume}",
     ]) {
-        assert.match(html, new RegExp(`value="${value.replace(/[\\{]/g, "\\$&")}"`));
+        assert.match(
+            html,
+            new RegExp(`value="${value.replace(/[\\{]/g, "\\$&")}"`)
+        );
     }
 });
 

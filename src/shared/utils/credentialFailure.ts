@@ -22,8 +22,7 @@ export interface CredentialVerificationFailure {
 }
 
 export type CredentialVerificationResult =
-    | CredentialVerificationSuccess
-    | CredentialVerificationFailure;
+    CredentialVerificationSuccess | CredentialVerificationFailure;
 
 /** Translation key for a credential failure code, or null when unknown. */
 export function credentialFailureMessageKey(code: unknown): string | null {

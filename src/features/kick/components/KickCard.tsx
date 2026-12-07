@@ -16,7 +16,9 @@ export default function KickCard() {
     const [kickUsername, setKickUsername] = useState<string | null>(null);
     const [authenticated, setAuthenticated] = useState(false);
     const [authStatusKnown, setAuthStatusKnown] = useState(false);
-    const [listeningToChat, setListeningToChat] = useState<boolean | null>(null);
+    const [listeningToChat, setListeningToChat] = useState<boolean | null>(
+        null
+    );
     const [chatStatusKnown, setChatStatusKnown] = useState(false);
     const [showSetup, setShowSetup] = useState(false);
     const [kickRedirectUri, setKickRedirectUri] =
@@ -146,7 +148,9 @@ export default function KickCard() {
             });
             if (!result || result.success !== true) {
                 const messageKey = credentialFailureMessageKey(result?.code);
-                setError(messageKey ? t(messageKey) : t("common.secretsSaveError"));
+                setError(
+                    messageKey ? t(messageKey) : t("common.secretsSaveError")
+                );
                 return;
             }
             setError(null);
@@ -278,26 +282,29 @@ export default function KickCard() {
                 </div>
 
                 <div
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium text-center ${hasSecrets === null || !authStatusKnown || !chatStatusKnown
-                        ? "bg-zinc-700/40 text-zinc-300 border border-zinc-600/50"
-                        : view.badge === "listening"
-                            ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                            : view.badge === "chat-unavailable"
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium text-center ${
+                        hasSecrets === null ||
+                        !authStatusKnown ||
+                        !chatStatusKnown
+                            ? "bg-zinc-700/40 text-zinc-300 border border-zinc-600/50"
+                            : view.badge === "listening"
+                              ? "bg-green-500/20 text-green-300 border border-green-500/30"
+                              : view.badge === "chat-unavailable"
                                 ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/30"
                                 : view.badge === "ready"
-                                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                                    : "bg-red-500/20 text-red-300 border border-red-500/30"
-                        }`}
+                                  ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                  : "bg-red-500/20 text-red-300 border border-red-500/30"
+                    }`}
                 >
                     {hasSecrets === null || !authStatusKnown || !chatStatusKnown
                         ? t("common.checking")
                         : view.badge === "listening"
-                        ? `✓ ${t("common.listeningToChat")}`
-                        : view.badge === "chat-unavailable"
+                          ? `✓ ${t("common.listeningToChat")}`
+                          : view.badge === "chat-unavailable"
                             ? `⚠ ${t("common.connectToChat")}`
                             : view.badge === "ready"
-                                ? `🔗 ${t("common.readyToConnect")}`
-                                : `⚙ ${t("common.setupRequired")}`}
+                              ? `🔗 ${t("common.readyToConnect")}`
+                              : `⚙ ${t("common.setupRequired")}`}
                 </div>
             </div>
 
@@ -316,8 +323,8 @@ export default function KickCard() {
                             {hasSecrets === null
                                 ? t("common.checking")
                                 : hasSecrets
-                                    ? t("common.configured")
-                                    : t("common.notSet")}
+                                  ? t("common.configured")
+                                  : t("common.notSet")}
                         </p>
                     </div>
 
@@ -334,8 +341,8 @@ export default function KickCard() {
                             {authenticated === null
                                 ? t("common.checking")
                                 : authenticated
-                                    ? t("authentication.authenticated")
-                                    : t("authentication.notAuthenticated")}
+                                  ? t("authentication.authenticated")
+                                  : t("authentication.notAuthenticated")}
                         </p>
                     </div>
 
@@ -349,31 +356,34 @@ export default function KickCard() {
                             ></div>
                         </div>
                         <div className="text-xs text-zinc-300 mt-0.5 leading-none">
-                            {!chatStatusKnown
-                                ? t("common.checking")
-                                : listeningToChat === true
-                                    ? t("common.activeListening")
-                                    : authenticated
-                                        ? (
-                                            <span className="inline-flex items-center gap-2">
-                                                <span>{t("common.couldNotConnectToChat")}</span>
-                                                <button
-                                                    type="button"
-                                                    onClick={handleRetryChat}
-                                                    disabled={refreshInProgress}
-                                                    aria-label={t("common.retry")}
-                                                    className={`inline-flex items-center justify-center w-4 h-4 rounded ${refreshInProgress
-                                                        ? "bg-white/10 cursor-not-allowed"
-                                                        : "bg-transparent hover:bg-white/10"
-                                                        }`}
-                                                >
-                                                    <RefreshCw
-                                                        className={`w-3 h-3 ${refreshInProgress ? "animate-spin" : ""}`}
-                                                    />
-                                                </button>
-                                            </span>
-                                        )
-                                        : t("common.notConnected")}
+                            {!chatStatusKnown ? (
+                                t("common.checking")
+                            ) : listeningToChat === true ? (
+                                t("common.activeListening")
+                            ) : authenticated ? (
+                                <span className="inline-flex items-center gap-2">
+                                    <span>
+                                        {t("common.couldNotConnectToChat")}
+                                    </span>
+                                    <button
+                                        type="button"
+                                        onClick={handleRetryChat}
+                                        disabled={refreshInProgress}
+                                        aria-label={t("common.retry")}
+                                        className={`inline-flex items-center justify-center w-4 h-4 rounded ${
+                                            refreshInProgress
+                                                ? "bg-white/10 cursor-not-allowed"
+                                                : "bg-transparent hover:bg-white/10"
+                                        }`}
+                                    >
+                                        <RefreshCw
+                                            className={`w-3 h-3 ${refreshInProgress ? "animate-spin" : ""}`}
+                                        />
+                                    </button>
+                                </span>
+                            ) : (
+                                t("common.notConnected")
+                            )}
                         </div>
                     </div>
                 </div>
@@ -406,10 +416,11 @@ export default function KickCard() {
                             }
                             disabled={refreshInProgress}
                             aria-label={t("common.refresh")}
-                            className={`w-10 h-10 flex items-center justify-center text-white rounded-md transition-colors ${refreshInProgress
-                                ? "bg-white/10 cursor-not-allowed"
-                                : "bg-transparent hover:bg-white/10"
-                                }`}
+                            className={`w-10 h-10 flex items-center justify-center text-white rounded-md transition-colors ${
+                                refreshInProgress
+                                    ? "bg-white/10 cursor-not-allowed"
+                                    : "bg-transparent hover:bg-white/10"
+                            }`}
                         >
                             <RefreshCw
                                 className={`w-5 h-5 ${refreshInProgress ? "animate-spin" : ""}`}
@@ -419,11 +430,16 @@ export default function KickCard() {
                 ) : (
                     <button
                         onClick={() => handleLogin()}
-                        disabled={authInProgress || hasSecrets === null || !authStatusKnown}
-                        className={`w-full font-semibold py-2 px-4 rounded-md transition-colors flex items-center justify-center gap-2 ${authInProgress
-                            ? "bg-gray-500 cursor-not-allowed"
-                            : "bg-kick-green hover:bg-kick-green-dark"
-                            } text-black`}
+                        disabled={
+                            authInProgress ||
+                            hasSecrets === null ||
+                            !authStatusKnown
+                        }
+                        className={`w-full font-semibold py-2 px-4 rounded-md transition-colors flex items-center justify-center gap-2 ${
+                            authInProgress
+                                ? "bg-gray-500 cursor-not-allowed"
+                                : "bg-kick-green hover:bg-kick-green-dark"
+                        } text-black`}
                     >
                         {!authStatusKnown || hasSecrets === null ? (
                             t("common.checking")

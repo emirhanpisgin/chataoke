@@ -74,7 +74,10 @@ test("config update keeps settable fields and drops credentials, flags and unkno
     }
 
     const serialized = JSON.stringify(patch);
-    assert.doesNotMatch(serialized, /kick-access-secret|spotify-refresh-secret|twitch-client-secret|verifier-secret/);
+    assert.doesNotMatch(
+        serialized,
+        /kick-access-secret|spotify-refresh-secret|twitch-client-secret|verifier-secret/
+    );
     for (const key of [
         "kickAccessToken",
         "spotifyRefreshToken",
@@ -133,7 +136,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -229,14 +234,17 @@ test("config:set persists only allowlisted fields and keeps side effects", () =>
     const handler = harness.handlers.get("config:set");
     assert.equal(typeof handler, "function");
 
-    handler({}, {
-        language: "tr",
-        startOnStartup: true,
-        saveCurrentSongToFile: true,
-        kickClientSecret: "kick-client-secret",
-        hasKickAccessToken: true,
-        unknownKey: "nope",
-    });
+    handler(
+        {},
+        {
+            language: "tr",
+            startOnStartup: true,
+            saveCurrentSongToFile: true,
+            kickClientSecret: "kick-client-secret",
+            hasKickAccessToken: true,
+            unknownKey: "nope",
+        }
+    );
 
     assert.deepEqual(harness.writes, [
         {
@@ -245,9 +253,7 @@ test("config:set persists only allowlisted fields and keeps side effects", () =>
             saveCurrentSongToFile: true,
         },
     ]);
-    assert.deepEqual(harness.loginItems, [
-        { openAtLogin: true },
-    ]);
+    assert.deepEqual(harness.loginItems, [{ openAtLogin: true }]);
     assert.equal(harness.saving.started, 1);
     assert.equal(harness.saving.stopped, 0);
 });
@@ -258,7 +264,10 @@ test("config:set ignores credential-only, flag-only and malformed payloads", () 
 
     assert.doesNotThrow(() => handler({}, null));
     assert.doesNotThrow(() =>
-        handler({}, { kickAccessToken: "secret", spotifyClientSecret: "secret" })
+        handler(
+            {},
+            { kickAccessToken: "secret", spotifyClientSecret: "secret" }
+        )
     );
     assert.doesNotThrow(() => handler({}, { hasSpotifyAccessToken: true }));
     assert.doesNotThrow(() => handler({}, "not-an-object"));

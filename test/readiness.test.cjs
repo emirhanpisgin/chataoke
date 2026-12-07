@@ -152,18 +152,9 @@ test("Spotify hasSession reports provider failure separately from no active devi
 
 test("Spotify presence ticks stay truthful after ready", async () => {
     const homeConnections = require("../src/features/home/homeConnections");
-    assert.equal(
-        typeof homeConnections.shouldCheckSpotifyPresence,
-        "function"
-    );
-    assert.equal(
-        typeof homeConnections.readHomePresence,
-        "function"
-    );
-    assert.equal(
-        typeof homeConnections.applyPresenceReads,
-        "function"
-    );
+    assert.equal(typeof homeConnections.shouldCheckSpotifyPresence, "function");
+    assert.equal(typeof homeConnections.readHomePresence, "function");
+    assert.equal(typeof homeConnections.applyPresenceReads, "function");
 
     let flags = {
         spotify: {
@@ -191,12 +182,7 @@ test("Spotify presence ticks stay truthful after ready", async () => {
         "a ready session must continue to be checked"
     );
 
-    const providerTicks = [
-        false,
-        new Error("network unavailable"),
-        null,
-        true,
-    ];
+    const providerTicks = [false, new Error("network unavailable"), null, true];
     let providerIndex = 0;
     const bridge = {
         invoke: async (channel) => {
@@ -328,7 +314,10 @@ function twitchHarness(options = {}) {
     const listener = loadWithStubs(
         {
             ws: FakeWebSocket,
-            "@/core/config": { __esModule: true, default: { get: (key) => config[key] } },
+            "@/core/config": {
+                __esModule: true,
+                default: { get: (key) => config[key] },
+            },
             "@/core/logging": {
                 logInfo() {},
                 logError() {},
@@ -421,9 +410,7 @@ test("Twitch is not listening until both required subscriptions are accepted", a
             }
             if (url.includes("eventsub/subscriptions")) {
                 const body =
-                    typeof init.body === "string"
-                        ? JSON.parse(init.body)
-                        : {};
+                    typeof init.body === "string" ? JSON.parse(init.body) : {};
                 if (body.type === "channel.chat.message") {
                     return chatSubscription;
                 }
@@ -439,19 +426,13 @@ test("Twitch is not listening until both required subscriptions are accepted", a
         await harness.listener.listenToChat(harness.window);
         assert.equal(harness.sockets.length, 1);
         assert.equal(harness.listener.isListening, false);
-        assert.equal(
-            harness.listener.getTwitchReadinessState(),
-            "connecting"
-        );
+        assert.equal(harness.listener.getTwitchReadinessState(), "connecting");
 
         const socket = harness.sockets[0];
         socket.emit("open");
         assert.equal(harness.listener.isListening, false);
         harness.emitWelcome(socket);
-        assert.equal(
-            harness.listener.getTwitchReadinessState(),
-            "subscribing"
-        );
+        assert.equal(harness.listener.getTwitchReadinessState(), "subscribing");
         assert.equal(harness.listener.isListening, false);
         assert.deepEqual(harness.sent, []);
 
@@ -476,9 +457,7 @@ test("Twitch subscription failure never becomes ready and clears state", async (
             }
             if (url.includes("eventsub/subscriptions")) {
                 const body =
-                    typeof init.body === "string"
-                        ? JSON.parse(init.body)
-                        : {};
+                    typeof init.body === "string" ? JSON.parse(init.body) : {};
                 return body.type === "channel.chat.message"
                     ? jsonResponse(202, {
                           data: [{ id: "chat-subscription" }],
@@ -515,10 +494,7 @@ test("Twitch subscription failure never becomes ready and clears state", async (
         assert.equal(harness.listener.getTwitchReadinessState(), "stopped");
         await harness.listener.listenToChat(harness.window);
         assert.equal(harness.sockets.length, failedSocketCount + 1);
-        assert.equal(
-            harness.listener.getTwitchReadinessState(),
-            "connecting"
-        );
+        assert.equal(harness.listener.getTwitchReadinessState(), "connecting");
     } finally {
         harness.restore();
     }
@@ -557,9 +533,7 @@ test("Twitch stop clears connecting state before subscriptions are ready", async
             }
             if (url.includes("eventsub/subscriptions")) {
                 const body =
-                    typeof init.body === "string"
-                        ? JSON.parse(init.body)
-                        : {};
+                    typeof init.body === "string" ? JSON.parse(init.body) : {};
                 return body.type === "channel.chat.message"
                     ? chatSubscription
                     : jsonResponse(202, {
@@ -587,10 +561,7 @@ test("Twitch stop clears connecting state before subscriptions are ready", async
         await flush();
         assert.equal(harness.listener.isListening, false);
         assert.equal(harness.listener.getTwitchReadinessState(), "stopped");
-        assert.equal(
-            harness.sent.includes("twitch:chatConnected"),
-            false
-        );
+        assert.equal(harness.sent.includes("twitch:chatConnected"), false);
     } finally {
         harness.restore();
     }

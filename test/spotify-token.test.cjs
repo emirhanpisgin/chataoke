@@ -45,7 +45,8 @@ let player;
 try {
     Module._load = function (request, parent, isMain) {
         if (request === "spotify-web-api-node") return FakeSpotifyWebApi;
-        if (request === "@/core/config") return { __esModule: true, default: config };
+        if (request === "@/core/config")
+            return { __esModule: true, default: config };
         if (request === "@/core/logging") return logging;
         if (request === "@/core/logging/utils") {
             return { redactSecrets: (value) => value };
@@ -84,7 +85,11 @@ test("concurrent Spotify refresh requests share one token refresh", async () => 
 
     const first = refreshSpotifyAccessToken();
     const second = refreshSpotifyAccessToken();
-    assert.equal(refreshCalls, 1, "both callers must share the in-flight refresh");
+    assert.equal(
+        refreshCalls,
+        1,
+        "both callers must share the in-flight refresh"
+    );
 
     gate.resolve();
     assert.deepEqual(await Promise.all([first, second]), [true, true]);

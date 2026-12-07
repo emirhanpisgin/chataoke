@@ -110,16 +110,15 @@ export default function App() {
                 const completed =
                     (config as { onboardingCompleted?: unknown } | null)
                         ?.onboardingCompleted === true;
-                if (
-                    hasExistingProviderSetup(config) &&
-                    !completed
-                ) {
+                if (hasExistingProviderSetup(config) && !completed) {
                     window.electronAPI.send("config:set", {
                         onboardingCompleted: true,
                     });
                 }
             })
-            .catch(() => {});
+            .catch((error) => {
+                console.warn("Failed to read onboarding state", error);
+            });
     }, [isTestMode]);
 
     useEffect(() => {
@@ -188,11 +187,7 @@ export default function App() {
                     showSettings={!onboardingOpen}
                 />
                 {settingsVisibility.mounted && (
-                    <div
-                        hidden={
-                            !settingsVisibility.open || onboardingOpen
-                        }
-                    >
+                    <div hidden={!settingsVisibility.open || onboardingOpen}>
                         <Settings
                             onClose={handleCloseSettings}
                             active={settingsVisibility.open}

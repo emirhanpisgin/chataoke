@@ -12,7 +12,8 @@ try {
         if (request === "@/shared/utils/externalUrl") return externalUrl;
         return originalLoad.call(this, request, parent, isMain);
     };
-    applyNavigationGuards = require("../src/main/navigationGuard").applyNavigationGuards;
+    applyNavigationGuards =
+        require("../src/main/navigationGuard").applyNavigationGuards;
 } finally {
     Module._load = originalLoad;
 }
@@ -20,7 +21,10 @@ const { isSafeExternalUrl } = externalUrl;
 
 const fs = require("node:fs");
 const path = require("node:path");
-const { isLoopbackHost, loopbackHostForRedirect } = require("../src/shared/utils/loopbackHost");
+const {
+    isLoopbackHost,
+    loopbackHostForRedirect,
+} = require("../src/shared/utils/loopbackHost");
 const {
     KICK_REDIRECT_URI,
     SPOTIFY_REDIRECT_URI,
@@ -48,7 +52,12 @@ function collectOpenExternalLiterals() {
 }
 
 function fakeContents(currentUrl = "http://localhost:3000/index.html") {
-    const captured = { open: null, navigate: null, redirect: null, frameNavigate: null };
+    const captured = {
+        open: null,
+        navigate: null,
+        redirect: null,
+        frameNavigate: null,
+    };
     return {
         captured,
         getURL: () => currentUrl,
@@ -58,7 +67,8 @@ function fakeContents(currentUrl = "http://localhost:3000/index.html") {
         on(event, listener) {
             if (event === "will-navigate") captured.navigate = listener;
             if (event === "will-redirect") captured.redirect = listener;
-            if (event === "will-frame-navigate") captured.frameNavigate = listener;
+            if (event === "will-frame-navigate")
+                captured.frameNavigate = listener;
         },
     };
 }
@@ -117,27 +127,37 @@ test("safe external URLs are limited to http and https", () => {
 test("window.open is denied and valid web URLs open externally", () => {
     const contents = fakeContents();
     const opened = [];
-    applyNavigationGuards(contents, { openExternal: (url) => opened.push(url) });
+    applyNavigationGuards(contents, {
+        openExternal: (url) => opened.push(url),
+    });
 
     assert.equal(typeof contents.captured.open, "function");
-    assert.deepEqual(contents.captured.open({ url: "https://kick.com/dashboard" }), {
-        action: "deny",
-    });
+    assert.deepEqual(
+        contents.captured.open({ url: "https://kick.com/dashboard" }),
+        {
+            action: "deny",
+        }
+    );
     assert.deepEqual(opened, ["https://kick.com/dashboard"]);
 
     assert.deepEqual(contents.captured.open({ url: "javascript:alert(1)" }), {
         action: "deny",
     });
-    assert.deepEqual(contents.captured.open({ url: "file:///C:/Windows/System32/cmd.exe" }), {
-        action: "deny",
-    });
+    assert.deepEqual(
+        contents.captured.open({ url: "file:///C:/Windows/System32/cmd.exe" }),
+        {
+            action: "deny",
+        }
+    );
     assert.deepEqual(opened, ["https://kick.com/dashboard"]);
 });
 
 test("in-app navigation is allowed while external navigation opens externally", () => {
     const contents = fakeContents("http://localhost:3000/index.html");
     const opened = [];
-    applyNavigationGuards(contents, { openExternal: (url) => opened.push(url) });
+    applyNavigationGuards(contents, {
+        openExternal: (url) => opened.push(url),
+    });
 
     const sameOrigin = navigateEvent();
     contents.captured.navigate(sameOrigin, "http://localhost:3000/settings");
@@ -163,7 +183,9 @@ test("in-app navigation is allowed while external navigation opens externally", 
 test("server redirects are subject to the same navigation policy", () => {
     const contents = fakeContents();
     const opened = [];
-    applyNavigationGuards(contents, { openExternal: (url) => opened.push(url) });
+    applyNavigationGuards(contents, {
+        openExternal: (url) => opened.push(url),
+    });
     assert.equal(typeof contents.captured.redirect, "function");
 
     const allowed = navigationDetails("http://localhost:3000/callback");
@@ -184,23 +206,33 @@ test("server redirects are subject to the same navigation policy", () => {
 test("subframe navigation is denied outside the app origin without opening a browser", () => {
     const contents = fakeContents();
     const opened = [];
-    applyNavigationGuards(contents, { openExternal: (url) => opened.push(url) });
+    applyNavigationGuards(contents, {
+        openExternal: (url) => opened.push(url),
+    });
     assert.equal(typeof contents.captured.frameNavigate, "function");
 
-    const subframeExternal = navigationDetails("https://evil.example.com/frame", {
-        isMainFrame: false,
-    });
+    const subframeExternal = navigationDetails(
+        "https://evil.example.com/frame",
+        {
+            isMainFrame: false,
+        }
+    );
     contents.captured.frameNavigate(subframeExternal);
     assert.equal(subframeExternal.defaultPrevented, true);
     assert.deepEqual(opened, []);
 
-    const subframeSameOrigin = navigationDetails("http://localhost:3000/frame", {
-        isMainFrame: false,
-    });
+    const subframeSameOrigin = navigationDetails(
+        "http://localhost:3000/frame",
+        {
+            isMainFrame: false,
+        }
+    );
     contents.captured.frameNavigate(subframeSameOrigin);
     assert.equal(subframeSameOrigin.defaultPrevented, false);
 
-    const mainFrame = navigationDetails("https://kick.com/", { isMainFrame: true });
+    const mainFrame = navigationDetails("https://kick.com/", {
+        isMainFrame: true,
+    });
     contents.captured.frameNavigate(mainFrame);
     assert.equal(mainFrame.defaultPrevented, false);
     assert.deepEqual(opened, []);
@@ -211,7 +243,9 @@ test("file-based windows do not treat arbitrary file paths as same-origin", () =
         "file:///C:/app/resources/app.asar/.webpack/renderer/main_window/index.html";
     const contents = fakeContents(appUrl);
     const opened = [];
-    applyNavigationGuards(contents, { openExternal: (url) => opened.push(url) });
+    applyNavigationGuards(contents, {
+        openExternal: (url) => opened.push(url),
+    });
 
     const sibling = navigationDetails(
         "file:///C:/app/resources/app.asar/.webpack/renderer/main_window/other.html"
@@ -263,7 +297,13 @@ test("plain HTTP is only accepted for loopback hosts", () => {
 });
 
 test("loopback host detection stays strict", () => {
-    for (const host of ["localhost", "127.0.0.1", "::1", "[::1]", "LOCALHOST"]) {
+    for (const host of [
+        "localhost",
+        "127.0.0.1",
+        "::1",
+        "[::1]",
+        "LOCALHOST",
+    ]) {
         assert.equal(isLoopbackHost(host), true, host);
     }
     for (const host of [
@@ -281,15 +321,28 @@ test("loopback host detection stays strict", () => {
         assert.equal(isLoopbackHost(host), false, String(host));
     }
 
-    assert.equal(loopbackHostForRedirect("http://127.0.0.1:8888/callback"), "127.0.0.1");
-    assert.equal(loopbackHostForRedirect("http://localhost:8889/callback"), "localhost");
+    assert.equal(
+        loopbackHostForRedirect("http://127.0.0.1:8888/callback"),
+        "127.0.0.1"
+    );
+    assert.equal(
+        loopbackHostForRedirect("http://localhost:8889/callback"),
+        "localhost"
+    );
     assert.equal(loopbackHostForRedirect("https://[::1]:8890/callback"), "::1");
-    assert.equal(loopbackHostForRedirect("https://evil.example.com/callback"), "localhost");
+    assert.equal(
+        loopbackHostForRedirect("https://evil.example.com/callback"),
+        "localhost"
+    );
     assert.equal(loopbackHostForRedirect("not a url"), "localhost");
 });
 
 test("the app's own loopback redirect URIs remain acceptable", () => {
-    for (const uri of [KICK_REDIRECT_URI, SPOTIFY_REDIRECT_URI, TWITCH_REDIRECT_URI]) {
+    for (const uri of [
+        KICK_REDIRECT_URI,
+        SPOTIFY_REDIRECT_URI,
+        TWITCH_REDIRECT_URI,
+    ]) {
         assert.equal(isSafeExternalUrl(uri), true, uri);
     }
 });

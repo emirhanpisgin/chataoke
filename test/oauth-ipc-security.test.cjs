@@ -14,7 +14,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -101,7 +103,9 @@ function kickAuthHarness() {
         kickRedirectUri: "http://localhost:8889/callback",
         codeVerifier: "verifier",
     };
-    const { createOAuthFlowStore } = require("../src/shared/utils/oauthFlowStore");
+    const {
+        createOAuthFlowStore,
+    } = require("../src/shared/utils/oauthFlowStore");
     const flowStore = createOAuthFlowStore();
     const capture = {
         url: null,
@@ -124,10 +128,17 @@ function kickAuthHarness() {
         express: expressStub(capture),
         electron: {
             BrowserWindow: {},
-            shell: { openExternal: (url) => { capture.url = url; } },
+            shell: {
+                openExternal: (url) => {
+                    capture.url = url;
+                },
+            },
             ipcMain: { emit() {} },
         },
-        "@/core/config": { __esModule: true, default: configStub(values, writes) },
+        "@/core/config": {
+            __esModule: true,
+            default: configStub(values, writes),
+        },
         "@/core/logging": { logInfo() {}, logError() {}, logDebug() {} },
         "@/core/logging/utils": { redactSecrets: (value) => value },
         "@/shared/utils/credentialVerification": require("../src/shared/utils/credentialVerification"),
@@ -147,7 +158,13 @@ function kickAuthHarness() {
             },
         },
     };
-    return { ...load(stubs, "src/features/kick/auth/server.ts"), capture, values, writes, client };
+    return {
+        ...load(stubs, "src/features/kick/auth/server.ts"),
+        capture,
+        values,
+        writes,
+        client,
+    };
 }
 
 function twitchAuthHarness(options = {}) {
@@ -156,7 +173,9 @@ function twitchAuthHarness(options = {}) {
         twitchClientSecret: "client-secret",
         codeVerifier: "verifier",
     };
-    const { createOAuthFlowStore } = require("../src/shared/utils/oauthFlowStore");
+    const {
+        createOAuthFlowStore,
+    } = require("../src/shared/utils/oauthFlowStore");
     const flowStore = createOAuthFlowStore();
     const capture = {
         url: null,
@@ -190,7 +209,11 @@ function twitchAuthHarness(options = {}) {
         express: expressStub(capture),
         electron: {
             BrowserWindow: {},
-            shell: { openExternal: (url) => { capture.url = url; } },
+            shell: {
+                openExternal: (url) => {
+                    capture.url = url;
+                },
+            },
             ipcMain: { emit() {} },
         },
         "@/core/config": { __esModule: true, default: configStub(values) },
@@ -202,7 +225,9 @@ function twitchAuthHarness(options = {}) {
             generateCodeChallenge: () => "challenge",
         },
         "@/shared/utils/oauthFlowStore": { oauthFlows: flowStore },
-        "@/shared/constants": { TWITCH_REDIRECT_URI: "http://localhost:8890/callback" },
+        "@/shared/constants": {
+            TWITCH_REDIRECT_URI: "http://localhost:8890/callback",
+        },
         "@/shared/utils/loopbackHost": require("../src/shared/utils/loopbackHost"),
         "@/shared/authResultPage": require("../src/shared/authResultPage"),
         "@/features/twitch/chat/listener": { listenToChat() {} },
@@ -221,7 +246,14 @@ function twitchAuthHarness(options = {}) {
         },
     };
     const loaded = load(stubs, "src/features/twitch/auth/server.ts");
-    return { ...loaded, capture, values, restoreFetch: () => { global.fetch = realFetch; } };
+    return {
+        ...loaded,
+        capture,
+        values,
+        restoreFetch: () => {
+            global.fetch = realFetch;
+        },
+    };
 }
 
 function spotifyAuthHarness(options = {}) {
@@ -242,7 +274,11 @@ function spotifyAuthHarness(options = {}) {
             capture.grants.push(code);
             if (options.grantGate) await options.grantGate.promise;
             return {
-                body: { access_token: "access", refresh_token: "refresh", expires_in: 3600 },
+                body: {
+                    access_token: "access",
+                    refresh_token: "refresh",
+                    expires_in: 3600,
+                },
             };
         },
         setAccessToken() {},
@@ -253,10 +289,17 @@ function spotifyAuthHarness(options = {}) {
         express: expressStub(capture),
         electron: { BrowserWindow: {} },
         "@/core/config": { __esModule: true, default: configStub(values) },
-        "@/core/logging": { logInfo() {}, logError() {}, logWarn() {}, logDebug() {} },
+        "@/core/logging": {
+            logInfo() {},
+            logError() {},
+            logWarn() {},
+            logDebug() {},
+        },
         "@/core/logging/utils": { redactSecrets: (value) => value },
         "@/shared/utils/credentialVerification": require("../src/shared/utils/credentialVerification"),
-        "@/shared/constants": { SPOTIFY_REDIRECT_URI: "http://127.0.0.1:8888/callback" },
+        "@/shared/constants": {
+            SPOTIFY_REDIRECT_URI: "http://127.0.0.1:8888/callback",
+        },
         "@/shared/utils/loopbackHost": require("../src/shared/utils/loopbackHost"),
         "@/shared/authResultPage": require("../src/shared/authResultPage"),
         "@/features/spotify/playback/player": {
@@ -276,7 +319,12 @@ function spotifyAuthHarness(options = {}) {
             },
         },
     };
-    return { ...load(stubs, "src/features/spotify/auth/server.ts"), capture, values, api };
+    return {
+        ...load(stubs, "src/features/spotify/auth/server.ts"),
+        capture,
+        values,
+        api,
+    };
 }
 
 test("Kick callback rejects a mismatched OAuth state before exchanging the code", async () => {
@@ -346,7 +394,11 @@ test("Twitch callback accepts the matching OAuth state", async () => {
 test("Spotify callback rejects a mismatched OAuth state before the grant", async () => {
     const harness = spotifyAuthHarness();
     const state = await harness.startSpotifyAuthServer({});
-    assert.equal(typeof state, "string", "server must return the expected state");
+    assert.equal(
+        typeof state,
+        "string",
+        "server must return the expected state"
+    );
 
     const res = response();
     await harness.capture.handler(
@@ -433,7 +485,9 @@ test("Twitch callback completing after logout cannot save or announce authentica
         assert.equal(res.statusCode, 409);
         assert.equal(harness.capture.updates.length, 0);
         assert.equal(
-            harness.capture.sends.some((args) => args[1] === "twitch:authenticated"),
+            harness.capture.sends.some(
+                (args) => args[1] === "twitch:authenticated"
+            ),
             false
         );
     } finally {
@@ -458,7 +512,9 @@ test("Spotify callback completing after logout cannot save or announce authentic
     assert.equal(res.statusCode, 409);
     assert.equal(harness.capture.saves, 0);
     assert.equal(
-        harness.capture.sends.some((args) => args[1] === "spotify:authenticated"),
+        harness.capture.sends.some(
+            (args) => args[1] === "spotify:authenticated"
+        ),
         false
     );
 });
@@ -486,7 +542,12 @@ function kickIpcHarness() {
             __esModule: true,
             default: configStub(values, writes),
         },
-        "@/core/logging": { logInfo() {}, logError() {}, logWarn() {}, logDebug() {} },
+        "@/core/logging": {
+            logInfo() {},
+            logError() {},
+            logWarn() {},
+            logDebug() {},
+        },
         "@/core/logging/utils": { redactSecrets: (value) => value },
         "@/shared/utils/credentialVerification": require("../src/shared/utils/credentialVerification"),
         "@/features/kick/auth/server": {
@@ -548,8 +609,16 @@ function twitchIpcHarness() {
             },
             BrowserWindow: { fromWebContents: () => undefined },
         },
-        "@/core/config": { __esModule: true, default: configStub(values, writes) },
-        "@/core/logging": { logInfo() {}, logError() {}, logWarn() {}, logDebug() {} },
+        "@/core/config": {
+            __esModule: true,
+            default: configStub(values, writes),
+        },
+        "@/core/logging": {
+            logInfo() {},
+            logError() {},
+            logWarn() {},
+            logDebug() {},
+        },
         "@/core/logging/utils": { redactSecrets: (value) => value },
         "@/shared/utils/credentialVerification": require("../src/shared/utils/credentialVerification"),
         "@/features/twitch/auth/server": {
@@ -610,15 +679,24 @@ function spotifyIpcHarness() {
             shell: { openExternal() {} },
         },
         "ps-list": { __esModule: true, default: async () => [] },
-        "child_process": { exec() {} },
+        child_process: { exec() {} },
         util: { promisify: () => async () => ({ stdout: "" }) },
-        "@/core/config": { __esModule: true, default: configStub(values, writes) },
-        "@/core/logging": { logInfo() {}, logError() {}, logWarn() {}, logDebug() {} },
+        "@/core/config": {
+            __esModule: true,
+            default: configStub(values, writes),
+        },
+        "@/core/logging": {
+            logInfo() {},
+            logError() {},
+            logWarn() {},
+            logDebug() {},
+        },
         "@/core/logging/utils": { redactSecrets: (value) => value },
         "@/shared/utils/credentialVerification": require("../src/shared/utils/credentialVerification"),
         "@/features/spotify/playback/player": {
             getSpotifyApi: () => api,
-            updateSpotifyClientCredentials: (id, secret) => credentials.push([id, secret]),
+            updateSpotifyClientCredentials: (id, secret) =>
+                credentials.push([id, secret]),
             checkSpotifyAccessToken: async () => true,
             startSpotifyTokenRefreshInterval: async () => {},
             stopSpotifyTokenAutoRefresh() {},
@@ -654,11 +732,23 @@ test("kick:setSecrets ignores malformed payloads and writes only verified creden
     try {
         const handler = harness.handlers.get("kick:setSecrets");
         await assert.doesNotReject(async () => handler({}, null));
-        assert.deepEqual(await handler({}, { kickClientId: " id ", kickClientSecret: " secret ", canAnyonePlaySong: true }), { success: true });
+        assert.deepEqual(
+            await handler(
+                {},
+                {
+                    kickClientId: " id ",
+                    kickClientSecret: " secret ",
+                    canAnyonePlaySong: true,
+                }
+            ),
+            { success: true }
+        );
         assert.deepEqual(harness.writes, [
             { kickClientId: "id", kickClientSecret: "secret" },
         ]);
-        assert.deepEqual(harness.fetchCalls, ["https://id.kick.com/oauth/token"]);
+        assert.deepEqual(harness.fetchCalls, [
+            "https://id.kick.com/oauth/token",
+        ]);
     } finally {
         harness.restoreFetch();
     }
@@ -669,11 +759,23 @@ test("twitch:setSecrets ignores malformed payloads and writes only verified cred
     try {
         const handler = harness.handlers.get("twitch:setSecrets");
         await assert.doesNotReject(async () => handler({}, null));
-        assert.deepEqual(await handler({}, { twitchClientId: " id ", twitchClientSecret: " secret ", canAnyonePlaySong: true }), { success: true });
+        assert.deepEqual(
+            await handler(
+                {},
+                {
+                    twitchClientId: " id ",
+                    twitchClientSecret: " secret ",
+                    canAnyonePlaySong: true,
+                }
+            ),
+            { success: true }
+        );
         assert.deepEqual(harness.writes, [
             { twitchClientId: "id", twitchClientSecret: "secret" },
         ]);
-        assert.deepEqual(harness.fetchCalls, ["https://id.twitch.tv/oauth2/token"]);
+        assert.deepEqual(harness.fetchCalls, [
+            "https://id.twitch.tv/oauth2/token",
+        ]);
     } finally {
         harness.restoreFetch();
     }
@@ -688,10 +790,20 @@ test("kick and twitch verification channels return stable results without persis
         try {
             const handler = harness.handlers.get(`${name}:verifySecrets`);
             assert.deepEqual(
-                await handler({}, { [`${name}ClientId`]: "id", [`${name}ClientSecret`]: "secret" }),
+                await handler(
+                    {},
+                    {
+                        [`${name}ClientId`]: "id",
+                        [`${name}ClientSecret`]: "secret",
+                    }
+                ),
                 { success: true }
             );
-            assert.deepEqual(harness.writes, [], "verification must not persist");
+            assert.deepEqual(
+                harness.writes,
+                [],
+                "verification must not persist"
+            );
             assert.deepEqual(harness.fetchCalls, [endpoint]);
         } finally {
             harness.restoreFetch();
@@ -709,25 +821,52 @@ test("verification failures do not persist and can use a stored secret", async (
             const handler = harness.handlers.get(`${name}:verifySecrets`);
             global.fetch = async () => ({ ok: false, status: 401 });
             assert.deepEqual(
-                await handler({}, { [`${id}ClientId`]: "bad", [`${id}ClientSecret`]: "bad-secret" }),
+                await handler(
+                    {},
+                    {
+                        [`${id}ClientId`]: "bad",
+                        [`${id}ClientSecret`]: "bad-secret",
+                    }
+                ),
                 { success: false, code: "invalid_credentials" }
             );
-            assert.deepEqual(harness.writes, [], "failed verification must not persist");
+            assert.deepEqual(
+                harness.writes,
+                [],
+                "failed verification must not persist"
+            );
 
             const setHandler = harness.handlers.get(`${name}:setSecrets`);
             assert.deepEqual(
-                await setHandler({}, { [`${id}ClientId`]: "bad", [`${id}ClientSecret`]: "bad-secret" }),
+                await setHandler(
+                    {},
+                    {
+                        [`${id}ClientId`]: "bad",
+                        [`${id}ClientSecret`]: "bad-secret",
+                    }
+                ),
                 { success: false, code: "invalid_credentials" }
             );
-            assert.deepEqual(harness.writes, [], "setSecrets must not persist unverified credentials");
+            assert.deepEqual(
+                harness.writes,
+                [],
+                "setSecrets must not persist unverified credentials"
+            );
 
             harness.values[`${id}ClientId`] = "stored-id";
             harness.values[`${id}ClientSecret`] = "stored-secret";
             global.fetch = async () => ({ ok: true, status: 200 });
-            assert.deepEqual(await handler({}, { [`${id}ClientId`]: "stored-id" }), {
-                success: true,
-            });
-            assert.deepEqual(harness.writes, [], "verified stored credentials are not rewritten by verify");
+            assert.deepEqual(
+                await handler({}, { [`${id}ClientId`]: "stored-id" }),
+                {
+                    success: true,
+                }
+            );
+            assert.deepEqual(
+                harness.writes,
+                [],
+                "verified stored credentials are not rewritten by verify"
+            );
         } finally {
             harness.restoreFetch();
         }
@@ -739,15 +878,25 @@ test("spotify verification is separate from persistence", async () => {
     try {
         const verify = harness.handlers.get("spotify:verifySecrets");
         assert.deepEqual(
-            await verify({}, { spotifyClientId: "id", spotifyClientSecret: "secret" }),
+            await verify(
+                {},
+                { spotifyClientId: "id", spotifyClientSecret: "secret" }
+            ),
             { success: true }
         );
-        assert.deepEqual(harness.credentials, [], "verify must not update the playback client");
+        assert.deepEqual(
+            harness.credentials,
+            [],
+            "verify must not update the playback client"
+        );
         assert.equal(harness.fetchCalls.length, 1);
 
         global.fetch = async () => ({ ok: false, status: 401 });
         assert.deepEqual(
-            await verify({}, { spotifyClientId: "id", spotifyClientSecret: "bad" }),
+            await verify(
+                {},
+                { spotifyClientId: "id", spotifyClientSecret: "bad" }
+            ),
             { success: false, code: "invalid_credentials" }
         );
         assert.deepEqual(harness.credentials, []);
@@ -788,19 +937,38 @@ test("spotify:setSecrets returns stable failure codes without echoing input or r
     try {
         const cases = [
             [
-                { ok: false, status: 400, json: async () => ({ error: "invalid_client", error_description: "raw detail" }) },
+                {
+                    ok: false,
+                    status: 400,
+                    json: async () => ({
+                        error: "invalid_client",
+                        error_description: "raw detail",
+                    }),
+                },
                 "invalid_credentials",
             ],
             [
-                { ok: false, status: 401, json: async () => ({ error: "invalid_client" }) },
+                {
+                    ok: false,
+                    status: 401,
+                    json: async () => ({ error: "invalid_client" }),
+                },
                 "invalid_credentials",
             ],
             [
-                { ok: false, status: 500, json: async () => ({ error: "server_error" }) },
+                {
+                    ok: false,
+                    status: 500,
+                    json: async () => ({ error: "server_error" }),
+                },
                 "verification_unavailable",
             ],
             [
-                { ok: false, status: 429, json: async () => ({ error: "rate_limited" }) },
+                {
+                    ok: false,
+                    status: 429,
+                    json: async () => ({ error: "rate_limited" }),
+                },
                 "verification_unavailable",
             ],
         ];

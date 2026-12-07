@@ -127,7 +127,11 @@ function assertNoSecretValues(logs, extra = []) {
             `logs must not contain ${value}`
         );
     }
-    assert.equal(text.includes("enc:v1:"), false, "logs must not contain ciphertext");
+    assert.equal(
+        text.includes("enc:v1:"),
+        false,
+        "logs must not contain ciphertext"
+    );
 }
 
 test("a 1.0.7 plaintext config migrates the nine secret fields on unlock", (t) => {
@@ -161,7 +165,11 @@ test("a 1.0.7 plaintext config migrates the nine secret fields on unlock", (t) =
     const raw = JSON.stringify(stored);
     for (const [key, value] of Object.entries(SECRET_VALUES)) {
         assert.match(stored[key], /^enc:v1:[A-Za-z0-9+/=]+$/, key);
-        assert.equal(raw.includes(value), false, `${value} must not remain plaintext`);
+        assert.equal(
+            raw.includes(value),
+            false,
+            `${value} must not remain plaintext`
+        );
     }
     assert.equal(stored.prefix, "!");
     assertNoSecretValues(logs);
@@ -185,7 +193,11 @@ test("restart decrypts the same encrypted config without rewriting secrets", (t)
     const logs = [];
     const restarted = loadConfig(profile, createSafeStorage(), logs);
     for (const key of SECRET_KEYS) {
-        assert.equal(restarted.get(key), undefined, `${key} before restart unlock`);
+        assert.equal(
+            restarted.get(key),
+            undefined,
+            `${key} before restart unlock`
+        );
     }
     restarted.unlockSecrets();
     for (const [key, value] of Object.entries(SECRET_VALUES)) {
@@ -193,11 +205,17 @@ test("restart decrypts the same encrypted config without rewriting secrets", (t)
     }
     const stored = readConfig(profile);
     for (const key of SECRET_KEYS) {
-        assert.equal(stored[key], encryptedValues[key], `${key} ciphertext stable`);
+        assert.equal(
+            stored[key],
+            encryptedValues[key],
+            `${key} ciphertext stable`
+        );
         assert.match(stored[key], /^enc:v1:/);
     }
     assert.equal(
-        logs.some((entry) => entry[0] === "warn" && /decrypt/i.test(String(entry[1]))),
+        logs.some(
+            (entry) => entry[0] === "warn" && /decrypt/i.test(String(entry[1]))
+        ),
         false
     );
     assertNoSecretValues(logs);
@@ -241,7 +259,11 @@ test("a decrypt failure hides the field, preserves ciphertext, and survives unre
     const encryptedAfter = readConfig(profile);
     assert.equal(encryptedAfter.prefix, "?");
     for (const key of SECRET_KEYS) {
-        assert.equal(encryptedAfter[key], encryptedBefore[key], `${key} preserved`);
+        assert.equal(
+            encryptedAfter[key],
+            encryptedBefore[key],
+            `${key} preserved`
+        );
     }
     assertNoSecretValues(logs);
 });
@@ -266,10 +288,17 @@ test("unavailable encryption leaves legacy plaintext untouched and encrypted fie
     }
     const legacyStored = readConfig(profile);
     for (const key of SECRET_KEYS) {
-        assert.equal(legacyStored[key], SECRET_VALUES[key], `${key} stays plaintext`);
+        assert.equal(
+            legacyStored[key],
+            SECRET_VALUES[key],
+            `${key} stays plaintext`
+        );
     }
     assert.equal(
-        logs.some((entry) => entry[0] === "warn" && /unavailable/i.test(String(entry[1]))),
+        logs.some(
+            (entry) =>
+                entry[0] === "warn" && /unavailable/i.test(String(entry[1]))
+        ),
         true
     );
     assertNoSecretValues(logs);
@@ -298,7 +327,11 @@ test("unavailable encryption leaves legacy plaintext untouched and encrypted fie
     locked.set({ prefix: "?" });
     const encryptedAfter = readConfig(encryptedProfile);
     for (const key of SECRET_KEYS) {
-        assert.equal(encryptedAfter[key], encryptedBefore[key], `${key} preserved`);
+        assert.equal(
+            encryptedAfter[key],
+            encryptedBefore[key],
+            `${key} preserved`
+        );
     }
     assertNoSecretValues(lockedLogs);
 });
@@ -354,7 +387,10 @@ test("writes encrypt new secrets, preserve empty strings, and reset clears them"
     assert.equal(Config.get("kickRefreshToken"), "persisted-refresh-token");
     stored = readConfig(profile);
     assert.match(stored.kickRefreshToken, /^enc:v1:/);
-    assert.equal(JSON.stringify(stored).includes("persisted-refresh-token"), false);
+    assert.equal(
+        JSON.stringify(stored).includes("persisted-refresh-token"),
+        false
+    );
 
     Config.set({ spotifyClientSecret: "" });
     assert.equal(Config.get("spotifyClientSecret"), "");
@@ -404,10 +440,16 @@ test("the renderer projection never receives a secret after unlock", (t) => {
     });
     const Config = loadConfig(profile, createSafeStorage(), []);
     Config.unlockSecrets();
-    const { sanitizeConfigForRenderer } = require("../src/core/config/rendererConfig");
+    const {
+        sanitizeConfigForRenderer,
+    } = require("../src/core/config/rendererConfig");
     const projected = sanitizeConfigForRenderer(Config.get());
     for (const key of SECRET_KEYS) {
-        assert.equal(Object.prototype.hasOwnProperty.call(projected, key), false, key);
+        assert.equal(
+            Object.prototype.hasOwnProperty.call(projected, key),
+            false,
+            key
+        );
     }
     assert.equal(projected.hasSpotifyAccessToken, true);
     assert.equal(projected.hasTwitchClientSecret, true);

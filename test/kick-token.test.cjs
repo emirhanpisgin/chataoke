@@ -56,7 +56,8 @@ function loadClient(initial = {}) {
                     },
                 };
             }
-            if (request === "@/core/config") return { __esModule: true, default: config };
+            if (request === "@/core/config")
+                return { __esModule: true, default: config };
             if (request === "@/core/logging") return logging;
             if (request === "@/core/logging/utils") {
                 return { redactSecrets: (value) => value };
@@ -90,7 +91,11 @@ test("concurrent Kick refresh requests share one token refresh", async () => {
 
     const first = client.refreshAccessToken();
     const second = client.refreshAccessToken();
-    assert.equal(fetchCalls, 1, "both callers must share the in-flight refresh");
+    assert.equal(
+        fetchCalls,
+        1,
+        "both callers must share the in-flight refresh"
+    );
 
     gate.resolve();
     assert.deepEqual(await Promise.all([first, second]), [true, true]);

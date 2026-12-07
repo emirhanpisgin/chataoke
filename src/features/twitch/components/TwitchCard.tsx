@@ -81,7 +81,9 @@ export default function TwitchCard() {
             window.electronAPI.removeAllListeners("twitch:authenticated");
             window.electronAPI.removeAllListeners("twitch:chatConnected");
             window.electronAPI.removeAllListeners("twitch:chatDisconnected");
-            window.electronAPI.removeAllListeners("twitch:authenticationFailed");
+            window.electronAPI.removeAllListeners(
+                "twitch:authenticationFailed"
+            );
         };
     }, []);
 
@@ -92,13 +94,18 @@ export default function TwitchCard() {
         }
 
         try {
-            const result = await window.electronAPI.invoke("twitch:setSecrets", {
-                twitchClientId,
-                twitchClientSecret,
-            });
+            const result = await window.electronAPI.invoke(
+                "twitch:setSecrets",
+                {
+                    twitchClientId,
+                    twitchClientSecret,
+                }
+            );
             if (!result || result.success !== true) {
                 const messageKey = credentialFailureMessageKey(result?.code);
-                setError(messageKey ? t(messageKey) : t("common.secretsSaveError"));
+                setError(
+                    messageKey ? t(messageKey) : t("common.secretsSaveError")
+                );
                 return;
             }
             setError(null);
@@ -110,7 +117,7 @@ export default function TwitchCard() {
             logError(error as Error, "Error saving Twitch secrets");
             setError(t("common.verificationUnavailable"));
         }
-    }
+    };
 
     const handleLogin = () => {
         if (!hasSecrets) {
@@ -120,7 +127,9 @@ export default function TwitchCard() {
         setError(null);
 
         if (authInProgress) {
-            logDebug("Login already in progress, ignoring additional login attempt");
+            logDebug(
+                "Login already in progress, ignoring additional login attempt"
+            );
             return;
         }
 
@@ -131,7 +140,7 @@ export default function TwitchCard() {
         setTimeout(() => {
             setAuthInProgress(false);
         }, 30000); // 30 seconds timeout
-    }
+    };
 
     const handleLogout = () => {
         window.electronAPI.send("twitch:logout");
@@ -163,7 +172,9 @@ export default function TwitchCard() {
                 window.electronAPI.invoke("twitch:isListeningToChat"),
             ]);
             setAuthenticated(authResult.authenticated);
-            setTwitchUsername(authResult.authenticated ? authResult.twitchUsername : null);
+            setTwitchUsername(
+                authResult.authenticated ? authResult.twitchUsername : null
+            );
             setListeningToChat(isListening);
         } catch (error) {
             logError(error as Error, "Error refreshing Twitch status");
@@ -192,26 +203,31 @@ export default function TwitchCard() {
                 </div>
 
                 <div
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium text-center ${hasSecrets === null || authenticated === null || listeningToChat === null
-                        ? "bg-zinc-700/40 text-zinc-300 border border-zinc-600/50"
-                        : authenticated && listeningToChat
-                            ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                            : authenticated
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium text-center ${
+                        hasSecrets === null ||
+                        authenticated === null ||
+                        listeningToChat === null
+                            ? "bg-zinc-700/40 text-zinc-300 border border-zinc-600/50"
+                            : authenticated && listeningToChat
+                              ? "bg-green-500/20 text-green-300 border border-green-500/30"
+                              : authenticated
                                 ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/30"
                                 : hasSecrets
-                                    ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
-                                    : "bg-red-500/20 text-red-300 border border-red-500/30"
-                        }`}
+                                  ? "bg-blue-500/20 text-blue-300 border border-blue-500/30"
+                                  : "bg-red-500/20 text-red-300 border border-red-500/30"
+                    }`}
                 >
-                    {hasSecrets === null || authenticated === null || listeningToChat === null
+                    {hasSecrets === null ||
+                    authenticated === null ||
+                    listeningToChat === null
                         ? t("common.checking")
                         : authenticated && listeningToChat
-                        ? `✓ ${t("common.listenerStarted")}`
-                        : authenticated
+                          ? `✓ ${t("common.listenerStarted")}`
+                          : authenticated
                             ? `⚠ ${t("common.connectToChat")}`
                             : hasSecrets
-                                ? `🔗 ${t("common.readyToConnect")}`
-                                : `⚙ ${t("common.setupRequired")}`}
+                              ? `🔗 ${t("common.readyToConnect")}`
+                              : `⚙ ${t("common.setupRequired")}`}
                 </div>
             </div>
 
@@ -230,8 +246,8 @@ export default function TwitchCard() {
                             {hasSecrets === null
                                 ? t("common.checking")
                                 : hasSecrets
-                                    ? t("common.configured")
-                                    : t("common.notSet")}
+                                  ? t("common.configured")
+                                  : t("common.notSet")}
                         </p>
                     </div>
                     <div className="border-b border-zinc-700/50 py-2">
@@ -247,8 +263,8 @@ export default function TwitchCard() {
                             {authenticated === null
                                 ? t("common.checking")
                                 : authenticated
-                                    ? t("authentication.authenticated")
-                                    : t("authentication.notAuthenticated")}
+                                  ? t("authentication.authenticated")
+                                  : t("authentication.notAuthenticated")}
                         </p>
                     </div>
                     <div className="py-2">
@@ -264,8 +280,8 @@ export default function TwitchCard() {
                             {listeningToChat === null
                                 ? t("common.checking")
                                 : listeningToChat
-                                    ? t("common.listenerStarted")
-                                    : t("common.notConnected")}
+                                  ? t("common.listenerStarted")
+                                  : t("common.notConnected")}
                         </p>
                     </div>
                 </div>
@@ -278,7 +294,13 @@ export default function TwitchCard() {
 
             <div className="p-4 pt-2">
                 {hasSecrets === null || authenticated === null ? (
-                    <button type="button" disabled className="w-full bg-zinc-700 text-zinc-300 font-medium py-2 px-4 rounded-md cursor-wait">{t("common.checking")}</button>
+                    <button
+                        type="button"
+                        disabled
+                        className="w-full bg-zinc-700 text-zinc-300 font-medium py-2 px-4 rounded-md cursor-wait"
+                    >
+                        {t("common.checking")}
+                    </button>
                 ) : hasSecrets === false ? (
                     <button
                         onClick={() => {
@@ -301,10 +323,11 @@ export default function TwitchCard() {
                             onClick={handleRefreshStatus}
                             disabled={refreshInProgress}
                             aria-label={t("common.refresh")}
-                            className={`w-10 h-10 flex items-center justify-center text-white rounded-md transition-colors ${refreshInProgress
-                                ? "bg-white/10 cursor-not-allowed"
-                                : "bg-transparent hover:bg-white/10"
-                                }`}
+                            className={`w-10 h-10 flex items-center justify-center text-white rounded-md transition-colors ${
+                                refreshInProgress
+                                    ? "bg-white/10 cursor-not-allowed"
+                                    : "bg-transparent hover:bg-white/10"
+                            }`}
                         >
                             <RefreshCw
                                 className={`w-5 h-5 ${refreshInProgress ? "animate-spin" : ""}`}
@@ -315,10 +338,11 @@ export default function TwitchCard() {
                     <button
                         onClick={() => handleLogin()}
                         disabled={authInProgress}
-                        className={`w-full font-semibold py-2 px-4 rounded-md transition-colors flex items-center justify-center gap-2 ${authInProgress
-                            ? "bg-gray-500 cursor-not-allowed"
-                            : "bg-twitch-purple hover:bg-twitch-purple-dark text-white"
-                            }`}
+                        className={`w-full font-semibold py-2 px-4 rounded-md transition-colors flex items-center justify-center gap-2 ${
+                            authInProgress
+                                ? "bg-gray-500 cursor-not-allowed"
+                                : "bg-twitch-purple hover:bg-twitch-purple-dark text-white"
+                        }`}
                     >
                         {authInProgress ? (
                             <>

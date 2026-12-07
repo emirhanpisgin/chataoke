@@ -15,10 +15,7 @@ export interface KickCardConnectionState {
 }
 
 export type KickConnectionBadge =
-    | "listening"
-    | "chat-unavailable"
-    | "ready"
-    | "setup";
+    "listening" | "chat-unavailable" | "ready" | "setup";
 
 export interface KickCardView {
     badge: KickConnectionBadge;

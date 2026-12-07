@@ -113,9 +113,7 @@ test("a live entry is rendered and exported after the snapshot opens", () => {
         session: "session",
     };
     const logs = feed.mergeLogEntries([first], [live]);
-    const html = renderToStaticMarkup(
-        React.createElement(Logs, { logs })
-    );
+    const html = renderToStaticMarkup(React.createElement(Logs, { logs }));
     assert.match(html, /snapshot entry/);
     assert.match(html, /live entry after open/);
     assert.match(html, /logs\.all \(2\)/);

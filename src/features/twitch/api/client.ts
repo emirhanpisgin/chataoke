@@ -129,7 +129,9 @@ class TwitchClient {
         }
     }
 
-    private async refreshAccessToken(generation: number): Promise<string | null> {
+    private async refreshAccessToken(
+        generation: number
+    ): Promise<string | null> {
         const refreshToken = this.refreshToken;
         const clientId = Config.get("twitchClientId");
         const clientSecret = Config.get("twitchClientSecret");
@@ -138,7 +140,9 @@ class TwitchClient {
         try {
             const response = await fetch(this.authUrl, {
                 method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
                 body: new URLSearchParams({
                     grant_type: "refresh_token",
                     refresh_token: refreshToken,
@@ -164,22 +168,30 @@ class TwitchClient {
                 ) {
                     this.clearTokens();
                 }
-                logWarn(`Twitch token refresh rejected (HTTP ${response.status})`);
+                logWarn(
+                    `Twitch token refresh rejected (HTTP ${response.status})`
+                );
                 return null;
             }
             if (
-                typeof data?.access_token !== "string" || !data.access_token.trim() ||
+                typeof data?.access_token !== "string" ||
+                !data.access_token.trim() ||
                 typeof data.expires_in !== "number" ||
-                !Number.isFinite(data.expires_in) || data.expires_in <= 0 ||
+                !Number.isFinite(data.expires_in) ||
+                data.expires_in <= 0 ||
                 (data.refresh_token !== undefined &&
-                    (typeof data.refresh_token !== "string" || !data.refresh_token.trim()))
+                    (typeof data.refresh_token !== "string" ||
+                        !data.refresh_token.trim()))
             ) {
                 logWarn("Twitch token refresh returned invalid token data");
                 return null;
             }
             this.saveTokens({
                 accessToken: data.access_token,
-                refreshToken: typeof data.refresh_token === "string" ? data.refresh_token : refreshToken,
+                refreshToken:
+                    typeof data.refresh_token === "string"
+                        ? data.refresh_token
+                        : refreshToken,
                 expiresAt: Date.now() + data.expires_in * 1000,
             });
             return this.accessToken;

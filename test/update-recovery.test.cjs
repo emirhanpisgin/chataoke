@@ -109,11 +109,10 @@ function createBridge(snapshot = { status: null, data: null }) {
     };
 }
 
-const updateStatusStoreModule = loadModule(
-    "src/ui/updateStatusStore.ts"
-);
-const useUpdateStatus =
-    loadModule("src/ui/hooks/useUpdateStatus.ts").useUpdateStatus;
+const updateStatusStoreModule = loadModule("src/ui/updateStatusStore.ts");
+const useUpdateStatus = loadModule(
+    "src/ui/hooks/useUpdateStatus.ts"
+).useUpdateStatus;
 
 function UpdateProbe({ store }) {
     const state = useUpdateStatus(store);
@@ -213,17 +212,11 @@ test("main retains the latest update status even when no renderer is listening",
     const mainSource = readSource("src/main/index.ts");
     assert.match(mainSource, /ipcMain\.handle\("update:getStatus"/);
     assert.match(mainSource, /updateStatusSnapshot\.record\(/);
-    assert.match(
-        readSource("src/shared/ipcChannels.ts"),
-        /"update:getStatus"/
-    );
+    assert.match(readSource("src/shared/ipcChannels.ts"), /"update:getStatus"/);
 });
 
 test("the update dialog also reflects the shared downloaded state", () => {
-    updateStatusStoreModule.updateStatusStore.applyEvent(
-        "downloaded",
-        null
-    );
+    updateStatusStoreModule.updateStatusStore.applyEvent("downloaded", null);
     const html = renderWithI18n("src/ui/components/UpdateDialog.tsx");
     assert.match(html, /updates\.readyTitle/);
     assert.doesNotMatch(html, /updates\.availableTitle/);

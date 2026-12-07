@@ -16,7 +16,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -115,13 +117,19 @@ test("renderer config updates cannot set the song file write path", () => {
 
 test("config:set cannot persist a forged song file path", () => {
     const h = harness();
-    h.handlers.get("config:set")({}, {
-        currentSongFilePath: "C:\\attacker\\target.txt",
-        language: "tr",
-    });
+    h.handlers.get("config:set")(
+        {},
+        {
+            currentSongFilePath: "C:\\attacker\\target.txt",
+            language: "tr",
+        }
+    );
 
     assert.deepEqual(h.writes, [{ language: "tr" }]);
-    assert.equal(h.state.currentSongFilePath, "C:\\user-data\\current-song.txt");
+    assert.equal(
+        h.state.currentSongFilePath,
+        "C:\\user-data\\current-song.txt"
+    );
 });
 
 test("the save dialog is the authority and persists the chosen path", async () => {
@@ -150,7 +158,10 @@ test("cancelling the dialog keeps the saved path", async () => {
     assert.equal(await h.handlers.get("file:selectSongFilePath")({}), null);
 
     assert.deepEqual(h.writes, []);
-    assert.equal(h.state.currentSongFilePath, "C:\\user-data\\current-song.txt");
+    assert.equal(
+        h.state.currentSongFilePath,
+        "C:\\user-data\\current-song.txt"
+    );
 });
 
 test("a failing dialog keeps the saved path and does not throw", async () => {
@@ -158,10 +169,7 @@ test("a failing dialog keeps the saved path and does not throw", async () => {
     h.dialogResults.push(new Error("dialog failed"));
 
     await assert.doesNotReject(async () => {
-        assert.equal(
-            await h.handlers.get("file:selectSongFilePath")({}),
-            null
-        );
+        assert.equal(await h.handlers.get("file:selectSongFilePath")({}), null);
     });
     assert.deepEqual(h.writes, []);
 });

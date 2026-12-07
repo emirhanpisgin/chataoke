@@ -12,10 +12,7 @@ export interface OAuthFlow {
 }
 
 export type OAuthFlowTake =
-    | { status: "ok"; flow: OAuthFlow }
-    | "missing"
-    | "mismatch"
-    | "expired";
+    { status: "ok"; flow: OAuthFlow } | "missing" | "mismatch" | "expired";
 
 export interface OAuthFlowBeginOptions {
     state?: string;
@@ -25,16 +22,16 @@ export interface OAuthFlowBeginOptions {
 }
 
 export interface OAuthFlowStore {
-    begin(provider: OAuthFlowProvider, options?: OAuthFlowBeginOptions): OAuthFlow;
+    begin(
+        provider: OAuthFlowProvider,
+        options?: OAuthFlowBeginOptions
+    ): OAuthFlow;
     take(
         provider: OAuthFlowProvider,
         state: unknown,
         now?: number
     ): OAuthFlowTake;
-    peek(
-        provider: OAuthFlowProvider,
-        now?: number
-    ): OAuthFlow | null;
+    peek(provider: OAuthFlowProvider, now?: number): OAuthFlow | null;
     cancel(provider: OAuthFlowProvider): void;
 }
 
@@ -53,7 +50,8 @@ export function createOAuthFlowStore(
     const flows = new Map<OAuthFlowProvider, OAuthFlow>();
     const now = options.now ?? Date.now;
     const createState = options.createState ?? randomUUID;
-    const createVerifier = options.createVerifier ?? (() => generateCodeVerifier());
+    const createVerifier =
+        options.createVerifier ?? (() => generateCodeVerifier());
     const defaultTtlMs = options.defaultTtlMs ?? DEFAULT_TTL_MS;
 
     return {
@@ -63,8 +61,7 @@ export function createOAuthFlowStore(
             const flow: OAuthFlow = {
                 provider,
                 state: beginOptions.state ?? createState(),
-                codeVerifier:
-                    beginOptions.codeVerifier ?? createVerifier(),
+                codeVerifier: beginOptions.codeVerifier ?? createVerifier(),
                 createdAt,
                 expiresAt: createdAt + ttlMs,
             };

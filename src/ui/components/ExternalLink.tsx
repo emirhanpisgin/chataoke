@@ -1,11 +1,6 @@
-import type {
-    AnchorHTMLAttributes,
-    MouseEvent,
-    ReactNode,
-} from "react";
+import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 
-interface ExternalLinkProps
-    extends AnchorHTMLAttributes<HTMLAnchorElement> {
+interface ExternalLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
     children?: ReactNode;
 }
 

@@ -3,9 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const Module = require("node:module");
-const {
-    sendToWindowIfAlive,
-} = require("../src/shared/utils/windowSend");
+const { sendToWindowIfAlive } = require("../src/shared/utils/windowSend");
 
 function destroyedWindow() {
     return {
@@ -160,7 +158,9 @@ test("kick:logout still notifies a live window exactly once", () => {
 
 test("twitch:sendMessage error notification is skipped for a destroyed window", async () => {
     const handlers = twitchHandlers(destroyedWindow());
-    await assert.doesNotReject(handlers.get("twitch:sendMessage")({ sender: {} }, "hello"));
+    await assert.doesNotReject(
+        handlers.get("twitch:sendMessage")({ sender: {} }, "hello")
+    );
 });
 
 test("twitch:sendMessage error notification reaches a live window", async () => {

@@ -156,7 +156,10 @@ ipcMain.handle("kick:findChatroom", async (event, data: unknown) => {
 ipcMain.on("kick:sendMessage", async (event, message: unknown) => {
     const text = readChatMessage(message);
     if (!text) {
-        logWarn("Ignored malformed kick:sendMessage payload", "kick:sendMessage");
+        logWarn(
+            "Ignored malformed kick:sendMessage payload",
+            "kick:sendMessage"
+        );
         return;
     }
     logDebug("IPC kick:sendMessage called", redactSecrets({ message: text }));

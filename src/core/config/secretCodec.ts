@@ -36,9 +36,7 @@ export function isSecretKey(key: string): key is SecretKey {
 }
 
 export function isEncrypted(value: unknown): value is string {
-    return (
-        typeof value === "string" && value.startsWith(ENCRYPTED_PREFIX)
-    );
+    return typeof value === "string" && value.startsWith(ENCRYPTED_PREFIX);
 }
 
 /** Encrypts plaintext once; empty and already-enveloped values pass through. */

@@ -9,10 +9,7 @@
  */
 
 export type RewardUnavailableReason =
-    | "not-configured"
-    | "not-connected"
-    | "missing-scope"
-    | "provider-error";
+    "not-configured" | "not-connected" | "missing-scope" | "provider-error";
 
 export interface RewardOption {
     id: string;
@@ -75,7 +72,9 @@ export function unavailableRewardTitles(
 
 /** Provider HTTP failures become stable, non-provider-specific reasons. */
 export function rewardFailureReason(status: number): RewardUnavailableReason {
-    return status === 401 || status === 403 ? "missing-scope" : "provider-error";
+    return status === 401 || status === 403
+        ? "missing-scope"
+        : "provider-error";
 }
 
 function readProviderId(value: unknown): string | null {
@@ -184,9 +183,7 @@ export function rewardMatchesConfigured(input: {
     eventTitle?: unknown;
 }): boolean {
     const configuredId =
-        typeof input.configuredId === "string"
-            ? input.configuredId.trim()
-            : "";
+        typeof input.configuredId === "string" ? input.configuredId.trim() : "";
     if (configuredId) {
         const eventId =
             typeof input.eventId === "string"
@@ -202,9 +199,7 @@ export function rewardMatchesConfigured(input: {
             ? input.configuredTitle.trim()
             : "";
     const eventTitle =
-        typeof input.eventTitle === "string"
-            ? input.eventTitle.trim()
-            : "";
+        typeof input.eventTitle === "string" ? input.eventTitle.trim() : "";
     return (
         configuredTitle.length > 0 &&
         eventTitle.length > 0 &&

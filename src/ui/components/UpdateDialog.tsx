@@ -52,7 +52,11 @@ export default function UpdateDialog() {
             className="studio-update-toast"
             role="status"
             aria-live="polite"
-            data-tone={status === "error" || status === "install-error" ? "error" : undefined}
+            data-tone={
+                status === "error" || status === "install-error"
+                    ? "error"
+                    : undefined
+            }
         >
             {status === "downloaded" ? (
                 <>

@@ -11,7 +11,12 @@ test("routes replies by explicit platform", () => {
 test("never guesses the platform from raw event shape anymore", () => {
     for (const ctx of [
         { raw: { chatter_user_login: "viewer" } },
-        { raw: { chatter_user_login: "viewer", sender: { username: "viewer" } } },
+        {
+            raw: {
+                chatter_user_login: "viewer",
+                sender: { username: "viewer" },
+            },
+        },
         { raw: { sender: { username: "viewer" } } },
         { raw: {} },
         {},

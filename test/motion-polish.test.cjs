@@ -14,6 +14,8 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const read = (relativePath) =>
     fs.readFileSync(path.join(root, relativePath), "utf8");
+const flattenCss = (source) =>
+    source.replace(/\s+/g, " ").replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
 
 test("the credential dialog uses one exit duration and resolves instantly for reduced motion", () => {
     const {
@@ -42,7 +44,10 @@ test("CredentialSetupDialog owns a guarded closing state for every close path", 
     assert.match(dialog, /beginExit\(\(\) => onConnected/);
     assert.match(dialog, /beginExit\(\(\) => onClose/);
     assert.match(dialog, /onKeyDown[\s\S]*?Escape[\s\S]*?closeDialog\(\)/);
-    assert.match(dialog, /event\.target === event\.currentTarget\) closeDialog\(\)/);
+    assert.match(
+        dialog,
+        /event\.target === event\.currentTarget\) closeDialog\(\)/
+    );
 
     // The existing focus trap, modal semantics, busy fields and focus
     // restoration survive the exit animation unchanged.
@@ -54,8 +59,8 @@ test("CredentialSetupDialog owns a guarded closing state for every close path", 
 });
 
 test("dialog enter and exit animate the overlay and panel with token timing", () => {
-    const css = read(
-        "src/features/settings/components/settingsStudio.css"
+    const css = flattenCss(
+        read("src/features/settings/components/settingsStudio.css")
     );
 
     assert.match(
@@ -76,25 +81,34 @@ test("dialog enter and exit animate the overlay and panel with token timing", ()
     );
     assert.match(
         css,
-        /@keyframes studio-dialog-panel-in\s*\{[^}]*from\s*\{[^}]*scale\(\.98\)\s+translateY\(4px\)[^}]*\}[^}]*to\s*\{[^}]*transform:\s*none/s
+        /@keyframes studio-dialog-panel-in\s*\{[^}]*from\s*\{[^}]*scale\(0?\.98\)\s+translateY\(4px\)[^}]*\}[^}]*to\s*\{[^}]*transform:\s*none/s
     );
     assert.match(
         css,
-        /@keyframes studio-dialog-panel-out\s*\{[^}]*from\s*\{[^}]*transform:\s*none[^}]*\}[^}]*to\s*\{[^}]*scale\(\.98\)\s+translateY\(4px\)/s
+        /@keyframes studio-dialog-panel-out\s*\{[^}]*from\s*\{[^}]*transform:\s*none[^}]*\}[^}]*to\s*\{[^}]*scale\(0?\.98\)\s+translateY\(4px\)/s
     );
 });
 
 test("Settings remounts the active section through a keyed 210ms enter", () => {
     const settings = read("src/features/settings/components/Settings.tsx");
-    const css = read(
-        "src/features/settings/components/settingsStudio.css"
+    const css = flattenCss(
+        read("src/features/settings/components/settingsStudio.css")
     );
 
-    assert.match(settings, /const \[hasNavigated, setHasNavigated\] = useState\(false\)/);
-    assert.match(settings, /const \[animateSections, setAnimateSections\] = useState\(false\)/);
+    assert.match(
+        settings,
+        /const \[hasNavigated, setHasNavigated\] = useState\(false\)/
+    );
+    assert.match(
+        settings,
+        /const \[animateSections, setAnimateSections\] = useState\(false\)/
+    );
     assert.match(settings, /key=\{activeSection\}/);
     assert.match(settings, /className="studio-settings-section"/);
-    assert.match(settings, /data-enter=\{animateSections \? "true" : undefined\}/);
+    assert.match(
+        settings,
+        /data-enter=\{\s*animateSections\s*\?\s*"true"\s*:\s*undefined\s*\}/
+    );
     assert.match(settings, /setAnimateSections\(true\)/);
     assert.equal(
         (settings.match(/setAnimateSections\(true\)/g) || []).length,
@@ -116,7 +130,7 @@ test("Settings remounts the active section through a keyed 210ms enter", () => {
         /@keyframes studio-settings-section-in\s*\{[^}]*from\s*\{[^}]*opacity:\s*0[^}]*translateY\(4px\)[^}]*\}[^}]*to\s*\{[^}]*opacity:\s*1[^}]*transform:\s*none/s
     );
 
-    const studio = read("src/ui/components/studio/studio.css");
+    const studio = flattenCss(read("src/ui/components/studio/studio.css"));
     assert.match(
         studio,
         /\.studio-nav-item\[aria-current="page"\]::before\s*\{[^}]*animation:\s*studio-nav-marker-in\s+var\(--studio-motion-switch\)/s
@@ -131,8 +145,8 @@ test("the update latest block gets an opacity and 4px rise without height machin
     const general = read(
         "src/features/settings/components/sections/General.tsx"
     );
-    const css = read(
-        "src/features/settings/components/settingsStudio.css"
+    const css = flattenCss(
+        read("src/features/settings/components/settingsStudio.css")
     );
 
     assert.match(general, /studio-update-latest/);
@@ -156,8 +170,8 @@ test("the update latest block gets an opacity and 4px rise without height machin
 });
 
 test("theme switching crossfades surfaces for 240ms without transitioning text or layout", () => {
-    const motion = read("src/ui/components/studio/motion.css");
-    const studio = read("src/ui/components/studio/studio.css");
+    const motion = flattenCss(read("src/ui/components/studio/motion.css"));
+    const studio = flattenCss(read("src/ui/components/studio/studio.css"));
 
     assert.match(motion, /--studio-motion-switch:\s*210ms;/);
     assert.match(motion, /--studio-motion-theme:\s*240ms;/);
@@ -185,7 +199,12 @@ test("theme switching crossfades surfaces for 240ms without transitioning text o
         ".studio-card",
         ".studio-input",
     ]) {
-        assert.match(block, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=[,\\s])"));
+        assert.match(
+            block,
+            new RegExp(
+                selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=[,\\s])"
+            )
+        );
     }
     assert.match(block, /background-color\s+var\(--studio-motion-theme\)/);
     assert.match(block, /border-color\s+var\(--studio-motion-theme\)/);

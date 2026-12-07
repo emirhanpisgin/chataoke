@@ -10,9 +10,7 @@ const read = (relativePath) =>
     fs.readFileSync(path.join(root, relativePath), "utf8");
 
 const { chatReply } = require("../src/shared/chatReplies");
-const {
-    songRequestErrorMessage,
-} = require("../src/shared/songRequestOutcome");
+const { songRequestErrorMessage } = require("../src/shared/songRequestOutcome");
 
 test("chat replies follow the selected reply language", () => {
     assert.equal(

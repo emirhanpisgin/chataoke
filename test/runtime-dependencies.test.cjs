@@ -46,7 +46,7 @@ test("shipped runtime imports are declared dependencies", () => {
     for (const moduleName of Object.keys(runtimeImports)) {
         assert.match(
             notices,
-            new RegExp(`\\| \\\`${moduleName}\\\` \\|`),
+            new RegExp(`\\|\\s+\\\`${moduleName}\\\`\\s+\\|`),
             `${moduleName} must appear in the generated third-party notices`
         );
     }

@@ -12,9 +12,13 @@ const connectMode = params.get("connect") || "success";
 const homeScenario = params.get("home") || "populated";
 const logsScenario = params.get("logs") || "empty";
 const serviceIds = ["spotify", "kick", "twitch"] as const;
-const hasStoredScenario = ["checking", "connected", "failed", "unavailable", "mixed"].includes(
-    scenario
-);
+const hasStoredScenario = [
+    "checking",
+    "connected",
+    "failed",
+    "unavailable",
+    "mixed",
+].includes(scenario);
 const clientIds = Object.fromEntries(
     serviceIds.map((id) => [
         id,
@@ -34,7 +38,10 @@ let config: Record<string, unknown> = {
     spotifyClientId: clientIds.spotify,
     kickClientId: clientIds.kick,
     twitchClientId: clientIds.twitch,
-    commands: { sr: { aliases: ["songrequest"] }, volume: { aliases: ["vol"] } },
+    commands: {
+        sr: { aliases: ["songrequest"] },
+        volume: { aliases: ["vol"] },
+    },
     prefix: "!",
     canAnyonePlaySong: false,
     currentSongFormat: "{title} - {artist}",
@@ -65,7 +72,7 @@ let commands: Array<Record<string, unknown>> = [
     { name: "sr", enabled: true, aliases: ["songrequest"] },
     { name: "volume", enabled: true, aliases: ["vol"] },
 ];
-const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 /* Development gallery fixtures; never shipped in a packaged build. */
 const homeFixture = createHomeFixtureSnapshot();
@@ -76,14 +83,54 @@ const homeEmpty: HomeSessionSnapshot = {
 };
 const now = Date.now();
 const sampleLogs = [
-    { level: "info", message: "Main process setup complete", timestamp: now - 420000, session: "preview-01" },
-    { level: "debug", message: "kick:hasSecrets called", timestamp: now - 360000, session: "preview-01" },
-    { level: "info", message: "Kick guest chat connected", timestamp: now - 300000, session: "preview-01" },
-    { level: "warn", message: "Update check unavailable in preview", timestamp: now - 240000, session: "preview-01" },
-    { level: "info", message: "Song request accepted: Midnight City", timestamp: now - 180000, session: "preview-01" },
-    { level: "debug", message: "home:getSession served fixture", timestamp: now - 120000, session: "preview-01" },
-    { level: "info", message: "Renderer loaded via webpack", timestamp: now - 60000, session: "preview-01" },
-    { level: "error", message: "Example error row for the Logs preview", timestamp: now - 30000, session: "preview-01" },
+    {
+        level: "info",
+        message: "Main process setup complete",
+        timestamp: now - 420000,
+        session: "preview-01",
+    },
+    {
+        level: "debug",
+        message: "kick:hasSecrets called",
+        timestamp: now - 360000,
+        session: "preview-01",
+    },
+    {
+        level: "info",
+        message: "Kick guest chat connected",
+        timestamp: now - 300000,
+        session: "preview-01",
+    },
+    {
+        level: "warn",
+        message: "Update check unavailable in preview",
+        timestamp: now - 240000,
+        session: "preview-01",
+    },
+    {
+        level: "info",
+        message: "Song request accepted: Midnight City",
+        timestamp: now - 180000,
+        session: "preview-01",
+    },
+    {
+        level: "debug",
+        message: "home:getSession served fixture",
+        timestamp: now - 120000,
+        session: "preview-01",
+    },
+    {
+        level: "info",
+        message: "Renderer loaded via webpack",
+        timestamp: now - 60000,
+        session: "preview-01",
+    },
+    {
+        level: "error",
+        message: "Example error row for the Logs preview",
+        timestamp: now - 30000,
+        session: "preview-01",
+    },
 ];
 
 function verificationResult(serviceId: (typeof serviceIds)[number]) {
@@ -131,7 +178,8 @@ const api = {
             return { ok: true, config: clone(config) };
         }
         if (channel === "commands:getAll") return clone(commands);
-        if (channel === "log:getAll") return logsScenario === "populated" ? clone(sampleLogs) : [];
+        if (channel === "log:getAll")
+            return logsScenario === "populated" ? clone(sampleLogs) : [];
         if (channel === "home:getSession") {
             if (homeScenario === "loading") return new Promise(() => undefined);
             if (homeScenario === "error") return null;
@@ -139,7 +187,8 @@ const api = {
             return clone(homeFixture);
         }
         if (channel === "commands:getPerformanceStats") return [];
-        if (channel === "config:updateTranslatedDefaults") return { success: true };
+        if (channel === "config:updateTranslatedDefaults")
+            return { success: true };
         const hasSecretsMatch = channel.match(
             /^(spotify|kick|twitch):hasSecrets$/
         );
@@ -179,26 +228,49 @@ const api = {
     },
     send: (channel: string, payload?: unknown) => {
         calls.push({ channel, payload });
-        if (channel === "config:set" && payload && typeof payload === "object") {
+        if (
+            channel === "config:set" &&
+            payload &&
+            typeof payload === "object"
+        ) {
             config = { ...config, ...(payload as Record<string, unknown>) };
         }
-        if (channel === "commands:setEnabled" && payload && typeof payload === "object") {
+        if (
+            channel === "commands:setEnabled" &&
+            payload &&
+            typeof payload === "object"
+        ) {
             const data = payload as { name?: string; enabled?: boolean };
-            commands = commands.map((command) => command.name === data.name ? { ...command, enabled: data.enabled } : command);
+            commands = commands.map((command) =>
+                command.name === data.name
+                    ? { ...command, enabled: data.enabled }
+                    : command
+            );
         }
     },
     on: (channel: string, handler: (...args: unknown[]) => void) => {
         (listeners[channel] ||= []).push(handler);
     },
-    removeListener: (channel: string, handler: (...args: unknown[]) => void) => {
-        listeners[channel] = (listeners[channel] || []).filter((item) => item !== handler);
+    removeListener: (
+        channel: string,
+        handler: (...args: unknown[]) => void
+    ) => {
+        listeners[channel] = (listeners[channel] || []).filter(
+            (item) => item !== handler
+        );
     },
     getAppVersion: async () => "1.0.7",
-    checkForUpdates: () => { calls.push({ channel: "update:check" }); },
+    checkForUpdates: () => {
+        calls.push({ channel: "update:check" });
+    },
     getStartupStatus: async () => false,
-    setStartupStatus: (enabled: boolean) => { calls.push({ channel: "startup:setStatus", payload: enabled }); },
+    setStartupStatus: (enabled: boolean) => {
+        calls.push({ channel: "startup:setStatus", payload: enabled });
+    },
     getAutoUpdate: async () => true,
-    setAutoUpdate: (enabled: boolean) => { calls.push({ channel: "update:setAuto", payload: enabled }); },
+    setAutoUpdate: (enabled: boolean) => {
+        calls.push({ channel: "update:setAuto", payload: enabled });
+    },
     openUITestWindow: (): void => undefined,
 };
 if (typeof window !== "undefined") {
@@ -210,7 +282,8 @@ if (typeof window !== "undefined") {
         getConfig: () => clone(config),
         getCommands: () => clone(commands),
         emitUpdate: (status: string, data?: unknown) => {
-            for (const handler of listeners["update:status"] || []) handler(status, data);
+            for (const handler of listeners["update:status"] || [])
+                handler(status, data);
         },
     };
 }

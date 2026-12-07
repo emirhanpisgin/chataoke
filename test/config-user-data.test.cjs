@@ -5,7 +5,9 @@ const assert = require("node:assert/strict");
 
 let resolveUserDataDirectory;
 try {
-    ({ resolveUserDataDirectory } = require("../src/core/config/userDataDirectory"));
+    ({
+        resolveUserDataDirectory,
+    } = require("../src/core/config/userDataDirectory"));
 } catch {
     // Assert the missing production helper during the RED run.
 }
@@ -13,7 +15,11 @@ try {
 test("development preview data uses the explicit isolated directory", () => {
     assert.equal(typeof resolveUserDataDirectory, "function");
     assert.equal(
-        resolveUserDataDirectory("C:\\Users\\owner\\Roaming\\melodify", "C:\\Temp\\melodify-preview", true),
+        resolveUserDataDirectory(
+            "C:\\Users\\owner\\Roaming\\melodify",
+            "C:\\Temp\\melodify-preview",
+            true
+        ),
         "C:\\Temp\\melodify-preview"
     );
 });
@@ -21,7 +27,11 @@ test("development preview data uses the explicit isolated directory", () => {
 test("production data path ignores the preview override", () => {
     assert.equal(typeof resolveUserDataDirectory, "function");
     assert.equal(
-        resolveUserDataDirectory("C:\\Users\\owner\\Roaming\\melodify", "C:\\Temp\\melodify-preview", false),
+        resolveUserDataDirectory(
+            "C:\\Users\\owner\\Roaming\\melodify",
+            "C:\\Temp\\melodify-preview",
+            false
+        ),
         "C:\\Users\\owner\\Roaming\\melodify"
     );
 });
@@ -29,18 +39,30 @@ test("production data path ignores the preview override", () => {
 test("empty preview path keeps the default development path", () => {
     assert.equal(typeof resolveUserDataDirectory, "function");
     assert.equal(
-        resolveUserDataDirectory("C:\\Users\\owner\\Roaming\\melodify", "  ", true),
+        resolveUserDataDirectory(
+            "C:\\Users\\owner\\Roaming\\melodify",
+            "  ",
+            true
+        ),
         "C:\\Users\\owner\\Roaming\\melodify"
     );
 });
 
 test("detects a silently ignored preview request", () => {
-    const { previewOverrideIgnored } = require("../src/core/config/userDataDirectory");
+    const {
+        previewOverrideIgnored,
+    } = require("../src/core/config/userDataDirectory");
     assert.equal(typeof previewOverrideIgnored, "function");
     // Requested but not a development build: the real profile would be used.
-    assert.equal(previewOverrideIgnored("C:\\real", "C:\\preview", false), true);
+    assert.equal(
+        previewOverrideIgnored("C:\\real", "C:\\preview", false),
+        true
+    );
     // Honored preview: not ignored.
-    assert.equal(previewOverrideIgnored("C:\\real", "C:\\preview", true), false);
+    assert.equal(
+        previewOverrideIgnored("C:\\real", "C:\\preview", true),
+        false
+    );
     // No preview requested: nothing to warn about.
     assert.equal(previewOverrideIgnored("C:\\real", "   ", false), false);
     assert.equal(previewOverrideIgnored("C:\\real", undefined, true), false);

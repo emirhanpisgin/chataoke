@@ -8,18 +8,10 @@ export type CredentialCardState =
     | "verification-unavailable";
 
 export type CredentialCardChipStatus =
-    | "needed"
-    | "verifying"
-    | "verified"
-    | "failed"
-    | "unavailable";
+    "needed" | "verifying" | "verified" | "failed" | "unavailable";
 
 export type CredentialCardAction =
-    | "set-up"
-    | "replace"
-    | "update"
-    | "try-again"
-    | null;
+    "set-up" | "replace" | "update" | "try-again" | null;
 
 export interface CredentialCardView {
     state: CredentialCardState;

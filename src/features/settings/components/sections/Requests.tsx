@@ -118,10 +118,7 @@ function RewardPicker({
             : "";
     const titleCounts = new Map<string, number>();
     for (const reward of state.rewards) {
-        titleCounts.set(
-            reward.title,
-            (titleCounts.get(reward.title) || 0) + 1
-        );
+        titleCounts.set(reward.title, (titleCounts.get(reward.title) || 0) + 1);
     }
     const reselectKey =
         resolution?.status === "reselect"
@@ -198,9 +195,7 @@ function RewardPicker({
                             }
                         >
                             {t("home.connections.actionForService", {
-                                action: t(
-                                    "home.connections.actionReconnect"
-                                ),
+                                action: t("home.connections.actionReconnect"),
                                 service:
                                     platform === "kick" ? "Kick" : "Twitch",
                             })}
@@ -369,16 +364,10 @@ export default function Requests({ config, onConfigChange }: RequestsProps) {
                     rewardId={String(config.twitchRewardId || "")}
                     onTitleChange={(title) => {
                         onConfigChange(REWARD_ID_CONFIG_KEYS.twitch, "");
-                        handleInputChange(
-                            REWARD_CONFIG_KEYS.twitch,
-                            title
-                        );
+                        handleInputChange(REWARD_CONFIG_KEYS.twitch, title);
                     }}
                     onSelect={(reward) => {
-                        onConfigChange(
-                            REWARD_ID_CONFIG_KEYS.twitch,
-                            reward.id
-                        );
+                        onConfigChange(REWARD_ID_CONFIG_KEYS.twitch, reward.id);
                         handleInputChange(
                             REWARD_CONFIG_KEYS.twitch,
                             reward.title

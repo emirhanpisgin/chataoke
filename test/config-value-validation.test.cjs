@@ -5,7 +5,10 @@ const assert = require("node:assert/strict");
 const Module = require("node:module");
 const path = require("node:path");
 
-const { sanitizeConfigUpdate, RENDERER_SETTABLE_KEYS } = require("../src/core/config/rendererConfig");
+const {
+    sanitizeConfigUpdate,
+    RENDERER_SETTABLE_KEYS,
+} = require("../src/core/config/rendererConfig");
 
 function load(stubs, relativePath) {
     const originalLoad = Module._load;
@@ -16,7 +19,9 @@ function load(stubs, relativePath) {
             }
             return originalLoad.call(this, request, parent, isMain);
         };
-        const resolved = require.resolve(path.join(__dirname, "..", relativePath));
+        const resolved = require.resolve(
+            path.join(__dirname, "..", relativePath)
+        );
         delete require.cache[resolved];
         return require(resolved);
     } finally {
@@ -139,7 +144,11 @@ test("cooldown seconds accept only in-range integers", () => {
     for (const key of ["globalCooldownSeconds", "perUserCooldownSeconds"]) {
         assert.equal(sanitizeConfigUpdate({ [key]: "30" })[key], "30", key);
         assert.equal(sanitizeConfigUpdate({ [key]: "1" })[key], "1", key);
-        assert.equal(sanitizeConfigUpdate({ [key]: "86400" })[key], "86400", key);
+        assert.equal(
+            sanitizeConfigUpdate({ [key]: "86400" })[key],
+            "86400",
+            key
+        );
         assert.equal(sanitizeConfigUpdate({ [key]: 45 })[key], "45", key);
         for (const bad of [
             "0",
@@ -171,9 +180,12 @@ test("badge and moderator arrays reject non-strings and oversized lists", () => 
     assert.deepEqual(sanitizeConfigUpdate({ allowedBadges: [] }), {
         allowedBadges: [],
     });
-    assert.deepEqual(sanitizeConfigUpdate({ customModerators: ["Mod", "Helper"] }), {
-        customModerators: ["Mod", "Helper"],
-    });
+    assert.deepEqual(
+        sanitizeConfigUpdate({ customModerators: ["Mod", "Helper"] }),
+        {
+            customModerators: ["Mod", "Helper"],
+        }
+    );
 
     for (const key of ["allowedBadges", "customModerators"]) {
         assert.equal(
@@ -214,7 +226,10 @@ test("badge and moderator arrays reject non-strings and oversized lists", () => 
 test("string settings are type-checked and length-bounded", () => {
     assert.equal(sanitizeConfigUpdate({ prefix: "!" }).prefix, "!");
     assert.equal(sanitizeConfigUpdate({ prefix: "" }).prefix, undefined);
-    assert.equal(sanitizeConfigUpdate({ prefix: "x".repeat(11) }).prefix, undefined);
+    assert.equal(
+        sanitizeConfigUpdate({ prefix: "x".repeat(11) }).prefix,
+        undefined
+    );
     assert.equal(sanitizeConfigUpdate({ prefix: 5 }).prefix, undefined);
 
     for (const key of [
@@ -251,7 +266,10 @@ test("string settings are type-checked and length-bounded", () => {
     }
 
     for (const key of ["rewardTitle", "twitchRewardTitle"]) {
-        assert.equal(sanitizeConfigUpdate({ [key]: "Song Request" })[key], "Song Request");
+        assert.equal(
+            sanitizeConfigUpdate({ [key]: "Song Request" })[key],
+            "Song Request"
+        );
         assert.equal(
             Object.prototype.hasOwnProperty.call(
                 sanitizeConfigUpdate({ [key]: "x".repeat(101) }),
@@ -278,7 +296,10 @@ test("string settings are type-checked and length-bounded", () => {
             `${key} must reject over-long ids`
         );
         assert.equal(
-            Object.prototype.hasOwnProperty.call(sanitizeConfigUpdate({ [key]: 42 }), key),
+            Object.prototype.hasOwnProperty.call(
+                sanitizeConfigUpdate({ [key]: 42 }),
+                key
+            ),
             false,
             `${key} must reject non-strings`
         );
@@ -288,12 +309,16 @@ test("string settings are type-checked and length-bounded", () => {
 test("redirect URIs must be loopback http(s) URLs", () => {
     for (const key of ["kickRedirectUri", "spotifyRedirectUri"]) {
         assert.equal(
-            sanitizeConfigUpdate({ [key]: "http://localhost:8889/callback" })[key],
+            sanitizeConfigUpdate({ [key]: "http://localhost:8889/callback" })[
+                key
+            ],
             "http://localhost:8889/callback",
             key
         );
         assert.equal(
-            sanitizeConfigUpdate({ [key]: "http://127.0.0.1:8888/callback" })[key],
+            sanitizeConfigUpdate({ [key]: "http://127.0.0.1:8888/callback" })[
+                key
+            ],
             "http://127.0.0.1:8888/callback",
             key
         );
@@ -324,7 +349,10 @@ test("redirect URIs must be loopback http(s) URLs", () => {
 
 test("language must be a supported code", () => {
     assert.equal(sanitizeConfigUpdate({ language: "tr" }).language, "tr");
-    assert.equal(sanitizeConfigUpdate({ defaultsLanguage: "en" }).defaultsLanguage, "en");
+    assert.equal(
+        sanitizeConfigUpdate({ defaultsLanguage: "en" }).defaultsLanguage,
+        "en"
+    );
     for (const bad of ["es", "de", "xx", "EN", "", {}, 42]) {
         for (const key of ["language", "defaultsLanguage"]) {
             const patch = sanitizeConfigUpdate({ [key]: bad });
@@ -341,14 +369,18 @@ test("command config keeps only well-formed entries", () => {
     const good = {
         sr: { enabled: false, aliases: ["request", "songrequest"] },
     };
-    assert.deepEqual(sanitizeConfigUpdate({ commands: good }), { commands: good });
+    assert.deepEqual(sanitizeConfigUpdate({ commands: good }), {
+        commands: good,
+    });
 
     const patch = sanitizeConfigUpdate({
         commands: {
             sr: { enabled: "yes", aliases: [1, "request", ""] },
-            volume: { aliases: new Array(11).fill(0).map((_, i) => `alias${i}`) },
+            volume: {
+                aliases: new Array(11).fill(0).map((_, i) => `alias${i}`),
+            },
             bad: { unknown: true },
-            "__proto__": { enabled: true },
+            __proto__: { enabled: true },
             "not valid!": { enabled: true },
             junk: "nope",
         },
@@ -359,8 +391,14 @@ test("command config keeps only well-formed entries", () => {
             aliases: new Array(10).fill(0).map((_, i) => `alias${i}`),
         },
     });
-    assert.equal(Object.prototype.hasOwnProperty.call(patch.commands, "bad"), false);
-    assert.equal(Object.prototype.hasOwnProperty.call(patch.commands, "__proto__"), false);
+    assert.equal(
+        Object.prototype.hasOwnProperty.call(patch.commands, "bad"),
+        false
+    );
+    assert.equal(
+        Object.prototype.hasOwnProperty.call(patch.commands, "__proto__"),
+        false
+    );
     assert.equal({}.polluted, undefined);
 
     for (const bad of [["sr"], "sr", 42, null, true]) {
@@ -393,17 +431,18 @@ test("config:set persists only valid values and keeps side effects", () => {
     const h = harness();
     const handler = h.handlers.get("config:set");
 
-    handler({}, {
-        startOnStartup: true,
-        saveCurrentSongToFile: "true",
-        globalCooldownSeconds: "abc",
-        language: "xx",
-        prefix: "?",
-    });
+    handler(
+        {},
+        {
+            startOnStartup: true,
+            saveCurrentSongToFile: "true",
+            globalCooldownSeconds: "abc",
+            language: "xx",
+            prefix: "?",
+        }
+    );
 
-    assert.deepEqual(h.writes, [
-        { startOnStartup: true, prefix: "?" },
-    ]);
+    assert.deepEqual(h.writes, [{ startOnStartup: true, prefix: "?" }]);
     assert.deepEqual(h.loginItems, [{ openAtLogin: true }]);
     assert.equal(h.saving.started, 0);
     assert.equal(h.state.globalCooldownSeconds, "30");
@@ -414,11 +453,14 @@ test("config:set ignores payloads whose values are all invalid", () => {
     const h = harness();
     const handler = h.handlers.get("config:set");
 
-    handler({}, {
-        canAnyonePlaySong: "yes",
-        globalCooldownSeconds: "abc",
-        kickRedirectUri: "https://evil.example.com/cb",
-    });
+    handler(
+        {},
+        {
+            canAnyonePlaySong: "yes",
+            globalCooldownSeconds: "abc",
+            kickRedirectUri: "https://evil.example.com/cb",
+        }
+    );
 
     assert.deepEqual(h.writes, []);
     assert.deepEqual(h.loginItems, []);

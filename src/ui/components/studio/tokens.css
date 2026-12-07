@@ -127,4 +127,9 @@
     color-scheme: dark;
 }
 
-.studio, .studio *, .studio *::before, .studio *::after { box-sizing: border-box; }
+.studio,
+.studio *,
+.studio *::before,
+.studio *::after {
+    box-sizing: border-box;
+}

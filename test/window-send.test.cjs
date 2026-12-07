@@ -23,7 +23,9 @@ test("does not send through destroyed webContents", () => {
         isDestroyed: () => false,
         webContents: {
             isDestroyed: () => true,
-            send: () => { sends += 1; },
+            send: () => {
+                sends += 1;
+            },
         },
     };
 
@@ -41,7 +43,10 @@ test("sends the expected event once to a live window", () => {
         },
     };
 
-    assert.equal(sendToWindowIfAlive(window, "kick:chatDisconnected", "reason"), true);
+    assert.equal(
+        sendToWindowIfAlive(window, "kick:chatDisconnected", "reason"),
+        true
+    );
     assert.deepEqual(sent, [["kick:chatDisconnected", "reason"]]);
 });
 
@@ -50,10 +55,14 @@ test("contains a close-time error from webContents.send", () => {
         isDestroyed: () => false,
         webContents: {
             isDestroyed: () => false,
-            send: () => { throw new Error("Object has been destroyed"); },
+            send: () => {
+                throw new Error("Object has been destroyed");
+            },
         },
     };
 
-    assert.doesNotThrow(() => sendToWindowIfAlive(window, "kick:chatDisconnected"));
+    assert.doesNotThrow(() =>
+        sendToWindowIfAlive(window, "kick:chatDisconnected")
+    );
     assert.equal(sendToWindowIfAlive(window, "kick:chatDisconnected"), false);
 });

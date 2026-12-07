@@ -114,9 +114,9 @@ const VolumeCommand: Command = {
                     await sendChatReply(
                         ctx,
                         `@${ctx.username} ${chatReply(
-                        "volumeFailed",
-                        replyLanguage
-                    )}`
+                            "volumeFailed",
+                            replyLanguage
+                        )}`
                     );
                 }
             }
@@ -147,7 +147,10 @@ const VolumeCommand: Command = {
         try {
             logDebug("Setting Spotify volume", { username: ctx.username, vol });
             await spotifyApi.setVolume(vol);
-            logDebug("Spotify volume set successfully", { username: ctx.username, vol });
+            logDebug("Spotify volume set successfully", {
+                username: ctx.username,
+                vol,
+            });
             if (Config.get("replyOnVolumeChange")) {
                 await sendChatReply(
                     ctx,

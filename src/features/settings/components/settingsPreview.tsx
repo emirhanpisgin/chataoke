@@ -17,7 +17,8 @@ export function StudioPreview() {
 function SettingsPreviewHost() {
     const [showSettings, setShowSettings] = useState(true);
     const requested = new URLSearchParams(window.location.search).get("theme");
-    const theme: StudioThemeName = requested === "light" || requested === "dark" ? requested : "graphite";
+    const theme: StudioThemeName =
+        requested === "light" || requested === "dark" ? requested : "graphite";
     const close = () => setShowSettings(false);
 
     useEffect(() => {
@@ -41,7 +42,12 @@ function SettingsPreviewHost() {
             ) : (
                 <main className="settings-preview-home">
                     <p>Home preview</p>
-                    <Button variant="primary" onClick={() => setShowSettings(true)}>Open Settings</Button>
+                    <Button
+                        variant="primary"
+                        onClick={() => setShowSettings(true)}
+                    >
+                        Open Settings
+                    </Button>
                 </main>
             )}
         </div>

@@ -84,7 +84,9 @@ export default function CredentialSetupDialog({
     const [step, setStep] = useState<1 | 2>(
         mode === "replace" || !showGuide ? 2 : 1
     );
-    const startsOnCredentials = useRef(mode === "replace" || !showGuide).current;
+    const startsOnCredentials = useRef(
+        mode === "replace" || !showGuide
+    ).current;
     const [clientId, setClientId] = useState(
         mode === "replace" ? initialClientId : ""
     );
@@ -146,7 +148,11 @@ export default function CredentialSetupDialog({
         return () => {
             mounted.current = false;
             const previous = previousFocus.current;
-            if (previous && previous.isConnected && previous.offsetParent !== null) {
+            if (
+                previous &&
+                previous.isConnected &&
+                previous.offsetParent !== null
+            ) {
                 previous.focus();
             }
         };
@@ -273,11 +279,21 @@ export default function CredentialSetupDialog({
                         aria-label={t("common.setupSteps")}
                     >
                         <li aria-current={step === 1 ? "step" : undefined}>
-                            <span className="studio-credential-step-number" aria-hidden="true">1</span>
+                            <span
+                                className="studio-credential-step-number"
+                                aria-hidden="true"
+                            >
+                                1
+                            </span>
                             {t("common.createAppStep")}
                         </li>
                         <li aria-current={step === 2 ? "step" : undefined}>
-                            <span className="studio-credential-step-number" aria-hidden="true">2</span>
+                            <span
+                                className="studio-credential-step-number"
+                                aria-hidden="true"
+                            >
+                                2
+                            </span>
                             {t("common.pasteCredentialsStep")}
                         </li>
                     </ol>
@@ -304,13 +320,9 @@ export default function CredentialSetupDialog({
                             <li>{t("common.setupGuideRedirect")}</li>
                             {serviceId === "kick" && (
                                 <>
+                                    <li>{t("common.setupGuideKickBot")}</li>
                                     <li>
-                                        {t("common.setupGuideKickBot")}
-                                    </li>
-                                    <li>
-                                        {t(
-                                            "common.setupGuideKickPermissions"
-                                        )}
+                                        {t("common.setupGuideKickPermissions")}
                                     </li>
                                 </>
                             )}
@@ -323,9 +335,15 @@ export default function CredentialSetupDialog({
                                 <Button
                                     variant="ghost"
                                     size="small"
-                                    onClick={() => void copyText(redirectUri).then(() => setCopied(true))}
+                                    onClick={() =>
+                                        void copyText(redirectUri).then(() =>
+                                            setCopied(true)
+                                        )
+                                    }
                                 >
-                                    {copied ? t("common.copied") : t("common.copy")}
+                                    {copied
+                                        ? t("common.copied")
+                                        : t("common.copy")}
                                 </Button>
                             </div>
                         </div>

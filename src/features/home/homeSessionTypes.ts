@@ -70,8 +70,7 @@ export function normalizeHomeSessionSnapshot(
     if (status === "playing" && (!title || !artist)) return null;
 
     const artwork = text(value.current.artworkUrl);
-    const artworkUrl =
-        artwork && isSafeArtwork(artwork) ? artwork : null;
+    const artworkUrl = artwork && isSafeArtwork(artwork) ? artwork : null;
     const queue: HomeQueueEntry[] = [];
     for (const raw of value.queue) {
         if (!isRecord(raw)) continue;
@@ -83,9 +82,7 @@ export function normalizeHomeSessionSnapshot(
         const acceptedAt = raw.acceptedAt;
         const entryArtwork = text(raw.artworkUrl);
         const artworkUrl =
-            entryArtwork && isSafeArtwork(entryArtwork)
-                ? entryArtwork
-                : null;
+            entryArtwork && isSafeArtwork(entryArtwork) ? entryArtwork : null;
         if (
             !id ||
             !entryTitle ||

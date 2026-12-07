@@ -20,7 +20,8 @@ class FakeFs {
         const target = path.resolve(directory);
         const names = new Set();
         for (const filePath of this.files.keys()) {
-            if (path.dirname(filePath) === target) names.add(path.basename(filePath));
+            if (path.dirname(filePath) === target)
+                names.add(path.basename(filePath));
         }
         for (const directoryPath of this.directories) {
             if (path.dirname(directoryPath) === target) {
@@ -87,7 +88,8 @@ class FakeFs {
 
     unlinkSync(target) {
         const normalized = path.resolve(target);
-        if (!this.files.has(normalized)) throw new Error(`ENOENT: ${normalized}`);
+        if (!this.files.has(normalized))
+            throw new Error(`ENOENT: ${normalized}`);
         this.files.delete(normalized);
     }
 
@@ -109,9 +111,7 @@ class FakeFs {
 
 function withHarness(callback) {
     caseNumber += 1;
-    const userData = path.resolve(
-        `C:\\fake-melodify-history-${caseNumber}`
-    );
+    const userData = path.resolve(`C:\\fake-melodify-history-${caseNumber}`);
     const fakeFs = new FakeFs();
     const handlers = new Map();
     const loggerPath = require.resolve("../src/core/logging");
@@ -166,10 +166,7 @@ function withHarness(callback) {
     assert.ok(logFile, "the logger must create a session log");
     const sessionId = logFile.slice(logFile.indexOf("session_"), -4);
     const songDirectory = path.join(userData, SONG_REQUESTS_DIR);
-    const sessionPath = path.join(
-        songDirectory,
-        `${today}_${sessionId}.json`
-    );
+    const sessionPath = path.join(songDirectory, `${today}_${sessionId}.json`);
     const dailyPath = path.join(songDirectory, `${today}_daily.json`);
     const logEntries = () => handlers.get("log:getAll")?.() || [];
 
@@ -208,19 +205,20 @@ test("a corrupt session history is quarantined and later writes continue", () =>
             ["First", "Second"]
         );
         assert.deepEqual(
-            h.logger.getSongRequestsForDate(h.today).map((entry) => entry.title),
+            h.logger
+                .getSongRequestsForDate(h.today)
+                .map((entry) => entry.title),
             ["First", "Second"]
         );
         const quarantined = h.corruptFiles();
         assert.equal(quarantined.length, 1);
-        assert.equal(
-            h.fakeFs.readFileSync(quarantined[0]),
-            '{"truncated":'
-        );
+        assert.equal(h.fakeFs.readFileSync(quarantined[0]), '{"truncated":');
         assert.ok(
-            h.logEntries().some((entry) =>
-                /Quarantined corrupt session history/.test(entry.message)
-            )
+            h
+                .logEntries()
+                .some((entry) =>
+                    /Quarantined corrupt session history/.test(entry.message)
+                )
         );
     });
 });
@@ -233,16 +231,20 @@ test("a corrupt daily history does not block the session or later daily writes",
 
         assert.equal(h.logger.getSongRequestsForSession().length, 2);
         assert.deepEqual(
-            h.logger.getSongRequestsForDate(h.today).map((entry) => entry.title),
+            h.logger
+                .getSongRequestsForDate(h.today)
+                .map((entry) => entry.title),
             ["One", "Two"]
         );
         const quarantined = h.corruptFiles();
         assert.equal(quarantined.length, 1);
         assert.equal(h.fakeFs.readFileSync(quarantined[0]), "[not-json");
         assert.ok(
-            h.logEntries().some((entry) =>
-                /Quarantined corrupt daily history/.test(entry.message)
-            )
+            h
+                .logEntries()
+                .some((entry) =>
+                    /Quarantined corrupt daily history/.test(entry.message)
+                )
         );
     });
 });
@@ -257,8 +259,14 @@ test("both corrupt files recover independently and repeated writes stay readable
 
         const session = h.logger.getSongRequestsForSession();
         const daily = h.logger.getSongRequestsForDate(h.today);
-        assert.deepEqual(session.map((entry) => entry.title), ["A", "B", "C"]);
-        assert.deepEqual(daily.map((entry) => entry.title), ["A", "B", "C"]);
+        assert.deepEqual(
+            session.map((entry) => entry.title),
+            ["A", "B", "C"]
+        );
+        assert.deepEqual(
+            daily.map((entry) => entry.title),
+            ["A", "B", "C"]
+        );
         assert.equal(h.corruptFiles().length, 2);
         assert.equal(
             h.files().some((filePath) => filePath.includes(".tmp-")),
@@ -277,7 +285,9 @@ test("a normal history write path remains unchanged and leaves no temp files", (
             ["Normal", "Again"]
         );
         assert.deepEqual(
-            h.logger.getSongRequestsForDate(h.today).map((entry) => entry.title),
+            h.logger
+                .getSongRequestsForDate(h.today)
+                .map((entry) => entry.title),
             ["Normal", "Again"]
         );
         assert.equal(h.corruptFiles().length, 0);
@@ -292,8 +302,7 @@ test("a failed atomic session write leaves the previous history readable and ret
     withHarness((h) => {
         h.logger.logSongRequest("Before", "Artist", "viewer");
         h.fakeFs.failWrite = (filePath) =>
-            filePath.startsWith(h.sessionPath) &&
-            filePath.includes(".tmp-");
+            filePath.startsWith(h.sessionPath) && filePath.includes(".tmp-");
         h.logger.logSongRequest("During", "Artist", "viewer");
 
         assert.deepEqual(
@@ -302,7 +311,9 @@ test("a failed atomic session write leaves the previous history readable and ret
             "a failed temp write must not replace the valid session file"
         );
         assert.deepEqual(
-            h.logger.getSongRequestsForDate(h.today).map((entry) => entry.title),
+            h.logger
+                .getSongRequestsForDate(h.today)
+                .map((entry) => entry.title),
             ["Before", "During"],
             "the daily write remains independent"
         );

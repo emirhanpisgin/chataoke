@@ -251,10 +251,7 @@ export class CommandManager {
             }
         }
 
-        const proposedCommands: Record<
-            string,
-            { aliases?: string[] }
-        > = {};
+        const proposedCommands: Record<string, { aliases?: string[] }> = {};
         for (const [name, existing] of this.commands.entries()) {
             if (name === command.name) continue;
             proposedCommands[name] = { aliases: existing.aliases ?? [] };
@@ -389,10 +386,7 @@ export class CommandManager {
             }
         }
 
-        const proposedCommands: Record<
-            string,
-            { aliases?: string[] }
-        > = {};
+        const proposedCommands: Record<string, { aliases?: string[] }> = {};
         for (const [name, existing] of this.commands.entries()) {
             proposedCommands[name] = {
                 aliases:
@@ -577,14 +571,10 @@ export class CommandManager {
                 blocked = true;
                 remainingTime = Math.max(
                     remainingTime,
-                    this.configuredCooldownSeconds(
-                        "perUserCooldownSeconds",
-                        60
-                    )
+                    this.configuredCooldownSeconds("perUserCooldownSeconds", 60)
                 );
             } else if (this.checkUserCooldown(username)) {
-                const userCooldownEnd =
-                    this.getUserCooldownEnd(username);
+                const userCooldownEnd = this.getUserCooldownEnd(username);
                 if (userCooldownEnd) {
                     remainingTime = Math.max(
                         remainingTime,
@@ -615,10 +605,7 @@ export class CommandManager {
             commit: () => {
                 if (settled) return;
                 settled = true;
-                if (
-                    globalEnabled &&
-                    this.activeGlobalAdmission === token
-                ) {
+                if (globalEnabled && this.activeGlobalAdmission === token) {
                     this.activeGlobalAdmission = null;
                 }
                 if (
@@ -633,10 +620,7 @@ export class CommandManager {
             release: () => {
                 if (settled) return;
                 settled = true;
-                if (
-                    globalEnabled &&
-                    this.activeGlobalAdmission === token
-                ) {
+                if (globalEnabled && this.activeGlobalAdmission === token) {
                     this.activeGlobalAdmission = null;
                 }
                 if (
@@ -827,17 +811,26 @@ export class CommandManager {
  */
 export function isModerator(badges: string[], username: string) {
     // Check if user has moderator badges from the platform
-    if (Array.isArray(badges) && (badges.includes("broadcaster") || badges.includes("moderator"))) {
+    if (
+        Array.isArray(badges) &&
+        (badges.includes("broadcaster") || badges.includes("moderator"))
+    ) {
         return true;
     }
 
     // Check if user is in custom moderators list (case-insensitive).
     // Config can be corrupted by hand-editing; never throw on malformed values.
     const configuredModerators = Config.get("customModerators");
-    const customModerators = Array.isArray(configuredModerators) ? configuredModerators : [];
+    const customModerators = Array.isArray(configuredModerators)
+        ? configuredModerators
+        : [];
     const normalizedUsername = username.trim().toLowerCase();
-    return normalizedUsername.length > 0 && customModerators.some(
-        (moderator) => typeof moderator === "string" &&
-            moderator.trim().toLowerCase() === normalizedUsername
+    return (
+        normalizedUsername.length > 0 &&
+        customModerators.some(
+            (moderator) =>
+                typeof moderator === "string" &&
+                moderator.trim().toLowerCase() === normalizedUsername
+        )
     );
 }

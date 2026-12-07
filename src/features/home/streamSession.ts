@@ -114,7 +114,10 @@ export function createStreamSessionManager(
         0,
         options.resumeWindowMs ?? DEFAULT_RESUME_WINDOW_MS
     );
-    const maxSessions = Math.max(1, options.maxSessions ?? DEFAULT_MAX_SESSIONS);
+    const maxSessions = Math.max(
+        1,
+        options.maxSessions ?? DEFAULT_MAX_SESSIONS
+    );
     const maxEntries = Math.max(1, options.maxEntries ?? DEFAULT_MAX_ENTRIES);
     const makeId =
         options.makeId ??
@@ -418,7 +421,8 @@ export function createStreamSessionManager(
                 sessions = persistence.load().slice(-maxSessions);
             } catch (error) {
                 logger?.warn?.("Failed to load queue history", {
-                    error: error instanceof Error ? error.message : String(error),
+                    error:
+                        error instanceof Error ? error.message : String(error),
                 });
                 sessions = [];
             }

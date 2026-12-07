@@ -137,9 +137,7 @@ function kickServerHarness(flowStore) {
             capture.exchange.push([code, verifier]);
             return true;
         },
-        getChannels: async () => [
-            { slug: "sample", broadcaster_user_id: 1 },
-        ],
+        getChannels: async () => [{ slug: "sample", broadcaster_user_id: 1 }],
         findChatroom: async () => ({ chatroomId: "123" }),
     };
     const loaded = load(
@@ -299,8 +297,7 @@ function twitchServerHarness(flowStore, options = {}) {
     };
 }
 
-const flowStoreModule =
-    require("../src/shared/utils/oauthFlowStore");
+const flowStoreModule = require("../src/shared/utils/oauthFlowStore");
 
 test("provider PKCE flows are isolated, state-bound, single-use and expiring", () => {
     let now = 1000;
@@ -352,7 +349,10 @@ test("provider PKCE flows are isolated, state-bound, single-use and expiring", (
         for (const provider of order) {
             const result = ordered.take(provider, flows[provider].state);
             assert.equal(result.status, "ok");
-            assert.equal(result.flow.codeVerifier, flows[provider].codeVerifier);
+            assert.equal(
+                result.flow.codeVerifier,
+                flows[provider].codeVerifier
+            );
         }
     }
 
@@ -450,7 +450,9 @@ test("wrong and duplicate OAuth states do not destroy the valid pending flow", a
         kick.openKickAuthUrl();
         twitch.openTwitchAuthUrl();
         const kickState = new URL(kick.capture.url).searchParams.get("state");
-        const twitchState = new URL(twitch.capture.url).searchParams.get("state");
+        const twitchState = new URL(twitch.capture.url).searchParams.get(
+            "state"
+        );
 
         const wrongKick = response();
         await kick.capture.handler(
@@ -699,7 +701,7 @@ function spotifyIpcHarness(startPromise) {
             },
         },
         "ps-list": { __esModule: true, default: async () => [] },
-        "child_process": { exec() {} },
+        child_process: { exec() {} },
         util: { promisify: () => async () => ({ stdout: "" }) },
         "@/core/config": {
             __esModule: true,
@@ -745,9 +747,7 @@ test("Spotify IPC does not open the browser until the callback listener is ready
 
     gate.resolve("state");
     await pending;
-    assert.deepEqual(h.openCalls, [
-        "https://accounts.spotify.com/authorize",
-    ]);
+    assert.deepEqual(h.openCalls, ["https://accounts.spotify.com/authorize"]);
 });
 
 function loadRewardSelector(values) {
@@ -790,10 +790,7 @@ function loadReplySelector(values) {
     global.fetch = async (url, init = {}) => {
         calls.push({
             url: String(url),
-            body:
-                typeof init.body === "string"
-                    ? JSON.parse(init.body)
-                    : null,
+            body: typeof init.body === "string" ? JSON.parse(init.body) : null,
         });
         return { status: 200, ok: true, json: async () => ({}) };
     };
@@ -867,10 +864,7 @@ test("new Twitch login replaces stale identity for reward and reply selectors", 
         const rewards = loadRewardSelector(h.values);
         const rewardResult = await rewards.rewards.listTwitchRewardTitles();
         assert.equal(rewardResult.status, "ok");
-        assert.match(
-            rewards.calls[0],
-            /broadcaster_id=new-broadcaster-id/
-        );
+        assert.match(rewards.calls[0], /broadcaster_id=new-broadcaster-id/);
         assert.doesNotMatch(rewards.calls[0], /old-broadcaster-id/);
 
         const replies = loadReplySelector(h.values);

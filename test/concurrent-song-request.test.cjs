@@ -292,9 +292,7 @@ test("requireLiveForRequests rejects before playback when no session is active",
     harness.effects.hasActiveSession = false;
 
     await withStubs(harness.stubs, async () => {
-        const { executeSongRequest } = load(
-            "src/core/commands/songRequest.ts"
-        );
+        const { executeSongRequest } = load("src/core/commands/songRequest.ts");
         let outcome = null;
         const accepted = await executeSongRequest(
             {
@@ -325,9 +323,7 @@ test("allows a request with no session when requireLiveForRequests is off", asyn
     const gate = harness.resetGate();
 
     await withStubs(harness.stubs, async () => {
-        const { executeSongRequest } = load(
-            "src/core/commands/songRequest.ts"
-        );
+        const { executeSongRequest } = load("src/core/commands/songRequest.ts");
         const request = executeSongRequest(
             {
                 username: "viewer",

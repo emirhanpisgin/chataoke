@@ -42,5 +42,8 @@ test("the logging implementation runs cleanup at startup and does not claim a ro
         loggingSource,
         /setInterval\s*\(\s*cleanupOldLogs|scheduleCleanup|rollingRetention/i
     );
-    assert.match(loggingSource, /initializeSessionLog\(\);\s*cleanupOldLogs\(\);/);
+    assert.match(
+        loggingSource,
+        /initializeSessionLog\(\);\s*cleanupOldLogs\(\);/
+    );
 });

@@ -381,10 +381,19 @@ test("Settings consumers use the custom Select and preserve value/draft updates"
     for (const [file, needles] of Object.entries(files)) {
         const source = read(file);
         assert.doesNotMatch(source, /<select[\s>]|<\/select>/, file);
-        for (const needle of needles) assert.ok(source.includes(needle), `${file}: ${needle}`);
+        for (const needle of needles)
+            assert.ok(source.includes(needle), `${file}: ${needle}`);
     }
-    assert.equal(/<select[\s>]|<\/select>/.test(read("src/ui/components/studio/Field.tsx")), false);
-    assert.equal(/<select[\s>]|<\/select>/.test(read("src/ui/components/HomePage.tsx")), false);
+    assert.equal(
+        /<select[\s>]|<\/select>/.test(
+            read("src/ui/components/studio/Field.tsx")
+        ),
+        false
+    );
+    assert.equal(
+        /<select[\s>]|<\/select>/.test(read("src/ui/components/HomePage.tsx")),
+        false
+    );
 
     const source = read("src/ui/components/studio/Select.tsx");
     assert.match(source, /document\.addEventListener\("pointerdown"/);
@@ -430,6 +439,12 @@ test("Logs renders its custom level dropdown without a native select", () => {
 
 test("titlebar keeps the 14.5px wordmark and 24px mark", () => {
     const appCss = read("src/ui/components/titlebarStudio.css");
-    assert.match(appCss, /\.studio-titlebar-name\s*\{[^}]*font-size:\s*14\.5px/);
-    assert.match(appCss, /\.studio-titlebar-mark\s*\{[^}]*width:\s*24px[^}]*height:\s*24px/);
+    assert.match(
+        appCss,
+        /\.studio-titlebar-name\s*\{[^}]*font-size:\s*14\.5px/
+    );
+    assert.match(
+        appCss,
+        /\.studio-titlebar-mark\s*\{[^}]*width:\s*24px[^}]*height:\s*24px/
+    );
 });

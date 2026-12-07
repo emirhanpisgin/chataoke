@@ -21,10 +21,7 @@ function isKickConfigured(): boolean {
 }
 
 function isTwitchConfigured(): boolean {
-    return (
-        !!Config.get("twitchUserId") &&
-        !!Config.get("twitchClientId")
-    );
+    return !!Config.get("twitchUserId") && !!Config.get("twitchClientId");
 }
 
 async function pollLiveStatus(): Promise<void> {

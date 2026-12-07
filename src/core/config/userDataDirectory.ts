@@ -23,6 +23,12 @@ export function previewOverrideIgnored(
     previewDirectory?: string,
     isDevelopment = false
 ): boolean {
-    return !!previewDirectory?.trim() &&
-        resolveUserDataDirectory(defaultDirectory, previewDirectory, isDevelopment) === defaultDirectory;
+    return (
+        !!previewDirectory?.trim() &&
+        resolveUserDataDirectory(
+            defaultDirectory,
+            previewDirectory,
+            isDevelopment
+        ) === defaultDirectory
+    );
 }

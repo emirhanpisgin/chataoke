@@ -106,10 +106,7 @@ function StringListEditor({
             {values.length > 0 && (
                 <ul className="studio-token-list" aria-label={label}>
                     {values.map((value, index) => (
-                        <li
-                            key={`${value}-${index}`}
-                            className="studio-token"
-                        >
+                        <li key={`${value}-${index}`} className="studio-token">
                             <span>{value}</span>
                             <IconButton
                                 label={removeLabel(value)}
@@ -188,16 +185,13 @@ export default function Commands({
         if (key.includes("songRequest")) {
             allowedVars = ["title", "artist"];
         } else if (key.includes("volume")) {
-            allowedVars = key.includes("Change") || key.includes("Get")
-                ? ["volume"]
-                : ["error"];
+            allowedVars =
+                key.includes("Change") || key.includes("Get")
+                    ? ["volume"]
+                    : ["error"];
         }
         if (allowedVars.length > 0) {
-            const validationError = validateTemplate(
-                template,
-                allowedVars,
-                t
-            );
+            const validationError = validateTemplate(template, allowedVars, t);
             if (validationError) {
                 console.warn(
                     `Template validation failed for ${key}: ${validationError}`
@@ -259,9 +253,7 @@ export default function Commands({
                     id="commands-prefix"
                     label={t("commands.prefixCharacter")}
                     value={prefix}
-                    onChange={(event) =>
-                        handlePrefixChange(event.target.value)
-                    }
+                    onChange={(event) => handlePrefixChange(event.target.value)}
                     placeholder="!"
                     maxLength={10}
                     wrapperClassName="studio-requests-prefix"
@@ -334,9 +326,7 @@ export default function Commands({
                                                 </h3>
                                                 {stats && (
                                                     <span className="studio-command-stat">
-                                                        <Clock
-                                                            aria-hidden="true"
-                                                        />
+                                                        <Clock aria-hidden="true" />
                                                         {t(
                                                             "commands.averageTime",
                                                             {
@@ -398,9 +388,7 @@ export default function Commands({
                                         {replyConfig && (
                                             <div className="studio-command-replies">
                                                 <div className="studio-command-replies-head">
-                                                    <MessageSquare
-                                                        aria-hidden="true"
-                                                    />
+                                                    <MessageSquare aria-hidden="true" />
                                                     <h4>
                                                         {t(
                                                             "commands.chatReplies"
@@ -459,7 +447,9 @@ export default function Commands({
 
                                                 <Toggle
                                                     id={`command-${command.name}-reply-error`}
-                                                    label={replyConfig.errorLabel}
+                                                    label={
+                                                        replyConfig.errorLabel
+                                                    }
                                                     checked={
                                                         config[
                                                             replyConfig
@@ -541,9 +531,7 @@ export default function Commands({
                                                                         .getTemplate
                                                                 ] || ""
                                                             }
-                                                            onChange={(
-                                                                event
-                                                            ) =>
+                                                            onChange={(event) =>
                                                                 handleReplyTemplateChange(
                                                                     replyConfig.getTemplate,
                                                                     event.target

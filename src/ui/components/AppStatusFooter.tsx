@@ -1,19 +1,11 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-    AlertTriangle,
-    LoaderCircleIcon,
-    RotateCcwIcon,
-} from "lucide-react";
+import { AlertTriangle, LoaderCircleIcon, RotateCcwIcon } from "lucide-react";
 import { useUpdateStatus } from "@/ui/hooks/useUpdateStatus";
 import { homeUpdatePresentation } from "@/ui/homeUpdateStatus";
 
 /** Shared app status bar: version on the left, update state on the right. */
-export default function AppStatusFooter({
-    className,
-}: {
-    className?: string;
-}) {
+export default function AppStatusFooter({ className }: { className?: string }) {
     const { t } = useTranslation();
     const { status, progress, manifest } = useUpdateStatus();
     const [version, setVersion] = useState("");

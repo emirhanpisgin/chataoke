@@ -19,12 +19,7 @@
 
 import { app, ipcMain, shell, dialog } from "electron";
 import Config from "@/core/config";
-import {
-    logDebug,
-    logError,
-    logInfo,
-    logWarn,
-} from "@/core/logging";
+import { logDebug, logError, logInfo, logWarn } from "@/core/logging";
 import { redactSecrets } from "@/core/logging/utils";
 import { CommandManager } from "@/core/commands/manager";
 import { isSafeExternalUrl } from "@/shared/utils/externalUrl";
@@ -97,7 +92,10 @@ function applyConfigSideEffects(
                 logInfo("App configured to start on startup", "config:save");
             } else {
                 app.setLoginItemSettings({ openAtLogin: false });
-                logInfo("App configured to not start on startup", "config:save");
+                logInfo(
+                    "App configured to not start on startup",
+                    "config:save"
+                );
             }
         }
     } catch (error) {
@@ -112,7 +110,10 @@ function applyConfigSideEffects(
  */
 ipcMain.on("open-external", (_, url: unknown) => {
     if (!isSafeExternalUrl(url)) {
-        logWarn("Blocked open-external for an unsupported URL", "open-external");
+        logWarn(
+            "Blocked open-external for an unsupported URL",
+            "open-external"
+        );
         return;
     }
     void shell.openExternal(url);
@@ -291,7 +292,10 @@ ipcMain.handle("startup:getStatus", () => {
 ipcMain.on("startup:setStatus", (_event, enabled: unknown) => {
     const value = readBoolean(enabled);
     if (value === undefined) {
-        logWarn("Ignored malformed startup:setStatus payload", "startup:setStatus");
+        logWarn(
+            "Ignored malformed startup:setStatus payload",
+            "startup:setStatus"
+        );
         return;
     }
     if (value) {
@@ -366,7 +370,10 @@ ipcMain.on("commands:setEnabled", (_event, payload: unknown) => {
     const name = readCommandName(data?.name);
     const enabled = readBoolean(data?.enabled);
     if (!name || enabled === undefined) {
-        logWarn("Ignored malformed commands:setEnabled payload", "commands:setEnabled");
+        logWarn(
+            "Ignored malformed commands:setEnabled payload",
+            "commands:setEnabled"
+        );
         return;
     }
     commandManager.setEnabled(name, enabled);

@@ -91,7 +91,10 @@ function loadRewardGate(provider, configValues, options = {}) {
     };
     Module._load = function (request, parent, isMain) {
         if (request === "node-fetch") {
-            return { __esModule: true, default: async () => response({ data: [] }) };
+            return {
+                __esModule: true,
+                default: async () => response({ data: [] }),
+            };
         }
         if (request === "@/core/config") {
             return {
@@ -302,7 +305,10 @@ test("provider failures map to stable reasons without leaking response text", as
         status: "unavailable",
         reason: "provider-error",
     });
-    assert.equal(JSON.stringify(network).includes("socket secret detail"), false);
+    assert.equal(
+        JSON.stringify(network).includes("socket secret detail"),
+        false
+    );
 
     const malformed = await twitchRewards.fetchTwitchRewardTitles({
         broadcasterId: "1",
@@ -347,10 +353,7 @@ test("missing credentials or sessions never become provider reads", () => {
         }),
         "ready"
     );
-    assert.deepEqual(
-        rewardTitles.mapRewardTitles({ data: null }),
-        []
-    );
+    assert.deepEqual(rewardTitles.mapRewardTitles({ data: null }), []);
 });
 
 test("reward gate skips provider reads without stored credentials or a session", async () => {
@@ -468,9 +471,18 @@ test("picker state distinguishes loading, empty, ready and unavailable results",
 });
 
 test("manual titles only match an existing picker option", () => {
-    assert.equal(rewardPicker.rewardPickerValue("Song Request", ["Song Request"]), "Song Request");
-    assert.equal(rewardPicker.rewardPickerValue("Custom Request", ["Song Request"]), "");
-    assert.equal(rewardPicker.rewardPickerValue(undefined, ["Song Request"]), "");
+    assert.equal(
+        rewardPicker.rewardPickerValue("Song Request", ["Song Request"]),
+        "Song Request"
+    );
+    assert.equal(
+        rewardPicker.rewardPickerValue("Custom Request", ["Song Request"]),
+        ""
+    );
+    assert.equal(
+        rewardPicker.rewardPickerValue(undefined, ["Song Request"]),
+        ""
+    );
 });
 
 test("reward drafts stay isolated per platform and discard restores both", () => {
@@ -502,8 +514,14 @@ test("reward drafts stay isolated per platform and discard restores both", () =>
 });
 
 test("song-file controls and reward defaults follow the product rules", () => {
-    assert.equal(requestsView.songFileControlsEnabled({ saveCurrentSongToFile: true }), true);
-    assert.equal(requestsView.songFileControlsEnabled({ saveCurrentSongToFile: false }), false);
+    assert.equal(
+        requestsView.songFileControlsEnabled({ saveCurrentSongToFile: true }),
+        true
+    );
+    assert.equal(
+        requestsView.songFileControlsEnabled({ saveCurrentSongToFile: false }),
+        false
+    );
     assert.equal(requestsView.songFileControlsEnabled({}), false);
     assert.equal(requestsView.rewardTitleOrDefault("VIP Song"), "VIP Song");
     assert.equal(requestsView.rewardTitleOrDefault(""), "Song Request");
@@ -525,8 +543,16 @@ test("song-file controls and reward defaults follow the product rules", () => {
 });
 
 test("Requests uses Studio primitives, always-mounted file controls and matching reward labels", () => {
-    const source = readSource("src/features/settings/components/sections/Requests.tsx");
-    for (const component of ["SettingGroup", "Input", "Select", "Toggle", "IconButton"]) {
+    const source = readSource(
+        "src/features/settings/components/sections/Requests.tsx"
+    );
+    for (const component of [
+        "SettingGroup",
+        "Input",
+        "Select",
+        "Toggle",
+        "IconButton",
+    ]) {
         assert.match(source, new RegExp(`\\b${component}\\b`), component);
     }
     assert.doesNotMatch(source, /settings-section/);
@@ -572,7 +598,9 @@ test("Requests renders Studio groups, keeps the path row mounted, and labels the
     assert.match(visible, /data-icon-only="true"/);
     assert.match(visible, /readOnly/i);
     assert.match(visible, /role="status"/);
-    const visiblePath = visible.match(/<input[^>]*id="requests-song-file-path"[^>]*>/)?.[0];
+    const visiblePath = visible.match(
+        /<input[^>]*id="requests-song-file-path"[^>]*>/
+    )?.[0];
     assert.ok(visiblePath, "path row must render while file output is on");
     assert.doesNotMatch(visiblePath, /\sdisabled(=|\s|\/|>)/);
 
@@ -580,7 +608,10 @@ test("Requests renders Studio groups, keeps the path row mounted, and labels the
     const disabledPath = disabled.match(
         /<input[^>]*id="requests-song-file-path"[^>]*>/
     )?.[0];
-    assert.ok(disabledPath, "path row must stay mounted while file output is off");
+    assert.ok(
+        disabledPath,
+        "path row must stay mounted while file output is off"
+    );
     assert.match(disabledPath, /\sdisabled(=|\s|\/|>)/);
     assert.match(disabled, /requests\.chooseFilePath/);
     const chooser = disabled.match(
@@ -649,7 +680,10 @@ test("Requests exposes the optional live-only request gate", () => {
     });
     assert.match(disabled, /id="requests-require-live"/);
     assert.match(disabled, /requests\.requireLive/);
-    assert.match(disabled, /id="requests-require-live"[^>]*aria-checked="false"/);
+    assert.match(
+        disabled,
+        /id="requests-require-live"[^>]*aria-checked="false"/
+    );
 
     const enabled = renderRequests({
         canAnyonePlaySong: false,

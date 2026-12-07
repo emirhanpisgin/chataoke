@@ -99,10 +99,7 @@ export interface PresenceReadResult {
 export interface HomeConnectionsBridge {
     invoke(channel: string, data?: unknown): Promise<unknown>;
     send?(channel: string, data?: unknown): void;
-    on?(
-        channel: string,
-        listener: (...args: unknown[]) => void
-    ): void;
+    on?(channel: string, listener: (...args: unknown[]) => void): void;
     removeListener?(
         channel: string,
         listener: (...args: unknown[]) => void
@@ -226,21 +223,13 @@ export function deriveHomeConnections(
             spotifyAuth.state === "starting" ||
             spotifyAuth.state === "pending"
         ) {
-            spotifyView = view(
-                "spotify",
-                "pending",
-                spotifyAuth.state
-            );
+            spotifyView = view("spotify", "pending", spotifyAuth.state);
         } else if (
             spotifyAuth.state === "bind-error" ||
             spotifyAuth.state === "failed" ||
             spotifyAuth.state === "timeout"
         ) {
-            spotifyView = view(
-                "spotify",
-                "auth-error",
-                spotifyAuth.state
-            );
+            spotifyView = view("spotify", "auth-error", spotifyAuth.state);
         }
     }
 
@@ -450,15 +439,16 @@ export async function loadHomeConnections(
             hasSecrets: kickSecrets.value,
             authenticated: kickAuth.value,
             listening: kickListening.value,
-            error:
-                kickSecrets.error || kickAuth.error || kickListening.error,
+            error: kickSecrets.error || kickAuth.error || kickListening.error,
         },
         twitch: {
             hasSecrets: twitchSecrets.value,
             authenticated: twitchAuth.value,
             listening: twitchListening.value,
             error:
-                twitchSecrets.error || twitchAuth.error || twitchListening.error,
+                twitchSecrets.error ||
+                twitchAuth.error ||
+                twitchListening.error,
         },
     };
 }

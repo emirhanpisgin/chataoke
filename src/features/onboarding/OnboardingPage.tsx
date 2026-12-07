@@ -254,7 +254,9 @@ export default function OnboardingPage({ onClose }: { onClose: () => void }) {
                     }
                 }
             })
-            .catch(() => {});
+            .catch((error) => {
+                console.warn("Failed to read onboarding config", error);
+            });
     }, [bridge]);
 
     useEffect(() => {

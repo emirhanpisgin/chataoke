@@ -91,9 +91,8 @@ export default function Debug() {
 
     const formatDate = (timestamp: number) =>
         new Date(timestamp).toLocaleTimeString();
-    const deviceMemory = (
-        navigator as Navigator & { deviceMemory?: number }
-    ).deviceMemory;
+    const deviceMemory = (navigator as Navigator & { deviceMemory?: number })
+        .deviceMemory;
 
     return (
         <div className="studio-settings-api studio-debug">
@@ -151,9 +150,7 @@ export default function Debug() {
                     <h3>Toggle states</h3>
                     <Toggle
                         id="debug-toggle"
-                        label={
-                            checked["toggle-sm"] ? "Enabled" : "Disabled"
-                        }
+                        label={checked["toggle-sm"] ? "Enabled" : "Disabled"}
                         checked={!!checked["toggle-sm"]}
                         onCheckedChange={(value) =>
                             setChecked((current) => ({
@@ -292,10 +289,7 @@ export default function Debug() {
                     >
                         Log states
                     </Button>
-                    <Button
-                        variant="ghost"
-                        onClick={() => setChecked({})}
-                    >
+                    <Button variant="ghost" onClick={() => setChecked({})}>
                         Reset component states
                     </Button>
                     <Button
@@ -304,10 +298,7 @@ export default function Debug() {
                     >
                         Reload app
                     </Button>
-                    <Button
-                        variant="ghost"
-                        onClick={() => console.clear()}
-                    >
+                    <Button variant="ghost" onClick={() => console.clear()}>
                         Clear console
                     </Button>
                 </div>

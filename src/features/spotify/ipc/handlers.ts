@@ -13,7 +13,10 @@ import {
     stopCurrentPlaybackPolling,
     resetCurrentPlayback,
 } from "@/features/spotify/playback/player";
-import { startSpotifyAuthServer, stopSpotifyAuthServer } from "@/features/spotify/auth/server";
+import {
+    startSpotifyAuthServer,
+    stopSpotifyAuthServer,
+} from "@/features/spotify/auth/server";
 import { exec } from "child_process";
 import { promisify } from "util";
 import { logInfo, logError, logDebug } from "@/core/logging";
