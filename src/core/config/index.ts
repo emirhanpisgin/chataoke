@@ -838,6 +838,39 @@ const Config = {
 };
 
 /**
+ * Reads the OS locale before Electron is ready. `app.getSystemLocale()` throws
+ * until the ready event, so first-run config loading cannot use it.
+ */
+function readIntlLocale(): string | undefined {
+    try {
+        const locale = Intl.DateTimeFormat().resolvedOptions().locale;
+        return typeof locale === "string" && locale.length > 0
+            ? locale
+            : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Returns the Electron locale only when the app is ready. Older test stubs do
+ * not expose `isReady`, so treat that as ready and let the try/catch fail safe.
+ */
+function readAppSystemLocale(): string | undefined {
+    try {
+        if (typeof app.isReady === "function" && !app.isReady()) {
+            return undefined;
+        }
+        const locale = app.getSystemLocale();
+        return typeof locale === "string" && locale.length > 0
+            ? locale
+            : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
  * Detects the user's system language and returns a supported language code
  * Falls back to English if the system language is not supported
  *
@@ -845,12 +878,15 @@ const Config = {
  */
 function detectSystemLanguage(): string {
     try {
-        // Try to get system language from various sources
+        // Try to get system language from various sources. Electron's own
+        // locale is authoritative after ready; before ready, Intl reads the OS
+        // locale without throwing.
         const systemLang =
             process.env.LANG || // Linux/Mac
             process.env.LC_ALL || // Linux/Mac
             process.env.LC_MESSAGES || // Linux/Mac
-            app.getSystemLocale() || // Electron
+            readAppSystemLocale() ||
+            readIntlLocale() ||
             "en-US"; // Fallback
 
         logDebug(`Raw system locale detected: ${systemLang}`);
