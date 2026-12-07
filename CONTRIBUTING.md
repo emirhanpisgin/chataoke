@@ -17,11 +17,12 @@ External contributions are limited to bug and security reports until the first s
     ```bash
     npx tsc --noEmit
     npm run lint
+    npm run format:check
     npm run validate-translations
     npm run test:config   # plus the other test:* suites that cover your change
     ```
     There is no `npm run build` script. `npm test` runs the full test suite serially; focused suites are defined in `package.json`: `test:kick`, `test:spotify`, `test:config`, `test:ui-states`, `test:twitch`, `test:permissions`, `test:logging`, `test:i18n`, `test:security`, `test:routing`, `test:release`.
-    Full-repo lint still reports pre-existing `@/` path-alias resolution errors; treat lint on changed files as the practical gate and do not introduce new warnings.
+    Lint currently passes with warnings; do not introduce new warnings or errors.
 6. Commit and push your branch.
 7. Open a pull request with a clear description of your changes.
 
