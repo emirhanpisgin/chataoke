@@ -52,7 +52,7 @@ npm run make      # platform installer/artifacts
 npx tsc --noEmit
 npm run validate-translations
 npm run test:config        # plus the other focused test:* scripts
-npm test                   # full suite, 700/700 on 2026-12-07
+npm test                   # full suite, 701/701 on 2026-12-07
 ```
 
 Full-repo lint currently reports pre-existing `@/` path-alias resolution errors;
